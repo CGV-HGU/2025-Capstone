@@ -64,13 +64,15 @@ bash manuscript/build_manuscript.sh --paired-log ~/data/jint/paired_field/field_
 
 목표를 보내기 전에 본체와 드라이버를 켜고 정지 상태에서 `/odom`과 `/joint_states`의 새 메시지가 반복해서 들어오는지, 정지 중 위치가 흐르지 않는지, `map → base_link` 변환과 출발 방향이 맞는지 확인한다. 현장 러너의 목표 클라이언트는 TF 조회 실패 시 원점을 대입할 수 있다. 해당 경고가 뜨면 회차와 사유를 보존하고 변환을 복구한 뒤 진행한다. [기존 odom 점검 기록](2026-11-27_odom_reset_plan.md)
 
-아래는 현장 배치와 촬영 준비가 끝났을 때 로봇 PC에서 **첫 회차만** 실행하는 명령이다. 다음 회차는 번호를 바꾸고 측정·재배치를 마친 뒤 시작한다.
+현재 작업 사본에서 러너가 스택을 자동 기동하면 검출 모델 기본값은 `sunlight`다. 기존 원고 설정을 평가하려면 별도로 준비한 스택에서 가중치 `best_openvino_model`과 새 정지 마스크 안정화의 비활성을 먼저 확인한 뒤 이미 준비된 스택을 재사용한다. 현장 로그에는 실제 모델 로드 경로를 남긴다. 현재 노드에서 `ros2 param get /floor_detector_node model_variant`와 `ros2 param get /floor_detector_node enable_mask_stabilizer`로 요청 설정을 읽을 수 있다. 이 파라미터를 제공하지 않는 이전 버전은 당시 코드 버전과 시작 로그를 대조한다. [모델·현장 판정 재검증](2026-11-29_JINT_master_plan.md#11월-29일-재검증과-원고에-미치는-영향)
+
+아래는 위와 같이 스택과 촬영 준비가 끝났을 때 로봇 PC에서 **첫 회차만** 실행하는 명령이다. 다음 회차는 번호를 바꾸고 측정·재배치를 마친 뒤 시작한다.
 
 ```bash
 cd ~/ros2_ws
 trial_id=hallcheck_20261128_01
 ./scripts/run_trial.sh --name "$trial_id" --trial-id "$trial_id" \
-  --mode nav --distance 10 --timeout 0 --no-rviz
+  --mode nav --distance 10 --timeout 0 --no-bringup --no-rviz
 ```
 
 각 회차 뒤 `~/data/bags/nav_<trial_id>/metadata.yaml`, `~/data/trial_outcomes/<trial_id>.json`, 외부 영상 파일명을 현장 기록표와 대조한다. 접촉·개입·통과는 `yes`, `no`, `unknown`으로, 실제 결과는 `success`, `failure`, `unassessable`로 적는다. 실측 거리를 얻지 못했으면 빈칸으로 두고 이유를 적는다. 확인된 외부 방해는 작업표에서 `physical_outcome=unassessable`, `end_reason=external_interference`로 남기고 결과표에서는 일반 미판정과 분리한다. 설정을 변경하면 시각·무엇을 바꿨는지 기록하고 별도 조건으로 보고한다.
