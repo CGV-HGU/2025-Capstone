@@ -50,5 +50,5 @@ latex_options=(-pdf -interaction=nonstopmode -halt-on-error)
 latexmk "${latex_options[@]}" main.tex
 latexmk "${latex_options[@]}" -jobname=author_review -usepretex='\def\JINTAuthorReview{}' main.tex
 cp main.pdf "$manuscript/../JINT_first_draft.pdf"
-cp author_review.pdf "$manuscript/../planning/JINT_author_review.pdf"
+cp author_review.pdf "$manuscript/../planning/submission/JINT_author_review.pdf"
 mv "$staging/JINT_draft_source.zip" "$manuscript/JINT_draft_source.zip"

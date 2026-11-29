@@ -21,7 +21,7 @@ python3 render_box_approach.py
 
 2026-11-26 KST · Journal of Intelligent & Robotic Systems · 내부 검토용
 
-- [투고 전략 및 제출 판단 기준](../planning/2026-11-27_JINT_submission_strategy.md) · [초안 체크리스트](../planning/JINT_draft_checklist.md) · [영문 LaTeX 원고](../manuscript/main.tex) · [검토용 PDF](../JINT_first_draft.pdf) · [검토용 소스 ZIP](../manuscript/JINT_draft_source.zip) · [커버레터 초안](../planning/cover_letter_draft.md)
+- [투고 전략 및 제출 판단 기준](../planning/archive/2026-11-27_JINT_submission_strategy.md) · [초안 체크리스트](../planning/submission/JINT_draft_checklist.md) · [영문 LaTeX 원고](../manuscript/main.tex) · [검토용 PDF](../JINT_first_draft.pdf) · [검토용 소스 ZIP](../manuscript/JINT_draft_source.zip) · [커버레터 초안](../planning/submission/cover_letter_draft.md)
 - [Springer Nature 공식 양식 ZIP](../template/springer-nature-latex-2024-12.zip) · [양식 안내](https://www.springernature.com/la/authors/campaigns/latex-author-support) · [JINT 투고 지침](https://link.springer.com/journal/10846/submission-guidelines)
 - [PC rosbag 목록](evidence/rosbag_inventory.csv) · [과거 비교 bag의 RGB 표본](evidence/benchmark_rgb_contact_sheet.jpg) · [기존 CPU 비교 원본](../../experiments/logs/baseline_benchmark_report.md) · [4조건 주행 계획](../../paper/review/planning/2026-11-26_plan.md)
 
@@ -46,8 +46,8 @@ python3 render_box_approach.py
 
 ## 남은 현장 작업
 
-1. 두 방법의 스캔 프레임·좌우 방향·거리·취득 시각, odom 정지와 리셋을 확인한다. 거리 보정에 사용한 장면과 별도 실측 장면에서 비교 입력을 검증한 뒤 두 방법의 설정을 고정한다. [현재 실험 절차](../planning/2026-11-28_hall_confirmation.md)
-2. 팔각정과 5열람실의 비교 주행은 각각 5쌍이다. 실제 설정·독립적인 목표 도달·접촉·개입과 측정 누락을 같은 행에 기록한다. 두 장소용 작업표와 `--paired-log` 빌드 명령은 [현장 인수인계](../planning/2026-11-28_hall_confirmation.md#기록표에서-논문까지)에 있다.
+1. 두 방법의 스캔 프레임·좌우 방향·거리·취득 시각, odom 정지와 리셋을 확인한다. 거리 보정에 사용한 장면과 별도 실측 장면에서 비교 입력을 검증한 뒤 두 방법의 설정을 고정한다. [현재 실험 절차](../planning/field/2026-11-28_hall_confirmation.md)
+2. 팔각정과 5열람실의 비교 주행은 각각 5쌍이다. 실제 설정·독립적인 목표 도달·접촉·개입과 측정 누락을 같은 행에 기록한다. 두 장소용 작업표와 `--paired-log` 빌드 명령은 [현장 인수인계](../planning/field/2026-11-28_hall_confirmation.md#기록표에서-논문까지)에 있다.
 3. 성공과 실패를 대표하는 bag의 RGB·scan·경로·odom을 맞춰 지연 감지, 경로 생성, 이동 실행을 검토한다. 11월 26일 파일럿에서는 구름다리 01·02의 Nav2 완료, 03·04의 전역 경로 생성 실패, 05의 이전 목표 교체와 반복 속도 피드백을 ROS 로그와 원본 bag에서 구분했다. 새 주행에서 근거리 미검출이 반복되거나 독립 거리 결과를 쓰기로 한다면 해당 구간의 정적 클립을 추가한다. [Nav2 사건 CSV](evidence/pilot_nav_events.csv) · [속도 피드백 집계](evidence/pilot_trace_summary.csv)
 
 11월 27일 로봇 PC의 로컬 통합 러너(`scripts/run_trial.sh`)에서 녹화 DB 생성 확인을 보완했다. 녹화 프로세스가 살아 있어도 10초 안에 DB 파일이 생기지 않으면 목표 전송 단계 전에 종료한다. DB 생성·미생성 분기는 모의 테스트로 확인했다. 첫 실차 파일럿에서는 저장된 bag의 RGB·scan·odom 메시지를 확인한다.
@@ -56,7 +56,7 @@ python3 render_box_approach.py
 
 ## 수치 보충 자료
 
-필터의 확인·소실 사례는 `JINT/analysis/`에서 `python3 render_filter_examples.py`로 재생성한다. 저장소의 Online Resource 2에 담긴 배열과 취득 시각만 사용한다. [사례 선택 규칙과 현장 그림 계획](../planning/2026-11-28_figures_and_writing.md) · [필터 그림](../manuscript/figures/filter_examples.pdf)
+필터의 확인·소실 사례는 `JINT/analysis/`에서 `python3 render_filter_examples.py`로 재생성한다. 저장소의 Online Resource 2에 담긴 배열과 취득 시각만 사용한다. [사례 선택 규칙과 현장 그림 계획](../planning/figures/2026-11-28_figures_and_writing.md) · [필터 그림](../manuscript/figures/filter_examples.pdf)
 
 [Online Resource 2](evidence/ESM_2.zip)에는 CPU 프레임별 처리 시간, RGB·스캔 상대 시각, 필터 전후 스캔 배열, 기존 홀·구름다리·5열람실의 회차별 진단값이 있다. 압축을 푼 뒤 NumPy 환경에서 `python3 recompute_numeric_supplement.py`를 실행하면 CPU·스캔 시각·필터·박스 접근 신호의 네 CSV를 다시 계산한다. 필터 결과에는 보류된 신호의 확인·소실·관측 종료 횟수와 확인된 신호의 지연이 담긴다. 클래스 ID별 배포 스캔 재현 수치는 `floor_class_scan_replay.csv`에 있다. 원본 rosbag, RGB 영상, 본 주행의 현장 판정은 별도 자료다.
 
@@ -71,9 +71,9 @@ OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 python3 build_numeric_supplement.py
 
 - 공식 양식 ZIP의 SHA-256은 `812e76dcaa9c28dc1bff1fb6065d51729b67d4ea140552a05088317414a3ecae`다. ZIP의 `sn-jnl.cls`와 번호 인용용 `sn-mathphys-num.bst`를 사용했다.
 - 첫 페이지에 분야 번호, 150–250단어 영문 초록, 키워드 6개를 넣었다. 원고의 `Pending`은 본 실험 수치·최종 설정·학습 출처 및 분할·저자 선언·자료 공개 범위를 확인할 위치다. 저자 순서와 교신저자는 IEEE 원고에서 가져왔다. 초안 작성에 사용한 언어 모델은 Methods에 명시했다. [JINT 투고 지침](https://link.springer.com/journal/10846/submission-guidelines)
-- ICCAS FrBT3.1은 2026년 10월 30일 공식 프로그램으로 인용했다. 학회에는 11월 10일자 proceedings 배포본이 표시되며, 개별 수록 파일과 DOI는 미확인이다. IEEE Access 거절 통지와 IJCAS 보관 원고를 대조해 공유 내용과 JINT의 재분석을 커버레터에 정리했다. [ICCAS 프로그램](https://ras.papercept.net/conferences/conferences/ICCAS2026/program/ICCAS2026_ContentListWeb_4.html#frbt3_01) · [Proceedings 페이지](https://sigongji.2026.iccas.org/Proceedings/HomeIF.asp) · [커버레터의 근거](../planning/cover_letter_draft.md#공저자-확인용)
+- ICCAS FrBT3.1은 2026년 10월 30일 공식 프로그램으로 인용했다. 학회에는 11월 10일자 proceedings 배포본이 표시되며, 개별 수록 파일과 DOI는 미확인이다. IEEE Access 거절 통지와 IJCAS 보관 원고를 대조해 공유 내용과 JINT의 재분석을 커버레터에 정리했다. [ICCAS 프로그램](https://ras.papercept.net/conferences/conferences/ICCAS2026/program/ICCAS2026_ContentListWeb_4.html#frbt3_01) · [Proceedings 페이지](https://sigongji.2026.iccas.org/Proceedings/HomeIF.asp) · [커버레터의 근거](../planning/submission/cover_letter_draft.md#공저자-확인용)
 
-아래 명령은 `JINT/analysis/`에서 실행한다. 투고 형식 초안은 `JINT/`, 주석이 있는 내부 검토본은 `JINT/planning/`, 소스 ZIP은 `JINT/manuscript/`에 생성된다. 소스 ZIP은 별도 디렉터리에서 컴파일을 확인한 뒤 저장한다.
+아래 명령은 `JINT/analysis/`에서 실행한다. 투고 형식 초안은 `JINT/`, 주석이 있는 내부 검토본은 `JINT/planning/submission/`, 소스 ZIP은 `JINT/manuscript/`에 생성된다. 소스 ZIP은 별도 디렉터리에서 컴파일을 확인한 뒤 저장한다.
 
 ```bash
 bash ../manuscript/build_manuscript.sh
@@ -170,7 +170,7 @@ python3 replay_scan_filter.py --scan-stamped --start 6.296 --seconds 45.940 \
 | 활성 `vlidar_run01/02` · 10월 2일 19:03·19:21 KST | 첫 3초 전방 RGB 두 장에 박스, 반사 바닥, 둥근 기둥, 우측 유리창이 보인다. 두 영상에서 박스 접근 장면도 확인했다. `NTH4F.mp4`와 기존 사진을 다시 대조했지만 이 영상에 쓰인 10 m 시작점·목표·박스 위치를 낮의 위치와 연결할 수 없었다. |
 | 휴지통 `nav_debug_avoidance` · 9월 21일 00:16 KST | 의자를 사용한 반사 바닥 홀 RGB다. 야간 박스 회차와 구별해 보관한다. |
 
-기준 장소의 낮 주행과 대조 가능한 RGB rosbag은 확인되지 않았다. 낮 세팅 사진과 과거 야간 주행은 참고 자료로 사용하고, 네 조건 표의 기준 장소 낮·밤은 같은 표시·배치와 독립 현장 판정으로 채운다. [PC rosbag 목록](evidence/rosbag_inventory.csv) · [네 조건의 상태](../planning/2026-11-27_plan.md#네-조건의-취득과-판정-상태)
+기준 장소의 낮 주행과 대조 가능한 RGB rosbag은 확인되지 않았다. 낮 세팅 사진과 과거 야간 주행은 참고 자료로 사용하고, 네 조건 표의 기준 장소 낮·밤은 같은 표시·배치와 독립 현장 판정으로 채운다. [PC rosbag 목록](evidence/rosbag_inventory.csv) · [네 조건의 상태](../planning/archive/2026-11-27_plan.md#네-조건의-취득과-판정-상태)
 
 #### 기존 원고 주행 결과의 재사용
 
