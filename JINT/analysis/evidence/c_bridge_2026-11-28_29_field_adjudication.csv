@@ -1,0 +1,21 @@
+trial_id,date_kst,goal_accepted_kst,goal_end_kst,duration_s,loaded_model_dir,nav2_status,obstacle_clearance_outcome,final_adjudication,failure_category,field_operator_note
+c_bridge_01,2026-11-28,2026-11-28T15:56:09.801+09:00,2026-11-28T15:57:01.262+09:00,51.461,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_02,2026-11-28,2026-11-28T15:58:29.189+09:00,2026-11-28T15:59:26.809+09:00,57.620,best_openvino_model,CANCELED,PASSED,GOAL_UNREACHABLE_AFTER_CLEARANCE,unreachable_goal_placement,장애물은 정상 통과했으나 10m 목표(goal)가 물리적으로 도달 불가능한 위치에 찍혀 종료 단계에서 실패(중단) 처리됨
+c_bridge_03,2026-11-28,2026-11-28T16:00:36.529+09:00,2026-11-28T16:01:25.990+09:00,49.461,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_04,2026-11-28,2026-11-28T16:02:05.346+09:00,2026-11-28T16:02:45.367+09:00,40.021,best_openvino_model,CANCELED,FAILED,OBSTACLE_COLLISION,obstacle_collision,주행 실패: 장애물(파란 통)과 물리적 충돌(접촉) 발생으로 40.0초 시점 중단
+c_bridge_05,2026-11-29,2026-11-29T16:27:30.806+09:00,2026-11-29T16:28:59.466+09:00,88.660,best_sunlight_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료 (11/29 햇빛 모델 구간 재촬영분)
+c_bridge_06,2026-11-28,2026-11-28T16:05:21.949+09:00,2026-11-28T16:06:05.809+09:00,43.860,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_07,2026-11-28,2026-11-28T16:07:11.131+09:00,2026-11-28T16:08:15.731+09:00,64.600,best_openvino_model,CANCELED,PASSED,GOAL_UNREACHABLE_AFTER_CLEARANCE,unreachable_goal_placement,장애물은 정상 통과했으나 10m 목표(goal)가 물리적으로 도달 불가능한 위치에 찍혀 종료 단계에서 실패(중단) 처리됨
+c_bridge_08,2026-11-28,2026-11-28T16:08:59.690+09:00,2026-11-28T16:10:51.821+09:00,112.131,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_09,2026-11-28,2026-11-28T16:14:26.672+09:00,2026-11-28T16:15:02.633+09:00,35.961,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_10,2026-11-28,2026-11-28T16:17:52.953+09:00,2026-11-28T16:18:43.514+09:00,50.561,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_11,2026-11-28,2026-11-28T16:19:25.454+09:00,2026-11-28T16:20:29.714+09:00,64.260,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_12,2026-11-29,2026-11-29T14:25:32.464+09:00,2026-11-29T14:27:15.754+09:00,103.290,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_13,2026-11-29,2026-11-29T14:33:24.468+09:00,2026-11-29T14:35:10.409+09:00,105.941,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_14,2026-11-29,2026-11-29T14:35:57.469+09:00,2026-11-29T14:36:32.429+09:00,34.960,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_15,2026-11-29,2026-11-29T14:48:47.274+09:00,2026-11-29T14:49:30.534+09:00,43.260,best_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료
+c_bridge_16,2026-11-29,2026-11-29T14:51:44.071+09:00,2026-11-29T14:52:31.740+09:00,47.669,best_openvino_model,CANCELED,FAILED,PATH_PLANNING_UTURN,path_planning_uturn,주행 실패: 경로 탐색(재계획) 실패로 로봇이 유턴(U-turn)하여 47.7초 시점 중단
+c_bridge_17,2026-11-29,2026-11-29T15:49:23.255+09:00,2026-11-29T15:49:57.815+09:00,34.560,best_sunlight_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료 (햇빛 모델 구간)
+c_bridge_18,2026-11-29,2026-11-29T15:51:54.079+09:00,2026-11-29T15:52:28.940+09:00,34.861,best_sunlight_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료 (햇빛 모델 구간; sun2_ 학습셋과 15프레임 중복)
+c_bridge_19,2026-11-29,2026-11-29T15:53:02.489+09:00,2026-11-29T15:53:28.236+09:00,25.747,best_sunlight_openvino_model,CANCELED,FAILED,OBSTACLE_COLLISION,obstacle_collision,주행 실패: 장애물(파란 통)과 물리적 충돌(접촉) 발생으로 25.7초 시점 중단 (sun2_ 학습셋과 15프레임 중복)
+c_bridge_20,2026-11-29,2026-11-29T15:58:32.148+09:00,2026-11-29T16:00:09.069+09:00,96.921,best_sunlight_openvino_model,SUCCEEDED,PASSED,SUCCESS,none,장애물 정상 회피 및 10m 목표 도달 완료 (햇빛 모델 구간; sun2_ 학습셋과 17프레임 중복)
