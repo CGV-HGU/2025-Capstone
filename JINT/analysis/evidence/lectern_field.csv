@@ -1,0 +1,3 @@
+trial_id,site,method,configuration_id,target_distance_m,target_radius_m,obstacle_passed,contact,manual_intervention,end_distance_measured_m,physical_outcome,end_reason,nav2_status,obstacle_type
+hallcheck_20261128_01,palgakjeong,V-LiDAR,original-openvino-cpu-maskstab-off,10.00,0.50,yes,no,no,,unassessable,nav2_result,SUCCEEDED,lectern
+hallcheck_20261128_02,palgakjeong,V-LiDAR,original-openvino-cpu-maskstab-off,10.00,0.50,yes,unknown,yes,,failure,operator_interrupt,CANCELED,lectern

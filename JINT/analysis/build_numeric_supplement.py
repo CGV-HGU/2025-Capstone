@@ -37,6 +37,7 @@ TRIAL_CSVS = (
     "box_approach_cues.csv", "hall_goal_paths.csv", "hall_goal_excursions.csv",
     "floor_class_scan_replay.csv", "c_bridge_2026-11-28_29_field_adjudication.csv",
     "c_bridge_sunlight_v2_overlap.csv",
+    "lectern_field.csv", "lectern_goals.csv", "lectern_ranges.csv",
 )
 
 
@@ -200,6 +201,20 @@ Depth models report median relative disparity over a three-row strip. The
 recomputation counts within-clip pairs with strictly different widths above the
 specified margin and with increasing cue for the larger image. Pairs share
 frames. The resulting counts describe these two approaches.
+
+lectern_goals.csv lists the 21 retained November 29 Palgakjeong goals and the two
+November 30 goals. Time runs from goal acceptance to success or cancellation.
+The date in hallcheck_20261128 is part of a reserved ID. Both starts occurred
+on November 30. The last four columns summarize wheel odometry during those
+two active goals. They do not measure chassis position independently.
+lectern_field.csv records the operator's observations for the two actual starts.
+The intervention in run 02 establishes a composite failure. In run 01 the
+composite outcome is unassessable because physical endpoint distance is unknown.
+lectern_ranges.csv uses one channel per stationary placement from bag seconds
+2 through 12 (end excluded). The tape origin was the floor projection of the
+lens. The lectern panel was elevated on wheels. The alignment flag describes
+physical target correspondence, not the availability of time-matched RGB.
+Blank range-error columns indicate that physical correspondence was unverified.
 
 Raw recordings are partially archived. The arrays for bridge pilot 2 and its
 class-replay counts are retained here. Its original bag was unavailable on the

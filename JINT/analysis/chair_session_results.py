@@ -1,4 +1,4 @@
-"""Convert the single-chair field sheet into a manuscript table and a de-identified run list."""
+"""Convert a fixed-obstacle field sheet into a manuscript table and a de-identified run list."""
 
 import argparse
 from collections import Counter
@@ -15,6 +15,7 @@ PUBLIC = ("trial_id", "site", "method", "configuration_id", "target_distance_m",
           "physical_outcome", "end_reason", "nav2_status")
 RUN_DATA = ("end_time_iso8601", *PUBLIC[6:], "bag_path", "result_json")
 REQUIRED = {*PUBLIC, *RUN_DATA, "start_time_iso8601", "observer", "video_file", "notes"}
+OBSTACLES = {"chair": "chair", "lectern": "wheeled lectern"}
 
 
 def validate_run(row):
@@ -67,20 +68,24 @@ def read_runs(path):
                     raise ValueError(f"{trial}: run data without a start time")
                 continue
             try:
+                row.setdefault("obstacle_type", "chair")  # Original chair sheets predate this column.
+                if row["obstacle_type"] not in OBSTACLES:
+                    raise ValueError("record the obstacle type (chair or lectern)")
                 row["physical_outcome"] = validate_run(row)
             except ValueError as err:
                 raise ValueError(f"{trial}: {err}") from err
             runs.append(row)
     if not runs:
         raise ValueError("no starts recorded; build the current paper without --chair-log")
-    if len({(row["site"], row["configuration_id"]) for row in runs}) != 1:
-        raise ValueError("multiple sites or configurations; report the sessions separately")
+    if len({(row["site"], row["configuration_id"], row["obstacle_type"]) for row in runs}) != 1:
+        raise ValueError("multiple sites, configurations or obstacles; report the sessions separately")
     return runs
 
 
 def make_tex(runs):
     counts = Counter(r["physical_outcome"] for r in runs)
     site = SITES[runs[0]["site"]]
+    obstacle = OBSTACLES[runs[0]["obstacle_type"]]
     rows = [("Starts", len(runs)), ("Physical successes", counts["success"]),
             ("Physical failures", counts["failure"]), ("Documented external stops", counts["external_interference"]),
             ("Unassessable starts", counts["unassessable"])]
@@ -104,21 +109,21 @@ def make_tex(runs):
         rows.append(("Endpoint error, median [range] (m)",
                      f"{median(distances):.2f} [{min(distances):.2f}, {max(distances):.2f}]"))
     body = "\n".join(f"{label} & {value}" + r" \\" for label, value in rows)
-    return r"""\subsection{Single-chair field observations}
-The single-chair session used a 10~m target in the %s (configuration \texttt{%s}).
-Physical success required passing the chair without contact or manual intervention and stopping
+    return r"""\subsection{Fixed-obstacle field observations}
+The session used a stationary %s and a 10~m target in the %s (configuration \texttt{%s}).
+Physical success required passing the obstacle without contact or manual intervention and stopping
 with the axle midpoint within 0.50~m of the marked target, measured before repositioning.
 Table~\ref{tab:chair-field} counts every recorded start. Contact-free passage and stopping within the radius
 are also reported separately, using the starts assessable for each measure. The combined outcome also requires no intervention. The source package includes the run-level
 observations and separate Nav2 statuses in \texttt{chair\_trials.csv}.
 \begin{table}[htbp]
-\caption{Field outcomes in one fixed chair layout.}\label{tab:chair-field}
+\caption{Field outcomes with a stationary %s.}\label{tab:chair-field}
 \centering\begin{tabular}{lr}\toprule
 Measure & Result \\ \midrule
 %s
 \bottomrule\end{tabular}
 \end{table}
-""" % (site.lower(), tex(runs[0]["configuration_id"]), body)
+""" % (obstacle, site.lower(), tex(runs[0]["configuration_id"]), obstacle, body)
 
 
 def main():
@@ -133,7 +138,7 @@ def main():
         parser.error(str(error))
     args.tex.write_text(make_tex(runs), encoding="utf-8")
     with args.public_csv.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=PUBLIC, extrasaction="ignore")
+        writer = csv.DictWriter(stream, fieldnames=(*PUBLIC, "obstacle_type"), extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         writer.writerows(runs)
 
