@@ -1,0 +1,5 @@
+clip,duration,episodes,both,deployed_only,screened_only,neither,screened_earlier,same,screened_later,paired_B_minus_A_ms_q1,paired_B_minus_A_ms_median,paired_B_minus_A_ms_q3
+bridge_pilot_1,one,351,193,2,17,139,0,193,0,0.0,0.0,0.0
+bridge_pilot_1,two_or_more,1176,1168,0,4,4,74,1094,0,0.0,0.0,0.0
+bridge_pilot_2,one,120,64,0,0,56,0,64,0,0.0,0.0,0.0
+bridge_pilot_2,two_or_more,617,613,0,0,4,13,600,0,0.0,0.0,0.0
