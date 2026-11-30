@@ -38,7 +38,7 @@
 \affil[1]{\orgdiv{School of Artificial Intelligence, Computer and Electrical Engineering},
 \orgname{Handong Global University}, \orgaddress{\city{Pohang}, \postcode{37554}, \country{Republic of Korea}}}
 
-\abstract{Can the visible boundary of a floor supply useful obstacle observations to a mobile robot? V-LiDAR projects floor boundaries from one RGB camera into planar scans for ROS~2 Navigation2 (Nav2). On two moving sequences, temporal filtering reduced the mean change between successive range estimates by 23--26\%. Of 228 and 166 initially withheld channel returns, 109 and 107 disappeared before confirmation. Median delays among confirmed returns were 136 and 100~ms, respectively. The archive comprised 57 runs at three indoor sites. In selected chair and cart runs, projected boundaries coincided with high-cost cells in the local map. Across five corridor runs, forward commands resumed after eight of nine progress failures. In a later set of 20 retained bridge runs with a stationary bin, the operator retrospectively reported passage in 17 runs, whereas Nav2 reported goal completion in 15. Two runs ended in contact and one in a U-turn. Separating obstacle passage from goal completion identifies both the utility of a monocular scan and the limits of wheel odometry as evidence of physical arrival.\JINTPairedAbstract}
+\abstract{Can the visible boundary of a floor supply useful obstacle observations to a mobile robot? V-LiDAR projects floor boundaries from one color camera into planar scans for Navigation2 (Nav2) in Robot Operating System~2. On two moving sequences, temporal filtering reduced the mean change between successive range estimates by 23--26\%. Of 228 and 166 initially withheld channel returns, 109 and 107 disappeared before confirmation. Median delays among confirmed returns were 136 and 100~ms, respectively. The archive comprised 57 runs at three indoor sites. In selected chair and cart runs, projected boundaries coincided with high-cost cells in the local map. Across five corridor runs, forward commands resumed after eight of nine progress failures. In a later set of 20 retained bridge runs with a stationary bin, the operator retrospectively reported passage in 17 runs, whereas Nav2 reported goal completion in 15. Two runs ended in contact and one in a U-turn. Separating obstacle passage from goal completion identifies both the utility of a monocular scan and the limits of wheel odometry as evidence of physical arrival.\JINTPairedAbstract}
 
 \keywords{Monocular vision, Virtual scan, Floor segmentation, Mobile robot, Obstacle avoidance, ROS 2}
 \pacs[MSC Classification]{68T40, 68T45}
@@ -80,7 +80,7 @@ ID & Needed & Evidence and manuscript location \\
 
 \section{Introduction}\label{sec:intro}
 
-A mobile robot passing a stationary obstacle needs timely information about where the floor remains traversable. A forward-facing camera can locate the visible floor boundary and project it onto the horizontal plane. The resulting observations depend on camera mounting, floor planarity and segmentation quality.
+A mobile robot passing a stationary obstacle needs timely information about where the floor remains traversable. A forward-facing camera can locate the visible floor boundary and project it onto the horizontal plane. The resulting observations depend on camera mounting, floor planarity, and segmentation quality.
 
 \vlidar{} converts segmented floor boundaries from one forward-facing color camera into virtual scan observations for Navigation2 (Nav2) in Robot Operating System 2 (ROS~2) \cite{macenski_2022_robot,macenski_2020_the}. Wheel odometry provides the relative coordinate frame for the short routes. We ask how these observations enter local navigation during passage around stationary obstacles and which limitations are visible in the recorded perception and control signals.
 
@@ -108,13 +108,13 @@ The OMO-R1 mobile base uses a fixed RGB camera and onboard CPU inference. A ligh
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{pipeline.pdf}
-  \caption{V-LiDAR in bridge run 14 on November~29. (a) Matched crops show the recorded RGB image and its replayed binary floor mask. The ring marks a selected lower boundary pixel. (b) The ground-plane lookup yields 2.89~m at $+6.5^\circ$. The recorded, temporally filtered scan at the same acquisition time gives 2.98~m. (c) The dot shows that return in the robot frame, overlaid on the nearest recorded costmap and local path. Grid costs are 0 (free), 1--98 (graded), 99 (inscribed) and 100 (lethal). The map was recorded 117~ms after the image and the path 16~ms before it. The inset shows the OMO-R1 in the earlier hall setup}
+  \caption{V-LiDAR in bridge run 14 on November~29. (a) Matched crops show the recorded RGB image and its replayed binary floor mask. The ring marks a selected lower boundary pixel. (b) The ground-plane lookup yields 2.89~m at $+6.5^\circ$. The recorded, temporally filtered scan at the same acquisition time gives 2.98~m. (c) The dot shows that return in the robot frame, overlaid on the nearest recorded costmap and local path. Grid costs are 0 (free), 1--98 (graded), 99 (inscribed), and 100 (lethal). The map was recorded 117~ms after the image and the path 16~ms before it. The inset shows the OMO-R1 in the earlier hall setup}
   \label{fig:pipeline}
 \end{figure}
 
 The implementation uses class ID~0 for the floor mask. The OpenVINO export metadata lists \texttt{person} for ID~0 and \texttt{floor} for ID~1. We checked the mapping by replaying RGB frames paired to recorded scans by acquisition timestamp, discarding the first second for filter initialization. With ID~0, all channels matched the recorded scan within $0.1$~mm in 1,055 of 1,057 corridor frames and 390 of 423 bridge frames. Infinite returns were counted as matches when both outputs were infinite. With ID~1, no scan matched in all channels. This check concerns reproduction of the recorded pipeline output. Pixel-level floor annotations were unavailable for these frames.
 
-The saved checkpoint records transfer learning from YOLO11n-seg with Ultralytics 8.3.4, a 100-epoch configuration, batch size 16 and training image size 320. The earlier IJCAS manuscript identified the public Floor Segmentation project~\cite{floorproject}, whose published label list contains a single floor class. The specific dataset export and split used for the two-class checkpoint could not be established. Online Resource~2 gives the replay counts for each candidate class ID. The navigation analysis uses the class that reproduced the deployed scans. \pending{R3}{Recover the original dataset version, annotation procedure, label map, and split counts.}
+The saved checkpoint records transfer learning from YOLO11n-seg with Ultralytics 8.3.4, a 100-epoch configuration, batch size 16, and training image size 320. The earlier IJCAS manuscript identified the public Floor Segmentation project~\cite{floorproject}, whose published label list contains a single floor class. The specific dataset export and split used for the two-class checkpoint could not be established. Online Resource~2 gives the replay counts for each candidate class ID. The navigation analysis uses the class that reproduced the deployed scans. \pending{R3}{Recover the original dataset version, annotation procedure, label map, and split counts.}
 
 \subsection{Calibrated planar projection and visibility}
 
@@ -152,13 +152,13 @@ The reference driver stops integrating odometry after 0.25~s without fresh veloc
 
 \subsection{Language model assistance}
 
-AI assistance was used to edit the text, develop archival analysis scripts, cross-check numerical results, and inspect sampled images. The image annotations and frame identifiers used for the comparisons are provided in Online Resource~2.
+AI assistance was used to edit the text, develop archival analysis scripts, cross-check numerical results, and inspect sampled images. The operator supplied the retrospective bridge passage labels. Online Resource~2 provides these labels, the image annotations, and the frame identifiers used in the comparisons.
 
 \section{Evaluation}\label{sec:evaluation}
 
 \subsection{Archived recordings and outcome measures}
 
-The main archive comprises 20 hall runs on September~21, and 20 bridge and 17 corridor runs on November~27 (Fig.~\ref{fig:site-views}). Hall bags contain wheel odometry and scans. The later two sessions also contain RGB. An earlier five-run bridge pilot, two setup runs, two box approaches and a stationary precheck support timing and case analyses. Separately, the operator retrospectively classified encounters with a blue bin for the 20 retained bridge runs of November~28--29. We matched the review to the model and goal-client logs by ID and acceptance time. The same IDs also occur on November~27. The two bridge sets are reported separately.
+The main archive comprises 20 hall runs on September~21, and 20 bridge and 17 corridor runs on November~27 (Fig.~\ref{fig:site-views}). Hall bags contain wheel odometry and scans. The later two sessions also contain RGB. An earlier five-run bridge pilot, two setup runs, two box approaches, and a stationary precheck support timing and case analyses. Separately, the operator retrospectively classified encounters with a blue bin for the 20 retained bridge runs of November~28--29. We matched the review to the model and goal-client logs by ID and acceptance time. The same IDs also occur on November~27. The two bridge sets are reported separately.
 
 \begin{figure}[htbp]
   \centering
@@ -171,7 +171,7 @@ For the 57 archived runs, we linked goal-client events to each recording interva
 
 For the 37 November~27 recordings we sampled the forward camera at acceptance, every four seconds through 32~s while active, five seconds before the terminal event, and at termination. We selected the nearest frame inside the goal interval. Online Resource~2 lists all 400 sample times, the initial obstacles, and the last visible scenes. Side contact and reasons for operator intervention can fall outside the camera view.
 
-For the case analyses we associate RGB and scans using their shared acquisition timestamp. For grids, paths and wheel odometry we use neighboring published samples in recorder time and report their ordering where relevant. Replaying the image with the deployed projection identifies the pixels that determine each selected scan bin before filtering. For odometry disagreement cases, image features were matched across selected intervals with forward and backward tracking, retaining features with a round-trip error below one pixel. Feature displacement characterizes apparent image motion. The comparison with wheel feedback can identify inconsistent recordings.
+For the case analyses we associate RGB and scans using their shared acquisition timestamp. For grids, paths, and wheel odometry, we use neighboring published samples in recorder time and report their ordering where relevant. Replaying the image with the deployed projection identifies the pixels that determine each selected scan bin before filtering. For odometry disagreement cases, image features were matched across selected intervals with forward and backward tracking, retaining features with a round-trip error below one pixel. Feature displacement characterizes apparent image motion. The comparison with wheel feedback can identify inconsistent recordings.
 
 For the corridor progress analysis we used every progress failure recorded between goal acceptance and termination. We associated a failure with the first local-costmap clear request within one second and before the next failure. For each failure we counted commands above $0.02$~m/s in the preceding 0.5~s. We then located the first command above that threshold within two seconds of the clear request, or of the failure if no clear was recorded. The search ended at the next failure or trial termination if either came first. We sampled the closest published grid on each side of the same anchor within two seconds. Comparisons of high-cost cells use grids covering the entire $0.50\m$ goal region.
 
@@ -187,7 +187,7 @@ A historical replay uses two archived robot recordings from a hall with reflecti
 
 We separately tested whether each model's obstacle cue increased as the box occupied more of the image. We retained every previously sampled frame in the historical nominal $2.18$--$5.00\m$, $\pm30^\circ$ window with a wheel position different from its initial position. This yielded 10 and 17 frames. On each original $640\times480$ image we marked the left and right edges of the visible box on a horizontal line through its body and checked the overlay. Their separation is apparent width. The central half of this interval selected the corresponding virtual scan bins and the depth-map columns. For unfiltered V-LiDAR we used the reciprocal of the median finite bin range. For MiDaS and Depth Anything V2 we used the median native relative disparity in a three-row strip centered on the marked line in the $320\times256$ output map. The image annotation supplies the target location to all three readouts. No metric scale fit enters this comparison.
 
-Within each clip we counted frame pairs for which the wider image of the box gave the larger cue. We report a four-pixel width margin to reduce sensitivity to small edge-placement differences and repeat the count at zero and eight pixels. A tie in output gives no agreement credit. Repeated viewpoints, shared frames and changes in box orientation limit interpretation to descriptive ordering on each approach.
+Within each clip we counted frame pairs for which the wider image of the box gave the larger cue. We report a four-pixel width margin to reduce sensitivity to small edge-placement differences and repeat the count at zero and eight pixels. A tie in output gives no agreement credit. Repeated viewpoints, shared frames, and changes in box orientation limit interpretation to descriptive ordering on each approach.
 
 \subsection{Temporal filter ablation}
 
@@ -241,7 +241,7 @@ Figure~\ref{fig:hall-paths} shows wheel odometry between goal acceptance and the
 
 \subsection{Exploratory bridge trials}
 
-A follow-up bridge session on November 27 contained 20 recordings with three visibly different obstacles. The run with a chair timed out, one of three runs with an open-frame cart completed according to Nav2, and six of sixteen runs with a bin completed according to Nav2. Across the session, the client logged seven Nav2 completions, three 90~s timeouts and ten operator interrupts. Figure~\ref{fig:pilot} shows passage around the cart and bin in runs 02 and 08, in which Nav2 reported completion 38.86 and 47.16~s after goal acceptance, respectively.
+A follow-up bridge session on November 27 contained 20 recordings with three visibly different obstacles. The run with a chair timed out, one of three runs with an open-frame cart completed according to Nav2, and six of sixteen runs with a bin completed according to Nav2. Across the session, the client logged seven Nav2 completions, three 90~s timeouts, and ten operator interrupts. Figure~\ref{fig:pilot} shows passage around the cart and bin in runs 02 and 08, in which Nav2 reported completion 38.86 and 47.16~s after goal acceptance, respectively.
 
 \begin{figure}[htbp]
   \centering
@@ -272,7 +272,7 @@ Original model directory only & 13/15 (86.7\%) & 11/15 (73.3\%) \\ \bottomrule
 \end{tabular}
 \end{table}
 
-The separate daylight series comprised 21 retained 10~m goal logs, all with a Nav2 success. Runs 01--20 used the original model directory and run 21 the sunlight directory. Passage, intervention and measured stopping position were unavailable for this series. Online Resource~2 lists the retained goal statuses and the bridge operator classifications.
+The separate daylight series comprised 21 retained 10~m goal logs, all with a Nav2 success. Runs 01--20 used the original model directory and run 21 the sunlight directory. Passage, intervention, and measured stopping position were unavailable for this series. Online Resource~2 lists the retained goal statuses and the bridge operator classifications.
 
 \subsection{Exploratory trials in the artificially lit corridor}\label{sec:class5-pilot}
 
@@ -369,7 +369,7 @@ Table~\ref{tab:filter} follows each withheld return until confirmation or loss. 
 Figure~\ref{fig:filter-examples} shows what confirmation means for an individual channel. In pilot~1, the bypass range stayed near 2.33~m through the first filtered return, which was still 7.38~m. In pilot~2, the bypass supplied two successive in-range samples before the return was lost.
 
 \begin{table}[htbp]
-\caption{Temporal filtering in paired replay. Range steps use adjacent-frame channel pairs valid in both variants at both times (13,835, 8,945, 60,604 and 40,291 pairs in row order). In the moving clips, each initially withheld channel return was followed until it appeared in the filtered scan or disappeared from the bypass. Delays summarize confirmed returns.}
+\caption{Temporal filtering in paired replay. Range steps use adjacent-frame channel pairs valid in both variants at both times (13,835, 8,945, 60,604, and 40,291 pairs in row order). In the moving clips, each initially withheld channel return was followed until it appeared in the filtered scan or disappeared from the bypass. Delays summarize confirmed returns.}
 \label{tab:filter}
 \centering
 \begin{tabular}{@{}lrrrrr@{}}
@@ -428,7 +428,7 @@ After a corridor progress failure, the controller could resume forward commands 
 \bmhead{Supplementary information}
 Online Resource~1 provides camera and costmap examples, CPU timing distributions, and wheel-feedback diagnostics. Figures~S8 and S9 show a local path and paired bridge command traces, respectively.
 
-Online Resource~2 includes timing samples, paired filter arrays, box annotations, per-trial goal statuses and the dated bridge operator review. Scripts reproduce the CPU, scan cadence, filter, box-ordering and bridge subset statistics.
+Online Resource~2 includes timing samples, paired filter arrays, box annotations, per-trial goal statuses, and the dated bridge operator review. Scripts reproduce the CPU, scan cadence, filter, box-ordering, and bridge subset statistics.
 
 \bibliography{references}
 
