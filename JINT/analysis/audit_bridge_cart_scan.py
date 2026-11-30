@@ -2,7 +2,6 @@
 """Check the cart's image-boundary channels against the recorded scan and local costmap."""
 
 import argparse
-from contextlib import closing
 import csv
 from pathlib import Path
 
@@ -13,13 +12,10 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Circle
 import numpy as np
-from rclpy.serialization import deserialize_message
-from tf2_msgs.msg import TFMessage
 from ultralytics import YOLO
 
-from bag_sqlite import bag_messages, bag_metadata
 from render_archive_figures import METADATA
-from render_pipeline_figure import costmap_in_robot_frame, header_ns, read_snapshot
+from render_pipeline_figure import costmap_in_robot_frame, header_ns, read_snapshot, scan_offset
 from replay_scan_filter import MODEL_DIR, ReplayScan
 
 
@@ -27,24 +23,6 @@ SAMPLES = ((9.8, 1795754055816735954, (52, 62), (349, 405, 390, 411)),
            (12.8, 1795754058748662494, (97, 114), (108, 196, 450, 475)))
 RADIUS_M = .25
 AMBER = "#b16213"
-
-
-def scan_offset(bag):
-    info = bag_metadata(bag)
-    start = info["starting_time"]["nanoseconds_since_epoch"]
-    offsets = set()
-    with closing(bag_messages(bag, info, ("/tf", "/tf_static"), (start, start + 15_000_000_000))) as records:
-        for _, _, payload in records:
-            for tf in deserialize_message(payload, TFMessage).transforms:
-                if (tf.header.frame_id, tf.child_frame_id) != ("base_link", "lidar_link"):
-                    continue
-                p, q = tf.transform.translation, tf.transform.rotation
-                if (q.x, q.y, q.z, abs(q.w)) != (0., 0., 0., 1.):
-                    raise ValueError("expected parallel base and scan axes")
-                offsets.add((p.y, p.x))
-    if len(offsets) != 1:
-        raise ValueError("expected one recorded base-to-scan offset")
-    return offsets.pop()
 
 
 def select_boundary(replay, model, rgb, scan, indices, region):

@@ -108,7 +108,7 @@ The OMO-R1 mobile base uses a fixed RGB camera and onboard CPU inference. A ligh
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{pipeline.pdf}
-  \caption{From a camera boundary to a velocity command in a bridge pilot. (a) The amber pixel on the replayed floor boundary projects to 2.56~m at a bin bearing of $-8.5^\circ$. The dashed guides mark the scan band and selected column. (b) At the same bearing and acquisition time, the published range is 3.01~m. Panel (a) uses only the current image, whereas (b) includes the filter's history. Both values precede the transform into the robot frame. (c) The local costmap and path are shown in the robot frame. Darker cells indicate higher cost. (d) The controller issues velocity commands and receives wheel-odometry and transform (TF) feedback}
+  \caption{V-LiDAR in bridge run 14 on November~29. (a) Matched crops show the RGB image and the binary floor mask. The ring marks a selected lower boundary pixel. (b) The ground-plane lookup yields 2.89~m at $+6.5^\circ$. The recorded, temporally filtered scan at the same acquisition time gives 2.98~m. (c) The dot shows that return in the robot frame, overlaid on the nearest recorded costmap and local path. Grid costs are 0 (free), 1--98 (graded), 99 (inscribed) and 100 (lethal). The map was recorded 117~ms after the image and the path 16~ms before it. The inset shows the OMO-R1 in the earlier hall setup}
   \label{fig:pipeline}
 \end{figure}
 

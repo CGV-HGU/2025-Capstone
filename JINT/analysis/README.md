@@ -195,11 +195,11 @@ python3 JINT/analysis/audit_hall_navigation_logs.py
 
 ### 추가 그림의 출처
 
-Figure 1은 `nav_bridge_02`의 19.052 s RGB(기록 시각 `1795676540151140856` ns)에 OpenVINO 재생으로 만든 마스크와 경계를 겹쳐 표시한다. 강조한 경계점은 모델 입력 좌표 `(197, 237)`이고, ROS 스캔 인덱스 53(−8.5°)에 들어가는 최소 LUT 값은 2.560 m다. 같은 획득 시각의 기록된 스캔에서 그 채널의 필터 출력은 3.011 m다. 그림의 투영 단면은 이 연결을 설명하는 도식이다. 코스트맵·로컬 경로·odom은 RGB 기록 시각 기준으로 각각 +44.3, −30.3, −3.2 ms의 메시지를 골랐고, 로봇 위치 변환에는 bag의 TF를 적용했다. [ICCAS 확장초록](../../IJCAS/ICCAS/ICCAS_Extended_Abstract.pdf) · [JINT Figure 1](../manuscript/figures/pipeline.pdf)
+Figure 1은 11월 29일 구름다리 파란 통 회차 `nav_c_bridge_14`의 한 시점을 따른다. RGB 기록 시각은 bag 시작 후 13.310233 s이고, RGB와 스캔의 공통 취득 시각은 `1795930566045726485` ns다. 원 영상을 재생한 입력 픽셀 (131, 224)는 스캔 83번 채널(+6.5°)의 LUT 최솟값 2.889 m를 만든다. 기록된 필터 출력은 2.983 m다. 스캔 프레임 오프셋을 적용한 끝점은 로봇 왼쪽 0.338 m, 전방 2.414 m로 지도에 표시했다. RGB 기록 시각 대비 지도는 +116.575 ms, 경로는 −15.829 ms, odom은 +4.636 ms다. 지도와 경로는 가까운 시각의 상태를 보여준다. 패널 (a)의 동일 크롭은 표시 단계에서만 적용했다. 두 번째 패널 이미지는 실제 이진 마스크다. 플랫폼 삽화는 이전 팔각정 실험 배치 사진의 오른쪽 배경에서 OMO-R1을 크롭한 것이다. EXIF 방향 보정 후 (3300, 970)–(3780, 1560)을 잘라 동일한 감마 0.75로 어두운 부분을 밝게 했다. 11월 구름다리 장착 상태를 판독하는 자료로 사용하지 않는다. [팀의 플랫폼 원본 사진](../../IJCAS/ICCAS/IJCAS/paper/experiment2_setup.jpeg) [모델·회차 대조](evidence/navigation_2026-11-28_29_model_log_audit.csv) · [그림 PDF](../manuscript/figures/pipeline.pdf)
 
 ```bash
 source /opt/ros/humble/setup.bash
-python3 render_pipeline_figure.py ~/data/bags/nav_bridge_02 19
+python3 render_pipeline_figure.py ~/data/bags/nav_c_bridge_14 13.3 --expect-stamp 1795930566045726485
 ```
 
 | 그림 | 출처와 해석 범위 |

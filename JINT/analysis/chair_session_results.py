@@ -84,11 +84,22 @@ def make_tex(runs):
     rows = [("Starts", len(runs)), ("Physical successes", counts["success"]),
             ("Physical failures", counts["failure"]), ("Documented external stops", counts["external_interference"]),
             ("Unassessable starts", counts["unassessable"])]
+    passage = []
+    for r in runs:
+        if not (r["observer"] or r["video_file"]):
+            continue
+        if r["obstacle_passed"] == "no" or r["contact"] == "yes":
+            passage.append(False)
+        elif r["obstacle_passed"] == "yes" and r["contact"] == "no":
+            passage.append(True)
+    rows.append(("Contact-free passage (yes / assessable)",
+                 f"{sum(passage)} / {len(passage)}" if passage else "---"))
     for field, label in (("contact", "Obstacle contact"), ("manual_intervention", "Manual intervention")):
         observed = [r[field] for r in runs if r[field] in ("yes", "no") and (r["observer"] or r["video_file"])]
         rows.append((label + " (yes / observed)", f"{observed.count('yes')} / {len(observed)}" if observed else "---"))
     distances = [float(r["end_distance_measured_m"]) for r in runs if r["end_distance_measured_m"] != ""]
-    rows.append(("Measured endpoints", len(distances)))
+    inside = sum(distance <= 0.50 for distance in distances)
+    rows.append(("Within 0.50 m (yes / measured)", f"{inside} / {len(distances)}" if distances else "---"))
     if distances:
         rows.append(("Endpoint error, median [range] (m)",
                      f"{median(distances):.2f} [{min(distances):.2f}, {max(distances):.2f}]"))
@@ -97,8 +108,8 @@ def make_tex(runs):
 The single-chair session used a 10~m target in the %s (configuration \texttt{%s}).
 Physical success required passing the chair without contact or manual intervention and stopping
 with the axle midpoint within 0.50~m of the marked target, measured before repositioning.
-Table~\ref{tab:chair-field} counts every recorded start. Its contact and intervention denominators
-count starts with a known observation for that item. The source package includes the run-level
+Table~\ref{tab:chair-field} counts every recorded start. Contact-free passage and stopping within the radius
+are also reported separately, using the starts assessable for each measure. The combined outcome also requires no intervention. The source package includes the run-level
 observations and separate Nav2 statuses in \texttt{chair\_trials.csv}.
 \begin{table}[htbp]
 \caption{Field outcomes in one fixed chair layout.}\label{tab:chair-field}
