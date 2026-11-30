@@ -2,13 +2,18 @@
 set -euo pipefail
 
 if [[ ${1-} == --help ]]; then
-  echo "Usage: $0 [FIELD_LOG [--configuration ID] | --paired-log PAIRED_FIELD_CSV | --chair-log CHAIR_FIELD_CSV]"
+  echo "Usage: $0 [FIELD_LOG [--configuration ID] | --paired-log PAIRED_FIELD_CSV | --chair-log CHAIR_FIELD_CSV | --palgakjeong SESSION_DIR]"
   exit 0
 fi
 field_log=""
 paired_log=""
 chair_log=""
-if [[ ${1-} == --chair-log ]]; then
+range_log=""
+if [[ ${1-} == --palgakjeong ]]; then
+  if (( $# != 2 )); then echo "--palgakjeong needs a session directory" >&2; exit 2; fi
+  range_log=$(realpath -e -- "$2/static_range.csv")
+  chair_log=$(realpath -e -- "$2/field_log.csv")
+elif [[ ${1-} == --chair-log ]]; then
   if (( $# != 2 )); then echo "--chair-log needs one field CSV" >&2; exit 2; fi
   chair_log=$(realpath -e -- "$2")
 elif [[ ${1-} == --paired-log ]]; then
@@ -29,6 +34,11 @@ cp main.tex references.bib sn-jnl.cls sn-mathphys-num.bst figures/orcid_mark.png
 while IFS= read -r figure; do
   cp "figures/$figure" "$staging/source/"
 done < <(sed -n 's/.*\\includegraphics\[[^]]*\]{\([a-zA-Z0-9_]*\.pdf\)}.*/\1/p' main.tex | sort -u)
+
+if [[ -n $range_log ]]; then
+  python3 ../analysis/static_range_results.py "$range_log" \
+    --tex "$staging/source/static_range.tex" --public-csv "$staging/source/static_ranges.csv"
+fi
 
 if [[ -n $chair_log ]]; then
   python3 ../analysis/chair_session_results.py "$chair_log" \

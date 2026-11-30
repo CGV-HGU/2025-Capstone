@@ -1,0 +1,9 @@
+<launch>
+  <set_parameters_from_file filename="$(dirname)/palgakjeong_detector.yaml"/>
+  <include file="$(find-pkg-share robot_launch_package)/launch/multi_node_launch.py">
+    <arg name="model_variant" value="default"/>
+    <arg name="enable_gui" value="false"/>
+    <arg name="use_rviz" value="false"/>
+    <arg name="use_sim_time" value="false"/>
+  </include>
+</launch>

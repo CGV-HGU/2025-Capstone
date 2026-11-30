@@ -1,5 +1,5 @@
-scene_id,nominal_distance_m,target_bearing_deg,nominal_forward_m,nominal_left_m,measured_forward_m,measured_left_m,tape_distance_m,target_face,configuration_id,recorded_at_kst,lighting,bag_id,setup_photo,analysis_start_s,analysis_end_s,scan_bin_index,scan_bin_bearing_deg,total_scans,valid_scans,median_scan_m,signed_error_m,mean_signed_error_m,mae_m,notes
-hall_range_01,2.50,0,2.50,0.00,,,,,,,,,,2,12,,,,,,,,,
-hall_range_02,3.00,0,3.00,0.00,,,,,,,,,,2,12,,,,,,,,,
-hall_range_03,4.00,0,4.00,0.00,,,,,,,,,,2,12,,,,,,,,,
-hall_range_04,3.00,+20,2.82,1.03,,,,,,,,,,2,12,,,,,,,,,
+scene_id,nominal_distance_m,target_bearing_deg,nominal_forward_m,nominal_left_m,measured_forward_m,measured_left_m,tape_distance_m,target_face,configuration_id,recorded_at_kst,lighting,bag_id,setup_photo,rgb_alignment,analysis_start_s,analysis_end_s,scan_bin_index,scan_bin_bearing_deg,total_scans,valid_scans,median_scan_m,signed_error_m,mean_signed_error_m,mae_m,notes
+hall_range_01,2.50,0,2.50,0.00,,,,,,,,,,,2,12,,,,,,,,,
+hall_range_02,3.00,0,3.00,0.00,,,,,,,,,,,2,12,,,,,,,,,
+hall_range_03,4.00,0,4.00,0.00,,,,,,,,,,,2,12,,,,,,,,,
+hall_range_04,3.00,+20,2.82,1.03,,,,,,,,,,,2,12,,,,,,,,,

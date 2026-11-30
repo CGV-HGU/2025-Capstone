@@ -38,7 +38,7 @@
 \affil[1]{\orgdiv{School of Artificial Intelligence, Computer and Electrical Engineering},
 \orgname{Handong Global University}, \orgaddress{\city{Pohang}, \postcode{37554}, \country{Republic of Korea}}}
 
-\abstract{Can the visible boundary of a floor supply useful obstacle observations to a mobile robot? V-LiDAR projects floor boundaries from one RGB camera into planar scans for ROS~2 Navigation2 (Nav2). On two moving sequences, temporal filtering reduced the mean change between successive range estimates by 23--26\%. For initially withheld returns confirmed while the obstacle cue remained visible in the unfiltered scan, median confirmation delays were 136 and 100~ms. The archive comprised 57 runs at three indoor sites. In selected chair and cart runs, projected boundaries coincided with high-cost cells in the local map. Forward commands resumed after eight of nine recorded corridor progress failures. In a later set of 20 retained bridge runs with a stationary bin, the operator retrospectively reported passage in 17 runs, whereas Nav2 reported goal completion in 15. Two runs ended in contact and one in a U-turn. Separating obstacle passage from goal completion identifies both the utility of a monocular scan and the limits of wheel odometry as evidence of physical arrival.\JINTPairedAbstract}
+\abstract{Can the visible boundary of a floor supply useful obstacle observations to a mobile robot? V-LiDAR projects floor boundaries from one RGB camera into planar scans for ROS~2 Navigation2 (Nav2). On two moving sequences, temporal filtering reduced the mean change between successive range estimates by 23--26\%. Of 228 and 166 initially withheld channel returns, 109 and 107 disappeared before confirmation. Median delays among confirmed returns were 136 and 100~ms, respectively. The archive comprised 57 runs at three indoor sites. In selected chair and cart runs, projected boundaries coincided with high-cost cells in the local map. Across five corridor runs, forward commands resumed after eight of nine progress failures. In a later set of 20 retained bridge runs with a stationary bin, the operator retrospectively reported passage in 17 runs, whereas Nav2 reported goal completion in 15. Two runs ended in contact and one in a U-turn. Separating obstacle passage from goal completion identifies both the utility of a monocular scan and the limits of wheel odometry as evidence of physical arrival.\JINTPairedAbstract}
 
 \keywords{Monocular vision, Virtual scan, Floor segmentation, Mobile robot, Obstacle avoidance, ROS 2}
 \pacs[MSC Classification]{68T40, 68T45}
@@ -108,7 +108,7 @@ The OMO-R1 mobile base uses a fixed RGB camera and onboard CPU inference. A ligh
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{pipeline.pdf}
-  \caption{V-LiDAR in bridge run 14 on November~29. (a) Matched crops show the RGB image and the binary floor mask. The ring marks a selected lower boundary pixel. (b) The ground-plane lookup yields 2.89~m at $+6.5^\circ$. The recorded, temporally filtered scan at the same acquisition time gives 2.98~m. (c) The dot shows that return in the robot frame, overlaid on the nearest recorded costmap and local path. Grid costs are 0 (free), 1--98 (graded), 99 (inscribed) and 100 (lethal). The map was recorded 117~ms after the image and the path 16~ms before it. The inset shows the OMO-R1 in the earlier hall setup}
+  \caption{V-LiDAR in bridge run 14 on November~29. (a) Matched crops show the recorded RGB image and its replayed binary floor mask. The ring marks a selected lower boundary pixel. (b) The ground-plane lookup yields 2.89~m at $+6.5^\circ$. The recorded, temporally filtered scan at the same acquisition time gives 2.98~m. (c) The dot shows that return in the robot frame, overlaid on the nearest recorded costmap and local path. Grid costs are 0 (free), 1--98 (graded), 99 (inscribed) and 100 (lethal). The map was recorded 117~ms after the image and the path 16~ms before it. The inset shows the OMO-R1 in the earlier hall setup}
   \label{fig:pipeline}
 \end{figure}
 
@@ -125,7 +125,7 @@ Let $(u,v)$ be an image pixel with intrinsics $(f_x,f_y,c_x,c_y)$ after resizing
  x(v) &= \frac{h}{\tan(\phi(v)+\gamma)}, &
  r(u,v) &= \frac{x(v)}{\cos\theta(u)} .
 \end{align}
-The implementation neglects off-axis pitch coupling in this separable projection. It represents the nearest candidate in each angular bin and publishes 141 bins at $0.5^\circ$ increments over a nominal $[-35^\circ,35^\circ]$ span. Regenerating the lookup tables reproduced the stored files byte for byte. The resized intrinsics are $(f_x,f_y,c_x,c_y)=(258.5994,273.6966,159.4597,134.6184)$ pixels. Image columns map to 127 bins, from $-31.5^\circ$ to $+31.5^\circ$.
+Image bearing $\theta$ increases to the right. Before publishing the scan, the implementation reverses the lookup-table channels so that positive scan bearings point to the robot's left. The implementation neglects off-axis pitch coupling in this separable projection. It represents the nearest candidate in each angular bin and publishes 141 bins at $0.5^\circ$ increments over a nominal $[-35^\circ,35^\circ]$ span. Regenerating the lookup tables reproduced the stored files byte for byte. The resized intrinsics are $(f_x,f_y,c_x,c_y)=(258.5994,273.6966,159.4597,134.6184)$ pixels. Image columns map to 127 bins, from $-31.5^\circ$ to $+31.5^\circ$.
 
 For the stored lookup table, the configured height and pitch are $h=1.05\m$ and $\gamma=2.0^\circ$. Substituting the last image row into $x(v)$ yields approximately $2.18\m$ at the optical centerline. The radial lower bound at the left and right edge columns is approximately $2.56\m$. Figure~\ref{fig:scan-visibility} shows these geometric limits. Effective detection also depends on object size, bearing, contrast against the floor, and camera pitch changes during motion.
 
@@ -302,6 +302,7 @@ The operator reported stopping run 19 for safety. In a separate post-cancel reco
   \label{fig:class5-recovery}
 \end{figure}
 
+\InputIfFileExists{static_range.tex}{}{}
 \InputIfFileExists{chair_session.tex}{}{}
 
 \subsection{Recorded scan update rate}
@@ -427,7 +428,7 @@ After a corridor progress failure, the controller could resume forward commands 
 \bmhead{Supplementary information}
 Online Resource~1 provides camera and costmap examples, CPU timing distributions, and wheel-feedback diagnostics. Figures~S8 and S9 show a local path and paired bridge command traces, respectively.
 
-Online Resource~2 includes timing samples, paired filter arrays, box annotations, per-trial goal statuses and the dated bridge operator review. Scripts reproduce the CPU, scan cadence, filter and box-ordering statistics.
+Online Resource~2 includes timing samples, paired filter arrays, box annotations, per-trial goal statuses and the dated bridge operator review. Scripts reproduce the CPU, scan cadence, filter, box-ordering and bridge subset statistics.
 
 \bibliography{references}
 
