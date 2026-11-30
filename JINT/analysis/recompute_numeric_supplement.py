@@ -30,7 +30,8 @@ def cpu_timing(path):
     for row in csv_rows(path):
         values[row["method"]].append(float(row["latency_ms"]))
     return [{"method": method, "frames": len(samples), "mean_ms": np.mean(samples),
-             "p95_ms": np.percentile(samples, 95)} for method, samples in values.items()]
+             "p95_ms": np.percentile(samples, 95),
+             "frames_over_100_ms": sum(ms > 100 for ms in samples)} for method, samples in values.items()]
 
 
 def scan_timing(path):

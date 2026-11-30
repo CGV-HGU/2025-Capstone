@@ -122,6 +122,10 @@ def write_package(destination, contents):
         contents[name] = (ANALYSIS / name).read_bytes()
     for name in TRIAL_CSVS:
         contents[name] = (EVIDENCE / name).read_bytes()
+    training_log = "yolo11n_seg_train_results.csv"
+    training_path = ANALYSIS.parents[1] / "experiments/logs/pc_extracted" / training_log
+    if training_path.is_file() or training_log not in contents:
+        contents[training_log] = training_path.read_bytes()
     contents["README.txt"] = readme().encode("utf-8")
 
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -174,7 +178,14 @@ installed. It creates six recomputed_*.csv files beside the script.
 
 cpu_frames.csv contains the retained per-frame processing times in milliseconds.
 The first sample from each of the two recordings was excluded before export.
-Frame numbers identify rows within their original clip.
+Frame numbers identify rows within their original clip. The recomputed CPU table
+counts processing times strictly over 100 ms for each implementation. These are
+offline times on decoded images.
+
+yolo11n_seg_train_results.csv preserves the 100 epochs stored with the original
+checkpoint. Section 3.1 uses the four mask (M) metrics in row 100. They summarize
+the training run's validation set. Its split and per-class results are unknown.
+Field RGB/scan replay checks a different quantity, recorded output agreement.
 
 scan_messages.csv contains relative nanosecond timestamps. The same origin was
 subtracted from both clocks within each recording. Blank source_ns denotes a

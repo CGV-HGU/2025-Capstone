@@ -1,0 +1,6 @@
+candidate_model_dir,bag_id,floor_class_id,matched_frames,all_channels,matching_channels_at_0_1mm,fully_matching_frames_at_0_1mm,recorded_valid_channels,replay_valid_channels,common_valid_channels,common_valid_error_median_m
+best_openvino_model,nav_c_bridge_04,0,361,50901,50901,361,44127,44127,44127,0.0
+best_openvino_model,nav_c_bridge_16,0,223,31443,10389,9,27873,27894,27865,0.0033855438232421875
+best_sunlight_openvino_model,nav_c_bridge_19,0,132,18612,3096,0,16656,16657,16592,0.10240662097930908
+best_openvino_model,nav_class5_01,0,368,51888,30524,29,39367,39444,39342,0.0001323223114013672
+best_openvino_model,nav_day_light_01,0,293,41313,41305,289,32847,32847,32847,0.0

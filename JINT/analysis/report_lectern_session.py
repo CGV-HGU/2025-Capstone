@@ -106,7 +106,7 @@ def range_table(placements):
         angle = f"{bearing:+d}" if bearing else "0"
         difference_cm = (median - tape) * 100
         iqr_cm = (row["q3_scan_m"] - row["q1_scan_m"]) * 100
-        lines.append(f"${angle}^\\circ$ & {tape:.2f} & {median:.3f} & {difference_cm:+.1f} & {iqr_cm:.2f} & "
+        lines.append(f"${angle}^\\circ$ & {tape:.2f} & {median:.3f} & ${difference_cm:+.1f}$ & {iqr_cm:.2f} & "
                      f"{row['valid_scans']}/{row['total_scans']}" + r" \\")
     lines.append(r"\bottomrule\end{tabular}")
     return "\n".join(lines) + "\n"

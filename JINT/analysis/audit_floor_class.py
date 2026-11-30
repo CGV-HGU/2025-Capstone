@@ -80,9 +80,11 @@ def compare_to_recording(bag, model):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--model-dir", type=Path, default=MODEL_DIR / "best_openvino_model",
+                        help="OpenVINO model directory for the recording under review")
     parser.add_argument("bags", type=Path, nargs="+")
     args = parser.parse_args()
-    model = YOLO(str(MODEL_DIR / "best_openvino_model"), task="segment")
+    model = YOLO(str(args.model_dir), task="segment")
     rows = [row for bag in args.bags for row in compare_to_recording(bag, model)]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", newline="", encoding="utf-8") as stream:
