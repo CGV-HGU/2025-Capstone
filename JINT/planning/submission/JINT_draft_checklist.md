@@ -35,7 +35,7 @@ IJCAS 원고의 ORCID 4개를 공개 등록 이름과 대조하고, Hyunmo Kang�
 | **R4 결과와 해석** | Results · Discussion · Abstract · Conclusion | 구름다리 카트·5열람실 의자의 시각·스캔·코스트맵을 대조한다. 정체·복구의 사건 순서와 원인이 남은 사례를 구분한다. 초록과 결론을 각 세션의 지표에 맞춘다. [카트 기록](../archive/2026-11-27_bridge_review.md) · [의자 기록](../../analysis/evidence/class5_20_chair_scan.csv) |
 | **R5 저자 선언** | Statements and Declarations | IEEE 원고의 저자 6명과 순서를 적용했고, 저자 6인 전원 ORCID를 연결했다. 교신저자는 황성수 교수님이며, 전원 동등 기여 문구를 넣었다. 사사 2026-ANCHOR-15-119와 이해충돌 없음 문구를 반영했다. 공저자가 최종본을 승인한다. [저자 정보 정리](authors.md) · [IEEE Access 원고](../../../paper/workspace/IEEE_Access/main.tex) |
 | **R6 자료 공개** | Data availability | CPU 시간·스캔 갱신률·시간 필터의 수치 근거와 재계산 스크립트는 Online Resource 2에 있다. 원자료를 제공할 수 있는 범위와 접근 방식을 확인한다. 11/26 구름다리 파일럿 02는 기존 재생 수치·필터 배열이 남아 있고 현재 PC에서 원 bag을 찾지 못했다. [수치 근거 ZIP](../../analysis/evidence/ESM_2.zip) · [현재 rosbag 목록](../../analysis/evidence/rosbag_inventory.csv) |
-| **R7 선행 발표·투고 상태** | Introduction · 커버레터 | ICCAS는 확인된 기술 프로그램을 인용했다. IEEE Access 거절 통지와 세 원고의 공유·추가 내용을 커버레터에 정리했다. 관련 IJCAS 원고의 거절 처분도 커버레터에 기재했다. ICCAS 개별 proceedings 서지가 확인되면 인용을 갱신한다. [커버레터와 근거](cover_letter_draft.md#공저자-확인용) |
+| **R7 선행 발표·투고 상태** | Introduction · 커버레터 | ICCAS는 확인된 기술 프로그램을 인용했다. IEEE Access 거절 통지와 세 원고의 공유·추가 내용을 커버레터에 정리했다. 관련 IJCAS 원고의 거절 처분도 커버레터에 기재했다. ICCAS 개별 proceedings 서지가 확인되면 인용을 갱신한다. [커버레터와 근거](#공저자-확인용) |
 
 ## 근거와 그림
 
@@ -48,3 +48,17 @@ IJCAS 원고의 ORCID 4개를 공개 등록 이름과 대조하고, Hyunmo Kang�
 1. `JINT/`에서 `bash manuscript/build_manuscript.sh`로 초안 PDF, 공저자 검토 PDF, LaTeX 소스 ZIP을 다시 만든다.
 2. 본문 인용, 그림·표 참조, 수치 ZIP 안의 CSV, 소스 ZIP 독립 컴파일 결과를 확인한다. 최종 투고 파일에는 투고 형식 PDF·소스 ZIP·두 보충자료·커버레터를 사용한다.
 3. 교신저자는 연구비·이해충돌·원자료 접근 방법을 포함한 최종본에 대한 공저자 동의를 받아 커버레터를 마감한다.
+
+## 공저자 확인용
+
+| 선행 자료 | 확인한 상태 | JINT에서 공개할 관계 |
+| --- | --- | --- |
+| ICCAS 2026 FrBT3.1 | 2026-10-30 삿포로 구두 세션 프로그램에 저자 4명과 초록이 실려 있다. 공식 proceedings 페이지에는 2026-11-10 날짜의 배포본이 표시된다. 해당 논문의 개별 수록 파일·쪽수·DOI는 미확인이다. | 기존 단안 바닥 분할·LUT·Nav2 구성과 단일 복도 평가를 서론에서 프로그램 초록으로 인용한다. 개별 수록을 확인하면 서지를 갱신한다. [프로그램](https://ras.papercept.net/conferences/conferences/ICCAS2026/program/ICCAS2026_ContentListWeb_4.html#frbt3_01) · [Proceedings 페이지](https://sigongji.2026.iccas.org/Proceedings/HomeIF.asp) · [ICCAS–IJCAS 연계 안내](https://2026.iccas.org/iccas-news/?keyword=2026&mod=document&uid=1) |
+| IJCAS 관련 원고 | 보관된 원고와 AE 의견 기록을 확인했고, 최종 처분은 거절(Reject)로 확인됐다. | 공유하는 바닥 투영과 초기 단일 복도 실험을 밝힌다. JINT의 분석 범위는 바퀴 odom 주행 기록의 스캔·경로·복구 분석과 필터 재생 실험이다. [IJCAS 보관 원고](../../../IJCAS/ICCAS/IJCAS_Manuscript.pdf) · [AE 의견 기록](../../../paper/review/09_IJCAS_Review_Priority_and_3D_LiDAR_Option_20261118.md) |
+| IEEE Access `Access-2026-51740` | 2026-11-12 거절 통지에 재투고 불가가 명시돼 있다. | 단안 가상 스캔, 반사·플리커 처리, MiDaS·Depth Anything 비교는 관련 원고에도 있었다. JINT에서는 같은 영상에서 CPU 시간을 다시 측정했고, 같은 박스 영상의 방법별 접근 신호, 스캔 시각·필터 확인 지연·계획 회복, 기존 20회의 Nav2 클라이언트·서버 결과와 최종 odom 거리를 재분석했다. [IEEE Access 원고](../../../paper/workspace/IEEE_Access/main.tex) · [거절 통지](../../../paper/review/01_IEEE_Access_Decision_and_Raw_Reviews.md) |
+
+JINT 지침은 같은 원고의 동시 심사를 제한하고 선행 연구를 확장할 때 재사용 범위를 밝히도록 안내한다. 공저자 전원이 최종본과 JINT 단독 투고에 동의한 뒤, 교신저자는 [커버레터](cover_letter_draft.md)에 실제 제출일과 아래 확인 문구를 넣는다.
+
+> All authors have approved this version and agree to its exclusive submission to the Journal of Intelligent & Robotic Systems.
+
+[JINT 투고 지침](https://link.springer.com/journal/10846/submission-guidelines#Ethical%20Responsibilities%20of%20Authors) · [Springer 커버레터 안내](https://support.springernature.com/en/support/solutions/articles/6000245674-cover-letter)

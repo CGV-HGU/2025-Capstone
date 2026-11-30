@@ -23,8 +23,6 @@ Handong Global University, Pohang, 37554, Republic of Korea
 ## 3. 제출 포털 · 선언문 확인 항목 (`R5`)
 
 * **Author contributions**: `All authors contributed equally to this work.` (현재 `main.tex` 반영)
-* **Funding (교수님 회람용 초안 반영)**: `2026-ANCHOR-15-119` (ANCHOR program Glocal University 30, MOE & Gyeongsangbuk-do) 반영. 필요 시 아래 선행 IEEE Access 후보 과제 추가 여부를 교신저자와 최종 확인한다.
-  * `RS-2025-24683458` (National Research Foundation of Korea, MSIT)
-  * `202500590001` (Handong Global University Academic Research Grant)
+* **Funding**: 교신저자가 승인한 ICCAS 사사 원문과 동일하게 글로컬대학30 ANCHOR 과제 `2026-ANCHOR-15-119` 한 건을 기재한다. [ICCAS 확장 초록](../../../IJCAS/ICCAS/ICCAS_Extended_Abstract.pdf)
 * **Competing interests (초안 반영)**: `The authors have no relevant financial or non-financial interests to disclose.` (공저자 최종 확인 필요)
 * **Data availability (초안 반영)**: `Online Resource 2` + `Archived raw rosbag recordings are available from the corresponding author on reasonable request.` (원시 기록 부분 보관 사실 함께 명시)

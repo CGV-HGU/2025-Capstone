@@ -25,7 +25,7 @@
 | 5. 기여와 비교 근거 | 부분 | 단안 스캔 생성, 필터 재생, 같은 영상에서의 방법 비교, 실차 관측·제어 추적은 설명할 수 있다. 동일 경로에서 센서만 바꾼 폐루프 비교가 없어 센서 간 주행 우열로 확장하기는 어렵다. [기존 심사 의견](../paper/review/01_IEEE_Access_Decision_and_Raw_Reviews.md) |
 | 6. 실제 회피의 독립 판정 | 부분 | 팔각정 01·02번 통과는 현장 관찰로 기록했다. 01번은 무접촉·무개입, 02번은 통과 후 운용자 중단이다. 물리적 종점은 두 번 모두 미측정이다. [현장 판정](analysis/evidence/lectern_field.csv) |
 | 7. 선언·자료 접근 확정 | 부분 | 23쪽에 연구비 2026-ANCHOR-15-119, 이해충돌 없음, 보관 rosbag에 대한 교신저자 요청 절차와 전원 동등 기여를 기입했다. 공저자의 최종 동의가 남았다. [JINT 투고 지침](https://link.springer.com/journal/10846/submission-guidelines) |
-| 8. 선행 투고 상태와 공개 범위 | 부분 | 커버레터에 IJCAS·IEEE Access 거절과 ICCAS FrBT3.1의 자료 재사용 범위를 기재했다. ICCAS 프로그램은 확인됐고 개별 proceedings 서지 확인이 남았다. [ICCAS 공식 프로그램](https://ras.papercept.net/conferences/scripts/rtf/ICCAS2026_ContentListWeb_4.html) · [커버레터 근거표](planning/submission/cover_letter_draft.md#공저자-확인용) |
+| 8. 선행 투고 상태와 공개 범위 | 부분 | 커버레터에 IJCAS·IEEE Access 거절과 ICCAS FrBT3.1의 자료 재사용 범위를 기재했다. ICCAS 프로그램은 확인됐고 개별 proceedings 서지 확인이 남았다. [ICCAS 공식 프로그램](https://ras.papercept.net/conferences/scripts/rtf/ICCAS2026_ContentListWeb_4.html) · [커버레터 근거표](planning/submission/JINT_draft_checklist.md#공저자-확인용) |
 
 ## 본문에 실린 결과와 새 보관본
 
