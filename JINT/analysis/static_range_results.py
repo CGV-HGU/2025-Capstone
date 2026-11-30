@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 from statistics import mean, median
 
+import numpy as np
 from rclpy.serialization import deserialize_message
 from sensor_msgs.msg import LaserScan
 
@@ -19,7 +20,7 @@ LAYOUTS = {"hall_range_01": (2.5, 0), "hall_range_02": (3, 0),
            "hall_range_03": (4, 0), "hall_range_04": (3, 20)}
 STATS = ("scan_bin_index", "scan_bin_bearing_deg", "total_scans", "valid_scans",
          "unstamped_scans", "rgb_matched_scans", "median_scan_m", "signed_error_m",
-         "mean_signed_error_m", "mae_m")
+         "mean_signed_error_m", "mae_m", "min_scan_m", "q1_scan_m", "q3_scan_m", "max_scan_m")
 
 
 def scan_window(directory, bearing):
@@ -104,6 +105,8 @@ def summarize(sheet, bags):
         result.update(stats)
         if values:
             result["median_scan_m"] = median(values)
+            q1, q3 = np.percentile(values, [25, 75], method="linear")
+            result.update(min_scan_m=min(values), q1_scan_m=q1, q3_scan_m=q3, max_scan_m=max(values))
         if not full_window:
             result["status"] = "short window"
         elif not stats["total_scans"]:

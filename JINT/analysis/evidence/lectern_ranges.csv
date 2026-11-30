@@ -1,5 +1,5 @@
-scene_id,target_bearing_deg,nominal_distance_m,tape_distance_m,rgb_alignment,configuration_id,status,scan_bin_index,scan_bin_bearing_deg,total_scans,valid_scans,unstamped_scans,rgb_matched_scans,median_scan_m,signed_error_m,mean_signed_error_m,mae_m
-hall_range_01,0,2.5,2.5,unknown,original-openvino-cpu-maskstab-off,RGB unverified,70,-1.0672170578144923e-07,85,85,0,85,2.489013195037842,,,
-hall_range_02,0,3,3.0,unknown,original-openvino-cpu-maskstab-off,RGB unverified,70,-1.0672170578144923e-07,86,86,0,86,3.016652226448059,,,
-hall_range_03,0,4,4.0,unknown,original-openvino-cpu-maskstab-off,RGB unverified,70,-1.0672170578144923e-07,85,85,0,85,3.9497389793395996,,,
-hall_range_04,20,3,2.95,unknown,original-openvino-cpu-maskstab-off,RGB unverified,110,19.999999738350958,84,84,0,84,2.933117389678955,,,
+scene_id,target_bearing_deg,nominal_distance_m,tape_distance_m,rgb_alignment,configuration_id,status,scan_bin_index,scan_bin_bearing_deg,total_scans,valid_scans,unstamped_scans,rgb_matched_scans,median_scan_m,signed_error_m,mean_signed_error_m,mae_m,min_scan_m,q1_scan_m,q3_scan_m,max_scan_m
+hall_range_01,0,2.5,2.5,unknown,original-openvino-cpu-maskstab-off,RGB unverified,70,-1.0672170578144923e-07,85,85,0,85,2.489013195037842,,,,2.4754598140716553,2.488649606704712,2.4940123558044434,2.5077717304229736
+hall_range_02,0,3,3.0,unknown,original-openvino-cpu-maskstab-off,RGB unverified,70,-1.0672170578144923e-07,86,86,0,86,3.016652226448059,,,,2.9940834045410156,3.0037719011306763,3.0226855278015137,3.026259660720825
+hall_range_03,0,4,4.0,unknown,original-openvino-cpu-maskstab-off,RGB unverified,70,-1.0672170578144923e-07,85,85,0,85,3.9497389793395996,,,,3.8795151710510254,3.9283981323242188,3.9613966941833496,3.9968152046203613
+hall_range_04,20,3,2.95,unknown,original-openvino-cpu-maskstab-off,RGB unverified,110,19.999999738350958,84,84,0,84,2.933117389678955,,,,2.933117389678955,2.933117389678955,2.9337334632873535,2.958129644393921

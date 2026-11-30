@@ -214,6 +214,9 @@ lectern_ranges.csv uses one channel per stationary placement from bag seconds
 2 through 12 (end excluded). The tape origin was the floor projection of the
 lens. The lectern panel was elevated on wheels. The alignment flag describes
 physical target correspondence, not the availability of time-matched RGB.
+The minimum, lower quartile, upper quartile, and maximum describe the published
+scan within each fixed placement. Quartiles use linear interpolation. Table 6
+reports 100 times the difference between the upper and lower quartiles in cm.
 Blank range-error columns indicate that physical correspondence was unverified.
 
 Raw recordings are partially archived. The arrays for bridge pilot 2 and its

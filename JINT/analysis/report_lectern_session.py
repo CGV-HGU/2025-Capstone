@@ -96,15 +96,17 @@ def plot(bag, traces, output):
 
 
 def range_table(placements):
-    lines = [r"\begin{tabular}{@{}rrrrr@{}}\toprule",
-             r"Bearing & Tape (m) & Median (m) & Median $-$ tape (cm) & Valid / total \\ \midrule"]
+    lines = [r"\begin{tabular}{@{}rrrrrr@{}}\toprule",
+             r"Bearing & Tape & Median & Median $-$ tape & IQR & Valid / total \\",
+             r" & (m) & (m) & (cm) & (cm) & \\ \midrule"]
     for row in placements:
         tape = row["tape_distance_m"]
         median = row["median_scan_m"]
         bearing = row["target_bearing_deg"]
         angle = f"{bearing:+d}" if bearing else "0"
         difference_cm = (median - tape) * 100
-        lines.append(f"${angle}^\\circ$ & {tape:.2f} & {median:.3f} & {difference_cm:+.1f} & "
+        iqr_cm = (row["q3_scan_m"] - row["q1_scan_m"]) * 100
+        lines.append(f"${angle}^\\circ$ & {tape:.2f} & {median:.3f} & {difference_cm:+.1f} & {iqr_cm:.2f} & "
                      f"{row['valid_scans']}/{row['total_scans']}" + r" \\")
     lines.append(r"\bottomrule\end{tabular}")
     return "\n".join(lines) + "\n"

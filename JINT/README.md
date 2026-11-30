@@ -2,14 +2,14 @@
 
 **11월 30일 팔각정 현장 실험을 마치고 원고에 반영했다.** 정식 보관한 11/29 주행, 11/30 정지 네 배치와 실제 출발 두 건을 구분한다. 두 현장 주행 모두 강대상을 통과했고 Nav2는 한 번 완료했다. [일자별 결과·검증·남은 작업](planning/2026-11-30_plan.md#철수-후-원고-반영)
 
-현재 원고는 참고문헌 포함 22쪽, 공동저자 검토본은 24쪽이다. 결과 5.10절에 표 6과 그림 11을 추가했다. [원고 PDF](JINT_first_draft.pdf) · [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
+현재 원고는 참고문헌 포함 22쪽, 공동저자 검토본은 24쪽이다. 결과 5.9절에 표 6은 네 정지 배치의 거리 중앙값과 IQR을, 그림 11은 강대상 배치와 두 주행을 보여준다. [원고 PDF](JINT_first_draft.pdf) · [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
 
 ## 팀 작업 순서
 
 | 담당 | 다음 작업과 인계물 |
 | --- | --- |
 | 운용자·관찰자 | 01·02번 통과와 개입 기록을 확인한다. 02번의 접촉 여부는 미확인이고 두 종점 모두 실측값이 없다. [회차별 판정](analysis/evidence/lectern_field.csv) |
-| 주저자·그림 담당 | 5.10절의 시간 기준, 표 6의 거리 기준과 그림 11의 서로 다른 촬영 시각을 교차 검토한다. [정지 집계](analysis/evidence/lectern_ranges.csv) · [목표별 시간·상태](analysis/evidence/lectern_goals.csv) |
+| 주저자·그림 담당 | 5.9절의 시간 기준, 표 6의 거리 기준과 그림 11의 서로 다른 촬영 시각을 교차 검토한다. [정지 집계](analysis/evidence/lectern_ranges.csv) · [목표별 시간·상태](analysis/evidence/lectern_goals.csv) |
 | 모델 담당·교신저자 | 원 학습 데이터와 분할 기록을 찾고 연구비·이해충돌·데이터 접근·선행 투고 상태·공저자 승인을 확인한다. [외부 코멘트 대조표](planning/submission/2026-11-30_evidence_review.md) · [제출 점검표](planning/submission/JINT_draft_checklist.md) |
 
 ## 완성도 평가
@@ -36,7 +36,7 @@
 | 11/27 5열람실 | 90초 제한 1/8, 제한 해제 8/9 | 시작 때 의자가 보인 보존 17회다. 두 구간의 종료 규칙이 다르다. [회차별 근거](analysis/evidence/class5_session_2026-11-27.csv) |
 | 11/28–29 구름다리 · 본문 | 15/20 | 보관본 20회의 실험자 판정은 통과 17회, 접촉 2회, 통과 전 유턴 1회다. 통과 뒤 취소가 2회였다. 18–20번을 제외하면 통과 15/17·Nav2 완료 13/17, 기존 모델 디렉터리만 보면 13/15·11/15다. 18–20번의 47장은 주행 종료 후 내보낸 햇빛 모델 v2의 학습·검증에 쓰였다. 분모는 보관본이다. [시간순서와 영상 대조](planning/field/2026-11-28_29_c_bridge_adjudication_notes.md#후속-학습에-사용된-영상과-시각) [회차별 판정](analysis/evidence/c_bridge_2026-11-28_29_field_adjudication.csv) |
 | 11/29 팔각정 주간 강대상 | 기존 모델 20/20, 햇빛 모델 1/1 | 정식 보관본에서 120초 제한 10 m Nav2 목표를 완료한 수다. 기존 모델의 수락~결과 중앙값은 33.8초다. [목표별 시간·상태](analysis/evidence/lectern_goals.csv) |
-| 11/30 팔각정 강대상 | 1/2 | 두 번 모두 현장 통과. 01번은 34.3초에 Nav2 완료, 02번은 129.6초에 취소. 정지 거리 네 배치는 별도 표에 들어갔다. [결과 5.10절](JINT_first_draft.pdf) · [정지 집계](analysis/evidence/lectern_ranges.csv) |
+| 11/30 팔각정 강대상 | 1/2 | 두 번 모두 현장 통과. 01번은 34.3초에 Nav2 완료, 02번은 129.6초에 취소. 정지 거리 네 배치는 별도 표에 들어갔다. [결과 5.9절](JINT_first_draft.pdf) · [정지 집계](analysis/evidence/lectern_ranges.csv) |
 
 11/27 구름다리 그림을 다시 뽑을 때에는 원본의 RGB 시각이 [11/27 판독표](analysis/evidence/bridge_session_2026-11-27_audit.csv)의 해당 회차와 맞는지 확인한다. 현재 같은 이름의 bag은 11/28–29 기록이라 파일명만으로 재생하면 다른 주행이 나온다.
 
