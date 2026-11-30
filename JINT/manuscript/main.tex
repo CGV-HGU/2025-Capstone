@@ -38,7 +38,7 @@
 \affil[1]{\orgdiv{School of Artificial Intelligence, Computer and Electrical Engineering},
 \orgname{Handong Global University}, \orgaddress{\city{Pohang}, \postcode{37554}, \country{Republic of Korea}}}
 
-\abstract{V-LiDAR projects floor boundaries from a forward-facing camera into planar scans for Navigation2 (Nav2). We examined how temporal filtering changes those observations and how recorded obstacle passage relates to goal completion. On identical inputs from two moving sequences, filtering reduced the mean change in range between successive frames by 26\% and 23\%. Of 228 and 166 initially withheld channel returns, 109 and 107 disappeared before confirmation. Median delays for confirmed returns were 136 and 100~ms. In an archive of 57 runs at three indoor sites, selected chair and cart boundaries corresponded to occupied or inflated costmap cells. In five corridor runs with nine progress failures, a costmap clear request and renewed forward commands followed eight failures. At four stationary lectern placements, the selected scan channel returned a valid range throughout each sampling window, with interquartile ranges of 0.06--3.30~cm. On a bridge, the operator reported bin passage in 17 of 20 retained runs and Nav2 completed 15 goals. An operator observed lectern passage in two further hall runs, one of which ended by intervention. Neither endpoint was measured. These cases distinguish local obstacle passage, goal completion, and independent evidence of physical arrival.\JINTPairedAbstract}
+\abstract{V-LiDAR projects floor boundaries from a forward-facing camera into planar scans for Navigation2 (Nav2). We examined how temporal filtering changes those observations and how recorded obstacle passage relates to goal completion. On identical inputs from two moving sequences, filtering reduced the mean change in range between successive frames by 26\% and 23\%. Of 228 and 166 initially withheld channel returns, 109 and 107 disappeared before confirmation. Median delays for confirmed returns were 136 and 100~ms. Screening ranges before filtering restored 11 multi-frame returns in one sequence and delayed the first output for other multi-frame returns in both. In an archive of 57 runs at three indoor sites, selected chair and cart boundaries corresponded to occupied or inflated costmap cells. In five corridor runs with nine progress failures, a costmap clear request and renewed forward commands followed eight failures. At four stationary lectern placements, the selected scan channel returned a valid range throughout each sampling window, with interquartile ranges of 0.06--3.30~cm. On a bridge, the operator reported bin passage in 17 of 20 retained runs and Nav2 completed 15 goals. An operator observed lectern passage in two further hall runs, one of which ended by intervention. Neither endpoint was measured. These cases distinguish local obstacle passage, goal completion, and independent evidence of physical arrival.\JINTPairedAbstract}
 
 \keywords{Monocular vision, Virtual scan, Floor segmentation, Mobile robot, Obstacle avoidance, ROS 2}
 \pacs[MSC Classification]{68T40, 68T45}
@@ -197,7 +197,7 @@ We used the first 12~s of the stationary bridge precheck and first reflective-ha
 
 The bypass and filter received identical projected ranges. We counted transitions into or out of the valid $0.1$--$10$~m interval per channel and measured mean absolute range steps on adjacent pairs valid in both variants. In moving clips, a new in-range bypass return withheld by the filter was followed from onset until filtered output entered range, bypass input left range, or the clip ended. Onsets required at least one subsequent sample. Delay uses acquisition times.
 
-Table~\ref{tab:filter} uses pairs valid in the bypass and deployed filter and counts initially withheld onsets (228 and 166). For sensitivity analysis we varied confirmation (1--3 frames) and $\alpha$ (0.3, 0.6, 0.8, 1.0), with two-frame clearing fixed. After 30 initialization frames, range steps used pairs valid in the bypass and all 12 settings. We counted complete raw in-range episodes per channel (712 in pilot~1 and 380 in pilot~2). For each episode, we also compared the deployed filter with the same filter given out-of-range inputs marked as missing. Each rule was credited with an output if the channel entered or remained in range during that episode. An output can carry an earlier track.
+Table~\ref{tab:filter} uses pairs valid in the bypass and deployed filter and counts initially withheld onsets (228 and 166). For sensitivity analysis we varied confirmation (1--3 frames) and $\alpha$ (0.3, 0.6, 0.8, 1.0), with two-frame clearing fixed. After 30 initialization frames, range steps used pairs valid in the bypass and all 12 settings. We counted complete raw in-range episodes per channel (712 in pilot~1 and 380 in pilot~2). For each episode, we also compared the deployed filter with the same filter given out-of-range inputs marked as missing. Each rule was credited with an output if the channel entered or remained in range during that episode. An output can carry an earlier track. Because the deployed confirmation rule uses two consecutive finite samples, we stratified episodes by whether the raw range stayed in bounds for one frame or for at least two. When both rules produced an in-range output, we compared the first such frame within the same episode.
 
 \section{Results}\label{sec:results}
 
@@ -289,7 +289,9 @@ In run 20, an early view of the chair and a later view with the chair at the lef
   \label{fig:chair-scan}
 \end{figure}
 
-Among nine corridor runs without a client deadline, four completed within 90~s and four completed later (134.6--203.0~s). One ended by interruption at 92.2~s. In run 20, the chair moved from the center to the left edge of the image. Two subsequent progress failures were followed by costmap clears and renewed commands (Fig.~\ref{fig:class5-recovery}). The wheel pose first entered the nominal radius at 93.7~s and Nav2 completed at 147.6~s. In run 01 the wheel pose entered the same radius at 47.0~s, but the client timed out at 90~s.
+At a common observation time of 90~s after goal acceptance, the client had reported success in one of the first eight corridor runs and four of the subsequent nine. In the latter group, four further goals completed at 134.6--203.0~s and one ended by interruption at 92.2~s. Across the four late completions, the minimum wheel-estimated distance to the goal in the first 90~s ranged from 0.77 to 2.05~m. The first recorded entry into the nominal 0.50~m radius came at 93.7--133.3~s. In these runs the extra time thus included further approach in odometry. The outcomes the seven earlier timed-out runs would have reached with more time are unknown.
+
+In run 20, the chair moved from the center to the left edge of the image. Two subsequent progress failures were followed by costmap clears and renewed commands (Fig.~\ref{fig:class5-recovery}). The wheel pose first entered the nominal radius at 93.7~s and Nav2 completed at 147.6~s. In run 01 the wheel pose entered the same radius at 47.0~s, but the client timed out at 90~s.
 
 The 17 retained corridor recordings contained nine progress failures across five runs. The preceding 0.5~s contained no forward command above $0.02$~m/s for any of them. For eight failures, a local-costmap clear request was logged 10--19~ms later. Forward commands resumed 40--188~ms after those requests and reported forward velocity exceeded the same threshold after 97--268~ms. At the remaining failure, in run 18, the two-second window contained neither a local clear request nor a forward command above the threshold. The event-level measurements are in Online Resource~2.
 
@@ -368,7 +370,7 @@ For the two stationary clips, enabling the filter reduced the mean adjacent-fram
 
 Table~\ref{tab:filter} follows each withheld return until confirmation or loss. In bridge pilot~1, 81 of the 119 confirmed returns appeared on the next sampled frame and 38 appeared later. All 109 unconfirmed returns in this clip lasted one bypass frame. In pilot~2, 58 of 59 confirmed returns appeared on the next frame. Of the 107 returns that disappeared before confirmation, 11 had persisted for at least two bypass frames. All observations resolved before clip end. Adjacent channels can observe the same surface, so the number of physical obstacles missed cannot be inferred from these counts. Online Resource~2 includes the per-frame arrays and the code for this calculation.
 
-Figure~\ref{fig:filter-examples} illustrates delayed confirmation in pilot~1 and loss of a two-sample return in pilot~2. Applying the scan bounds before filtering gave an in-range output to 8 previously unreported episodes in pilot~1 and 16 in pilot~2. Conversely, 176 and 65 episodes, respectively, had an in-range output only under the deployed rule. Each of these lasted one raw frame. Online Resource~2 lists the paired outcomes.
+Figure~\ref{fig:filter-examples} illustrates delayed confirmation in pilot~1 and loss of a two-sample return in pilot~2.
 
 \begin{table}[htbp]
 \caption{Temporal filtering in paired replay. Range steps use adjacent-frame channel pairs valid in both variants at both times (13,835, 8,945, 60,604, and 40,291 pairs in row order). In the moving clips, each initially withheld channel return was followed until it appeared in the filtered scan or disappeared from the bypass. Delays summarize confirmed returns.}
@@ -401,6 +403,25 @@ Bridge pilot 2 & 166 & 59 & 107 & 100 & 136 \\
   \caption{Two withheld returns in the moving replays. Each mark is a sampled acquisition in one angular channel, with time measured from its first withheld return. Shading ends at the first filtered in-range sample or the loss of the bypass return. (a) At $+21^\circ$ the first four unfiltered samples read 2.33~m. After 368~ms the smoothed range first enters the valid interval at 7.38~m. Confirmation here refers to a valid bin, without identifying a physical surface. (b) The earliest multi-frame bypass return lost before confirmation in pilot~2. The valid scan range was 0.1--10~m}
   \label{fig:filter-examples}
 \end{figure}
+
+Table~\ref{tab:screen-duration} compares the two input rules on every complete raw episode. The episodes that lost their output under screening all lasted one frame (176 in pilot~1 and 65 in pilot~2). Of the episodes lasting at least two frames, both rules produced an output in all 387 in pilot~1. In pilot~2, screening recovered the 11 such episodes missed by the deployed filter. This coverage follows from the two-frame rule. Two consecutive in-range inputs suffice to start a screened track, and averaging in-range values keeps an active screened track within the scan bounds.
+
+\begin{table}[htbp]
+\caption{Effect of screening raw ranges before temporal filtering in two moving bridge clips. Each episode is a consecutive sequence of in-range inputs in one angular channel. The last four columns count episodes with at least one in-range output under each rule.}\label{tab:screen-duration}
+\centering\small
+\begin{tabular}{@{}llr rrrr@{}}
+\toprule
+Pilot & Raw frames & Episodes & Both & Deployed only & Screened only & Neither \\
+\midrule
+1 & One           & 325 &  40 & 176 &  8 & 101 \\
+1 & Two or more   & 387 & 387 &   0 &  0 &   0 \\
+2 & One           & 177 &  16 &  65 &  5 &  91 \\
+2 & Two or more   & 203 & 192 &   0 & 11 &   0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among multi-frame episodes with output from both rules, screening advanced the first in-range frame in 41 of 387 episodes in pilot~1 and 10 of 192 in pilot~2. It delayed that frame in 190 and 84, respectively. In every delayed case the deployed output was already in range at onset and the screened output first appeared on the second frame. The remaining 156 and 98 were unchanged. Episode length becomes known only after onset. These timing counts describe a channel whose physical source was unlabelled.
 
 The mask-selection step can also remove a candidate before it reaches the temporal filter. In a hall image with a box and window glare, the segmentation model produced an isolated region above the scan band. The lower-band selection rule removed it during offline replay (Fig.~\ref{fig:floor-reflection}). Online Resource~1, Fig.~S1(c) shows the same scene 10.50~s later in the recording.
 
@@ -436,7 +457,7 @@ Run~02 ended with an estimated forward displacement of $8.51\m$. Across its 4,86
 
 \section{Discussion}\label{sec:discussion}
 
-The 13.49~ms offline image-processing time excludes temporal filtering. In Fig.~\ref{fig:filter-examples}(a), a projected input of 327.74~m left the EMA state at 199.78~m. After the first 2.33~m input, this channel entered the published scan interval at 368~ms and the reference 5~m marking range at 468~ms. Two nearby channels were already within 5~m at 368~ms. Screening inputs before the EMA yielded 2.33~m at 100~ms in the selected channel. The paired replays in Sect.~\ref{sec:filter-results} show why a shorter delay in one channel cannot establish better obstacle detection or a faster controller response.
+The 13.49~ms offline image-processing time excludes temporal filtering. In Fig.~\ref{fig:filter-examples}(a), a projected input of 327.74~m left the EMA state at 199.78~m. After the first 2.33~m input, this channel entered the published scan interval at 368~ms and the reference 5~m marking range at 468~ms. Two nearby channels were already within 5~m at 368~ms. Screening inputs before the EMA yielded 2.33~m at 100~ms in the selected channel. The episode counts in Table~\ref{tab:screen-duration} put this example in context. Screening can remove a stale distant range, but it can also require a channel to establish a track again. A filter comparison therefore needs both the fraction of episodes with an output and the timing of that output. The effect on physical obstacle detection and controller response was unmeasured.
 
 Increasing $\alpha$ from 0.6 to 0.8 at fixed two-frame confirmation reduced the number of raw channel episodes with no in-range output from 109 to 42 (of 712) in bridge pilot~1 and from 107 to 46 (of 380) in pilot~2. Mean adjacent range changes on the common samples rose from 20.84 to 24.81~cm and from 18.95 to 21.72~cm, respectively. Choosing a weight for obstacle avoidance would also require knowing which transient returns correspond to physical obstacles. Online Resource~2 reports all 12 settings.
 
@@ -450,7 +471,7 @@ Two bridge goals were canceled after reported passage. In hall run~01 the operat
 
 \section{Conclusion}\label{sec:conclusion}
 
-\vlidar{} turned monocular floor boundaries into usable Nav2 observations in the recorded cart and chair encounters. Filtering stabilized ranges but delayed or suppressed some new returns. Across the bin and lectern encounters, obstacle passage and goal completion could diverge within a single run. The selected scan channel returned a finite range throughout each of the four stationary sampling windows. The field observations support local passage in the documented cases. A physical arrival rate and an absolute obstacle-range accuracy remain open.
+\vlidar{} turned monocular floor boundaries into usable Nav2 observations in the recorded cart and chair encounters. Filtering stabilized ranges but delayed or suppressed some new returns. With input screening, every multi-frame episode yielded an in-range output in the two replays. That output could appear later than with the deployed filter. Across the bin and lectern encounters, obstacle passage and goal completion could diverge within a single run. The selected scan channel returned a finite range throughout each of the four stationary sampling windows. The field observations support local passage in the documented cases. A physical arrival rate and an absolute obstacle-range accuracy remain open.
 
 \bmhead{Supplementary information}
 Online Resource~1 provides camera, costmap, CPU timing, and wheel-feedback examples.

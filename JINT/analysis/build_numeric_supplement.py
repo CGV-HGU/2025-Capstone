@@ -154,7 +154,7 @@ Numerical data for offline CPU timing, recorded scan cadence, paired temporal
 filter results, and the recorded navigation diagnostics.
 
 Unzip this archive and run `python3 recompute_numeric_supplement.py` with NumPy
-installed. It creates five recomputed_*.csv files beside the script.
+installed. It creates six recomputed_*.csv files beside the script.
 
 cpu_frames.csv contains the retained per-frame processing times in milliseconds.
 The first sample from each of the two recordings was excluded before export.
@@ -201,6 +201,9 @@ same complete raw episodes as the setting comparison. start_frame and channel
 are zero-based indices in the stored arrays. A blank offset means no in-range
 output during the episode; zero means an in-range output on its first frame.
 An output can carry a previous track. The physical surface is unidentified.
+Table 6 groups these records by clip and raw duration (one or at least two
+frames). recomputed_screening_duration.csv also compares the two nonblank
+first-frame offsets within each episode with output under both rules.
 To reproduce the three CSVs in the extracted directory, run:
 python3 audit_filter_settings.py --supplement . --output recomputed_settings.csv --example recomputed_case.csv --episodes recomputed_gate.csv
 The packaged replay module uses the original filter method and replay initializer
@@ -303,7 +306,7 @@ lectern_ranges.csv uses one channel per stationary placement from bag seconds
 lens. The lectern panel was elevated on wheels. The alignment flag describes
 physical target correspondence, not the availability of time-matched RGB.
 The minimum, lower quartile, upper quartile, and maximum describe the published
-scan within each fixed placement. Quartiles use linear interpolation. Table 6
+scan within each fixed placement. Quartiles use linear interpolation. Table 7
 reports 100 times the difference between the upper and lower quartiles in cm.
 Blank range-error columns indicate that physical correspondence was unverified.
 For the model sensitivity in the Discussion, use the stored distance_lut_2d.npy

@@ -2,14 +2,14 @@
 
 **11월 30일 팔각정 현장 실험을 마치고 원고에 반영했다.** 정식 보관한 11/29 주행, 11/30 정지 네 배치와 실제 출발 두 건을 구분한다. 두 현장 주행 모두 강대상을 통과했고 Nav2는 한 번 완료했다. [일자별 결과·검증·남은 작업](planning/2026-11-30_plan.md#철수-후-원고-반영)
 
-현재 원고는 참고문헌·선언 포함 23쪽, 공동저자 검토본은 24쪽이다. 결과 5.9절에 표 6은 네 정지 배치의 거리 중앙값과 IQR을, 그림 11은 강대상 배치와 두 주행을 보여준다. [원고 PDF](JINT_first_draft.pdf) · [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
+현재 원고는 참고문헌·선언 포함 23쪽, 공동저자 검토본은 25쪽이다. 결과 5.8절 표 6은 관측 지속 길이에 따른 필터 출력 차이를 보여준다. 5.9절 표 7은 네 정지 배치의 거리 중앙값과 IQR을, 그림 11은 강대상 배치와 두 주행을 보여준다. [원고 PDF](JINT_first_draft.pdf) · [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
 
 ## 팀 작업 순서
 
 | 담당 | 다음 작업과 인계물 |
 | --- | --- |
 | 운용자·관찰자 | 01·02번 통과와 개입 기록을 확인한다. 02번의 접촉 여부는 미확인이고 두 종점 모두 실측값이 없다. [회차별 판정](analysis/evidence/lectern_field.csv) |
-| 주저자·그림 담당 | 5.9절의 시간 기준, 표 6의 거리 기준과 그림 11의 서로 다른 촬영 시각을 교차 검토한다. [정지 집계](analysis/evidence/lectern_ranges.csv) · [목표별 시간·상태](analysis/evidence/lectern_goals.csv) |
+| 주저자·그림 담당 | 5.9절의 시간 기준, 표 7의 거리 기준과 그림 11의 서로 다른 촬영 시각을 교차 검토한다. [정지 집계](analysis/evidence/lectern_ranges.csv) · [목표별 시간·상태](analysis/evidence/lectern_goals.csv) |
 | 모델 담당·교신저자 | 원 학습 데이터와 분할 기록을 찾고 원고에 기입한 연구비·이해충돌·데이터 접근 조건과 공저자 최종 승인을 확인한다. [외부 코멘트 대조표](planning/submission/2026-11-30_evidence_review.md) · [제출 점검표](planning/submission/JINT_draft_checklist.md) |
 
 ## 완성도 평가
@@ -18,7 +18,7 @@
 
 | 항목 | 판정 | 확인한 근거와 남은 일 |
 | --- | --- | --- |
-| 1. 원고와 소스 패키지 일치 | 충족 | ZIP에 담긴 소스·그림을 작업 사본과 대조했다. ZIP만 풀어 새 폴더에서 독립 컴파일한 결과, 현재 23쪽 PDF와 추출 텍스트가 일치했고 미해결 인용·참조 경고가 없었다. 본문 그림은 11개, 표는 6개다. [소스 ZIP](manuscript/JINT_draft_source.zip) |
+| 1. 원고와 소스 패키지 일치 | 충족 | ZIP에 담긴 소스·그림을 작업 사본과 대조했다. ZIP만 풀어 새 폴더에서 독립 컴파일한 결과, 현재 23쪽 PDF와 추출 텍스트가 일치했고 미해결 인용·참조 경고가 없었다. 본문 그림은 11개, 표는 7개다. [소스 ZIP](manuscript/JINT_draft_source.zip) |
 | 2. 핵심 수치 재현 | 충족 | ESM 2의 코드·배열로 CPU·스캔 시각·필터·박스 접근 결과를 재계산했다. 이동 영상 두 개에서 평균 거리 변화 감소 26.03%·22.55%, 확인 지연 중앙값 135.52·100.18 ms, OpenVINO 평균 13.49 ms였다. [수치 ZIP](analysis/evidence/ESM_2.zip) · [보충 그림 PDF](analysis/evidence/ESM_1.pdf) |
 | 3. 주행 결과의 출처 구분 | 충족 | Table 1은 9/21 팔각정 20회와 11/27 구름다리 20회·5열람실 17회다. Table 2는 11/28–29 구름다리 보관본의 사후 통과 판정과 Nav2 상태를 전체 20회, 후속 학습 영상 출처 3회 제외, 기존 모델 디렉터리 사용 회차에 대해 각각 제시한다. |
 | 4. 원래 모델 재현 정보 | 부분 | 배포 클래스와 실제 스캔의 재생 일치는 확인됐다. 원 학습용 export·라벨 정의·분할 수가 미확정이다. 햇빛 모델 v2의 자료와 구분한다. [클래스 재생 수치](analysis/evidence/floor_class_scan_replay.csv) |

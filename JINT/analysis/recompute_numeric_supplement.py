@@ -70,6 +70,39 @@ def filter_timing(directory):
     return results
 
 
+def screening_by_duration(path):
+    groups = defaultdict(list)
+    for episode in csv_rows(path):
+        duration = "one" if int(episode["raw_frames"]) == 1 else "two_or_more"
+        groups[episode["clip"], duration].append(episode)
+    results = []
+    for (clip, duration), episodes in sorted(groups.items()):
+        deployed_only = screened_only = neither = 0
+        offsets = []
+        for episode in episodes:
+            deployed = episode["deployed_first_frame_offset"]
+            screened = episode["range_gated_first_frame_offset"]
+            # CSV offset "0" is a valid onset. Only an empty field means no output.
+            if deployed != "" and screened != "":
+                offsets.append((int(deployed), int(screened)))
+            elif deployed != "":
+                deployed_only += 1
+            elif screened != "":
+                screened_only += 1
+            else:
+                neither += 1
+        results.append({
+            "clip": clip, "raw_frames": duration, "episodes": len(episodes),
+            "both": len(offsets), "deployed_only": deployed_only,
+            "screened_only": screened_only, "neither": neither,
+            "screened_earlier": sum(s < d for d, s in offsets),
+            "same_frame": sum(s == d for d, s in offsets),
+            "screened_later": sum(s > d for d, s in offsets),
+            "first_to_second_frame": offsets.count((0, 1)),
+        })
+    return results
+
+
 def box_approach_order(path):
     clips = defaultdict(list)
     for row in csv_rows(path):
@@ -96,6 +129,8 @@ def main():
     write_rows(directory / "recomputed_cpu_timing.csv", cpu_timing(directory / "cpu_frames.csv"))
     write_rows(directory / "recomputed_scan_timing.csv", scan_timing(directory / "scan_messages.csv"))
     write_rows(directory / "recomputed_filter_timing.csv", filter_timing(directory))
+    write_rows(directory / "recomputed_screening_duration.csv",
+               screening_by_duration(directory / "filter_range_gate_episodes.csv"))
 
 
 if __name__ == "__main__":
