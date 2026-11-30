@@ -154,7 +154,7 @@ local_costmap:
       plugins: ["obstacle_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        inflation_radius: 0.75 # 중간 절충 마진 (0.90m와 0.55/0.65m의 중간: 외곽 안전 여유 35cm 확보)
+        inflation_radius: 0.65
         cost_scaling_factor: 2.7 # 안정적이고 완만한 코스트 감쇄
 
       obstacle_layer:
@@ -250,7 +250,7 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 2.7
-        inflation_radius: 0.75 # 글로벌 경로 우회 마진 (0.75m로 로컬 코스트맵과 통일)
+        inflation_radius: 0.65
       always_send_full_costmap: False
   global_costmap_client:
     ros__parameters:

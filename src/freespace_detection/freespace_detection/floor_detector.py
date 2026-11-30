@@ -38,11 +38,15 @@ class RoiChecker(Node):
             self.enable_gui = False
             self.get_logger().info("No DISPLAY detected. Running in headless mode.")
 
-        # 추론 백엔드 및 디바이스 파라미터 (OpenVINO FP16 CPU 기본, 필요 시 파라미터 전환)
+        # 추론 백엔드, 디바이스, 모델 변형 파라미터 (OpenVINO FP16 CPU 기본, 'default'로 즉시 원복 가능)
         self.declare_parameter('use_openvino', True)
         self.use_openvino = self.get_parameter('use_openvino').get_parameter_value().bool_value
         self.declare_parameter('inference_device', 'CPU')
         self.inference_device = self.get_parameter('inference_device').get_parameter_value().string_value
+        self.declare_parameter('model_variant', 'sunlight')
+        self.model_variant = (
+            self.get_parameter('model_variant').get_parameter_value().string_value.strip().lower() or 'sunlight'
+        )
 
         # YOLO Confidence & 클래스 파라미터
         # NOTE: best.pt / best_openvino_model 메타데이터(names={0:'person', 1:'floor'})와 달리
@@ -53,6 +57,10 @@ class RoiChecker(Node):
         self.floor_class_id = self.get_parameter('floor_class_id').get_parameter_value().integer_value
         self.declare_parameter('min_floor_scan_pixels', 50)
         self.min_floor_scan_pixels = self.get_parameter('min_floor_scan_pixels').get_parameter_value().integer_value
+
+        # 정지 장면 햇빛 플리커링 억제용 모션 게이트 마스크 안정화
+        self.declare_parameter('enable_mask_stabilizer', True)
+        self.enable_mask_stabilizer = self.get_parameter('enable_mask_stabilizer').get_parameter_value().bool_value
 
         # Costmap 자동 전체 삭제 기본 비활성화 (사각지대 장애물 기억 삭제 방지)
         self.declare_parameter('enable_auto_costmap_clear', False)
@@ -150,11 +158,17 @@ class RoiChecker(Node):
         self.inf_counter = np.zeros(self.num_channels, dtype=int)
         self.obs_counter = np.zeros(self.num_channels, dtype=int)
 
+        # 정지 햇빛 영역 마스크 히스테리시스 버퍼 (움직임 감지 시 즉시 바이패스)
+        self._prev_gray_blur = None
+        self._mask_ema = None
+        self._mask_state = None
+        self._motion_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (11, 11))
+
         self.bridge = CvBridge()
         self.get_logger().info(
             f"Floor Detector Node initialized ({self.backend_label}, "
-            f"floor_cls={self.floor_class_id}, direct_scan={self.publish_scan_directly}, "
-            f"auto_clear={self.enable_auto_costmap_clear})."
+            f"floor_cls={self.floor_class_id}, mask_stab={self.enable_mask_stabilizer}, "
+            f"direct_scan={self.publish_scan_directly}, auto_clear={self.enable_auto_costmap_clear})."
         )
 
     def _resolve_openvino_device(self, requested: str) -> str:
@@ -171,32 +185,46 @@ class RoiChecker(Node):
         )
         return 'cpu'
 
+    def _first_existing_path(self, candidates):
+        for path in candidates:
+            if os.path.exists(path):
+                return path
+        return None
+
     def _load_yolo_model(self):
-        ov_dir = os.path.join(self.scripts_dir, "best_openvino_model")
-        if not os.path.exists(ov_dir):
-            ov_dir = "/home/cgv/data/fsd/best_openvino_model"
+        search_dirs = [self.scripts_dir, "/home/cgv/data/fsd"]
+        variant = self.model_variant
+        if variant not in ("sunlight", "default"):
+            self.get_logger().warn(f"Unknown model_variant '{variant}'; falling back to 'default'")
+            variant = "default"
 
-        pt_path = os.path.join(self.scripts_dir, "best.pt")
-        if not os.path.exists(pt_path):
-            pt_path = "/home/cgv/data/fsd/best.pt"
+        ov_names = ["best_sunlight_openvino_model", "best_openvino_model"] if variant == "sunlight" else ["best_openvino_model"]
+        pt_names = ["best_sunlight_ft.pt", "best.pt"] if variant == "sunlight" else ["best.pt"]
 
-        if self.use_openvino and os.path.exists(ov_dir):
+        ov_dir = self._first_existing_path([os.path.join(d, name) for name in ov_names for d in search_dirs])
+        pt_path = self._first_existing_path([os.path.join(d, name) for name in pt_names for d in search_dirs])
+
+        if self.use_openvino and ov_dir:
             try:
                 dev = self._resolve_openvino_device(self.inference_device)
                 model = YOLO(ov_dir, task='segment')
                 self.get_logger().info(
-                    f"Loaded OpenVINO FP16 model from: {ov_dir} (device={dev}, conf={self.conf_threshold})"
+                    f"Loaded OpenVINO FP16 model (variant={variant}) from: {ov_dir} (device={dev}, conf={self.conf_threshold})"
                 )
-                return model, f"OpenVINO({dev})", dev
+                return model, f"OpenVINO({dev},{variant})", dev
             except Exception as e:
                 self.get_logger().warn(f"OpenVINO load failed ({e}); falling back to PyTorch .pt")
+
+        if not pt_path:
+            self.get_logger().error(f"No YOLO weights found for variant={variant} in {search_dirs}")
+            return None, "none", "cpu"
 
         try:
             model = YOLO(pt_path, task='segment')
             self.get_logger().info(
-                f"Loaded PyTorch model from: {pt_path} (device=cpu, conf={self.conf_threshold})"
+                f"Loaded PyTorch model (variant={variant}) from: {pt_path} (device=cpu, conf={self.conf_threshold})"
             )
-            return model, "PyTorch(cpu)", "cpu"
+            return model, f"PyTorch(cpu,{variant})", "cpu"
         except Exception as e:
             self.get_logger().error(f"YOLO load failed: {e}")
             return None, "none", "cpu"
@@ -222,6 +250,28 @@ class RoiChecker(Node):
         if floor_masks:
             return np.bitwise_or.reduce(floor_masks)
         return np.zeros((self.target_h, self.target_w), dtype=np.uint8)
+
+    def _stabilize_floor_mask(self, small_frame: np.ndarray, raw_mask: np.ndarray) -> np.ndarray:
+        """Suppress stationary sunlight flicker via motion-gated EMA + hysteresis (0-lag on motion)."""
+        gray_blur = cv2.GaussianBlur(cv2.cvtColor(small_frame, cv2.COLOR_BGR2GRAY), (5, 5), 0)
+        raw_f = raw_mask.astype(np.float32)
+        if self._prev_gray_blur is None:
+            self._prev_gray_blur = gray_blur
+            self._mask_ema = raw_f.copy()
+            self._mask_state = raw_mask.copy()
+            return self._mask_state
+
+        diff = cv2.absdiff(gray_blur, self._prev_gray_blur)
+        self._prev_gray_blur = gray_blur
+        motion = cv2.dilate((diff > 10).astype(np.uint8), self._motion_kernel) > 0
+
+        self._mask_ema = np.where(motion, raw_f, 0.25 * raw_f + 0.75 * self._mask_ema)
+        nxt = self._mask_state.copy()
+        nxt[self._mask_ema >= 0.60] = 1
+        nxt[self._mask_ema <= 0.40] = 0
+        nxt[motion] = raw_mask[motion]
+        self._mask_state = nxt
+        return self._mask_state
 
     def image_callback(self, data):
         now = time.time()
@@ -265,6 +315,9 @@ class RoiChecker(Node):
         # 반사광(천장 전등 및 사물 반사) 및 그림자로 인한 마스크 구멍 보정 (7x7, 2회 반복)
         kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7))
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=2)
+
+        if self.enable_mask_stabilizer:
+            mask = self._stabilize_floor_mask(small_frame, mask)
 
         # V-LiDAR 141채널 거리 계산 & 퍼블리시 (원본 획득 타임스탬프 유지)
         self.publish_channel_distances(mask, acq_stamp)

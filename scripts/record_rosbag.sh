@@ -16,7 +16,7 @@
 
 MODE=${1:-"nav"}
 SESSION_NAME=${2:-"session_$(date +%Y%m%d_%H%M%S)"}
-BAG_BASE_DIR="$HOME/data/bags"
+BAG_BASE_DIR="${BAG_BASE_DIR:-$HOME/data/bags}"
 BAG_OUTPUT_DIR="${BAG_BASE_DIR}/${MODE}_${SESSION_NAME}"
 
 mkdir -p "$BAG_BASE_DIR"

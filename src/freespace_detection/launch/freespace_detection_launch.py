@@ -7,6 +7,7 @@ from launch_ros.actions import Node
 def generate_launch_description():
     use_openvino = LaunchConfiguration('use_openvino', default='True')
     inference_device = LaunchConfiguration('inference_device', default='CPU')
+    model_variant = LaunchConfiguration('model_variant', default='sunlight')
     enable_gui = LaunchConfiguration('enable_gui', default='True')
     enable_auto_costmap_clear = LaunchConfiguration('enable_auto_costmap_clear', default='False')
 
@@ -20,6 +21,11 @@ def generate_launch_description():
             'inference_device',
             default_value='CPU',
             description='Inference device for OpenVINO (CPU supported; GPU/NPU fall back to CPU if absent)'
+        ),
+        DeclareLaunchArgument(
+            'model_variant',
+            default_value='sunlight',
+            description="Floor model variant: 'sunlight' (fine-tuned) or 'default' (original best_openvino_model)"
         ),
         DeclareLaunchArgument(
             'enable_gui',
@@ -40,6 +46,7 @@ def generate_launch_description():
             parameters=[
                 {'use_openvino': use_openvino},
                 {'inference_device': inference_device},
+                {'model_variant': model_variant},
                 {'enable_gui': enable_gui},
                 {'enable_auto_costmap_clear': enable_auto_costmap_clear},
             ]

@@ -1,7 +1,7 @@
 omo_r1_mcu_node:
   ros__parameters:
     port:
-      name: "/dev/ttyUSB0"
+      name: "/dev/ttyMCU"
       baudrate: 115200
 
     wheel:
