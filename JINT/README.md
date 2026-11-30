@@ -1,6 +1,6 @@
 # JINT 원고 · 팀 공유 현황
 
-**다음 현장 작업은 팔각정 한 번이다.** 자연광과 실내광이 함께 드는 넓은 복도에서 같은 장착 상태로 강대상 수직면까지의 거리 세 점을 재고, 의자를 고정한 10 m 주행을 연속 10회 시작한다. 11월 30일 확인 시 의자 작업표의 출발 기록은 0건이었다. [최신 팀 계획과 그림 1–10 편집표](planning/2026-11-30_plan.md) · [정지 거리 기록표](planning/field/palgakjeong_static_range_sheet.csv) · [의자 기록·실행 절차](planning/field/2026-11-28_hall_confirmation.md#현장-실행과-집계)
+**다음 현장 작업은 팔각정 한 번이다.** 자연광과 실내광이 함께 드는 넓은 복도에서 같은 장착 상태로 강대상 수직면을 정면 2.50·3.00·4.00 m와 왼쪽 20°의 3.00 m에 놓아 실측하고, 의자를 고정한 10 m 주행을 연속 10회 시작한다. 11월 30일 확인 시 의자 작업표의 출발 기록은 0건이었다. [JINT 지침·게재 사례와 투고 판단](planning/submission/2026-11-30_JINT_venue_assessment.md) · [최신 팀 계획과 그림 1–10 편집표](planning/2026-11-30_plan.md) · [정지 거리 기록표](planning/field/palgakjeong_static_range_sheet.csv) · [의자 기록·실행 절차](planning/field/2026-11-28_hall_confirmation.md#현장-실행과-집계)
 
 투고형 원고는 참고문헌 포함 20쪽이다. 그림 1에는 구름다리 파란 통의 RGB·이진 마스크, 투영 2.89 m와 필터 출력 2.98 m, 실제 경로와 팔각정에서 촬영한 로봇 사진을 반영했다. 11월 28–29일 구름다리 보관본의 실험자 통과 판정 17/20과 Nav2 완료 15/20은 별도 지표로 보고한다. [현재 원고](JINT_first_draft.pdf) · [그림 1](manuscript/figures/pipeline.pdf) · [22쪽 공동저자 검토본](planning/submission/JINT_author_review.pdf)
 
