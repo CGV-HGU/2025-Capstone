@@ -36,6 +36,7 @@ TRIAL_CSVS = (
     "bridge_session_2026-11-27_cart_scan.csv", "followup_rgb_samples.csv", "followup_rgb_review.csv",
     "box_approach_cues.csv", "hall_goal_paths.csv", "hall_goal_excursions.csv",
     "floor_class_scan_replay.csv", "c_bridge_2026-11-28_29_field_adjudication.csv",
+    "c_bridge_sunlight_v2_overlap.csv",
 )
 
 
@@ -110,7 +111,7 @@ Numerical data for offline CPU timing, recorded scan cadence, paired temporal
 filter results, and the recorded navigation diagnostics.
 
 Unzip this archive and run `python3 recompute_numeric_supplement.py` with NumPy
-installed. It creates four recomputed_*.csv files beside the script.
+installed. It creates five recomputed_*.csv files beside the script.
 
 cpu_frames.csv contains the retained per-frame processing times in milliseconds.
 The first sample from each of the two recordings was excluded before export.
@@ -161,6 +162,18 @@ date and goal acceptance time as trial IDs were reused. The 17 reported passages
 include 15 Nav2 successes and two cancellations after passage. Two collisions
 and one U-turn were reported. Loaded model directories varied during acquisition.
 This set has no systematic independent endpoint distances or intervention labels.
+c_bridge_sunlight_v2_overlap.csv lists 47 dataset JPEGs reproduced byte for byte
+from the retained camera messages. The frame index starts at zero in ascending
+bag timestamp order for /camera/image_raw. The decoded three-channel array was
+resized to 320 by 256 using OpenCV's default interpolation, then JPEG encoded
+with its default settings. The digest covers the JPEG bytes. Rows from runs
+18, 19 and 20 match 14/1, 12/3 and 14/3 training/validation files respectively.
+Run 20 ended at 16:00:09 KST and the serving detector exited at 16:02:40 on
+November 29. The v2 export metadata is dated 16:08:07 on the same robot.
+The runtime logs name a directory without recording its weight hash.
+recomputed_bridge_subsets.csv counts passage and Nav2 completion for all retained
+runs, after removing the three source runs above, and for the original model
+directory alone. The subsets overlap and the denominators exclude discarded takes.
 retained_goal_status.csv gives the client status, model directory and timestamp
 evidence for the 20 bridge and 21 daylight records of November 28-29. The
 daylight logs contain no corresponding operator classification. All 21 returned

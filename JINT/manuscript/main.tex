@@ -257,7 +257,22 @@ Four November~27 bridge runs (01, 03, 06, 07) contained repeated nonzero wheel v
 The earlier pilots provide three diagnostic examples. In pilot 02, two high-cost cells persisted for 2.36~s after the last nearby scan endpoint (Online Resource~1, Fig.~S6). In pilot 05, yaw from wheel feedback changed by $211^\circ$ between two images with median feature displacement below one pixel (Figs.~S4 and S9). Across five global planning failures, a clear request and a new path followed each failure within 91~ms in recorder time. Figure~S5 in Online Resource~1 shows a published map before one failure. These observations establish event order, while the underlying controller decision and feedback fault remain unresolved.
 
 \paragraph{Operator review of a later bridge session.}
-On November~28--29 the robot received a 10~m relative goal with a 120~s deadline. Of 20 retained runs, the operator reported that the robot passed the bin in 17. Nav2 returned success for 15. In runs 02 and 07 the operator reported clearance followed by cancellation near a goal judged unreachable. The other three cancellations followed contact with the bin (04 and 19) or a U-turn before clearance (16). The recorded data cannot independently locate the goal relative to the wall. The 20 classifications are retrospective, span two model directories and exclude discarded takes. Images from runs 18--20 also occur in the training and validation data for the sunlight-tuned model. We use these fractions only to describe the retained encounters. The separate daylight series comprised 21 retained 10~m goal logs, all with a Nav2 success. Runs 01--20 used the original model directory and run 21 the sunlight directory. Passage, intervention and measured stopping position were unavailable for this series. Online Resource~2 lists the retained goal statuses and the bridge operator classifications.
+On November~28--29 the robot received a 10~m relative goal with a 120~s deadline. The operator reported bin passage in 17 of 20 retained runs. Nav2 returned success in 15. Runs 02 and 07 were canceled after passage near goals the operator judged unreachable. The other cancellations followed contact (04 and 19) or a U-turn before passage (16). The recordings contain no surveyed goal position relative to the wall.
+
+Table~\ref{tab:bridge-subsets} shows how both counts change with the choice of retained runs. Images from runs 18--20 matched 40 training and seven validation images in a later sunlight-model dataset. On November~29, run 20 ended at 16:00 KST and the detector serving these three runs exited at 16:02. The corresponding v2 model was exported at 16:08. The runtime logs identify model directories but contain no weight hashes. The overlapping subsets describe retrospectively classified recordings from a series with discarded takes.
+
+\begin{table}[htbp]
+\caption{Bin passage reported by the operator and goal completion reported by Nav2 for retained bridge runs on November~28--29. The 17-run subset includes two runs recorded with the sunlight-model directory.}\label{tab:bridge-subsets}
+\centering\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Retained runs & Bin passage & Nav2 completion \\ \midrule
+All runs & 17/20 (85.0\%) & 15/20 (75.0\%) \\
+Excluding runs 18--20 & 15/17 (88.2\%) & 13/17 (76.5\%) \\
+Original model directory only & 13/15 (86.7\%) & 11/15 (73.3\%) \\ \bottomrule
+\end{tabular}
+\end{table}
+
+The separate daylight series comprised 21 retained 10~m goal logs, all with a Nav2 success. Runs 01--20 used the original model directory and run 21 the sunlight directory. Passage, intervention and measured stopping position were unavailable for this series. Online Resource~2 lists the retained goal statuses and the bridge operator classifications.
 
 \subsection{Exploratory trials in the artificially lit corridor}\label{sec:class5-pilot}
 

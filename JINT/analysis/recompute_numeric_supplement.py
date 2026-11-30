@@ -40,6 +40,22 @@ def scan_timing(path):
     return [summarize_timestamps(bag, topics) for bag, topics in data.items()]
 
 
+def bridge_subset_counts(directory):
+    runs = list(csv_rows(directory / "c_bridge_2026-11-28_29_field_adjudication.csv"))
+    reused = {row["trial_id"] for row in csv_rows(directory / "c_bridge_sunlight_v2_overlap.csv")}
+    groups = {
+        "all_retained": runs,
+        "excluding_v2_source_runs": [run for run in runs if run["trial_id"] not in reused],
+        "original_model_directory": [run for run in runs if run["loaded_model_dir"] == "best_openvino_model"],
+    }
+    return [
+        {"subset": name, "retained_runs": len(group),
+         "reported_passages": sum(run["obstacle_clearance_outcome"] == "PASSED" for run in group),
+         "nav2_completions": sum(run["nav2_status"] == "SUCCEEDED" for run in group)}
+        for name, group in groups.items()
+    ]
+
+
 def filter_timing(directory):
     results = []
     for row in csv_rows(directory / "filter_windows.csv"):
@@ -75,6 +91,7 @@ def box_approach_order(path):
 
 def main():
     directory = Path(__file__).resolve().parent
+    write_rows(directory / "recomputed_bridge_subsets.csv", bridge_subset_counts(directory))
     write_rows(directory / "recomputed_box_approach.csv", box_approach_order(directory / "box_approach_cues.csv"))
     write_rows(directory / "recomputed_cpu_timing.csv", cpu_timing(directory / "cpu_frames.csv"))
     write_rows(directory / "recomputed_scan_timing.csv", scan_timing(directory / "scan_messages.csv"))
