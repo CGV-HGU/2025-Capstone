@@ -2,18 +2,22 @@
 """Export numerical evidence for the JINT timing, filter, and trial results."""
 
 import argparse
+import inspect
+from io import BytesIO
 from pathlib import Path
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+import numpy as np
 from ultralytics import YOLO
 
+from audit_filter_settings import CLIPS, compare_clip, delayed_example
 from recompute_numeric_supplement import csv_rows, write_rows
 from render_evidence_figures import (
     EVIDENCE, SUPPLEMENT_AFFILIATION, SUPPLEMENT_AUTHORS, SUPPLEMENT_JOURNAL,
     SUPPLEMENT_TITLE, CORRESPONDING_EMAIL,
 )
-from replay_scan_filter import MODEL_DIR, replay
+from replay_scan_filter import MODEL_DIR, ReplayScan, RoiChecker, replay
 from scan_recorder_timing import read_timestamps
 
 
@@ -38,6 +42,7 @@ TRIAL_CSVS = (
     "floor_class_scan_replay.csv", "c_bridge_2026-11-28_29_field_adjudication.csv",
     "c_bridge_sunlight_v2_overlap.csv",
     "lectern_field.csv", "lectern_goals.csv", "lectern_ranges.csv",
+    "progress_cell_ranges.csv", "lectern_turn_samples.csv",
 )
 
 
@@ -90,15 +95,49 @@ def build(destination, bags, precheck):
         write_rows(directory / "filter_windows.csv", index)
         write_rows(directory / "cpu_frames.csv", cpu_frames)
         write_rows(directory / "scan_messages.csv", source_timing_rows(bags))
-        files = list(directory.iterdir()) + [ANALYSIS / name for name in (
-            "recompute_numeric_supplement.py", "scan_filter_metrics.py", "scan_recorder_timing.py",
-        )]
-        files.extend(EVIDENCE / name for name in TRIAL_CSVS)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
-            archive.writestr(ZipInfo("README.txt"), readme().encode("utf-8"), compress_type=ZIP_DEFLATED)
-            for file in sorted(files, key=lambda item: item.name):
-                archive.writestr(ZipInfo(file.name), file.read_bytes(), compress_type=ZIP_DEFLATED)
+        write_package(destination, {file.name: file.read_bytes() for file in directory.iterdir()})
+
+
+def write_package(destination, contents):
+    required = {"cpu_frames.csv", "filter_windows.csv", "scan_messages.csv", "retained_goal_status.csv"}
+    required.update(clip + ".npz" for clip in CLIPS)
+    missing = required.difference(contents)
+    if missing:
+        raise ValueError(f"Missing archived inputs: {', '.join(sorted(missing))}")
+    # Ship the same initializer and filter used for replay, without requiring ROS or YOLO.
+    portable_filter = (
+        "from pathlib import Path\nfrom types import SimpleNamespace\nimport numpy as np\n\n"
+        "MODEL_DIR = Path(__file__).resolve().parent\n\n\nclass ReplayScan:\n"
+        + inspect.getsource(ReplayScan.__init__) + "\n"
+        + inspect.getsource(RoiChecker.apply_temporal_filter)
+    )
+    contents["replay_scan_filter.py"] = portable_filter.encode("utf-8")
+    for name in ("col_to_ch_lut.npy", "distance_lut_2d.npy"):
+        contents[name] = (MODEL_DIR / name).read_bytes()
+    for name in ("recompute_numeric_supplement.py", "scan_filter_metrics.py",
+                 "scan_recorder_timing.py", "audit_filter_settings.py"):
+        contents[name] = (ANALYSIS / name).read_bytes()
+    for name in TRIAL_CSVS:
+        contents[name] = (EVIDENCE / name).read_bytes()
+    contents["README.txt"] = readme().encode("utf-8")
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
+        staging = Path(temporary)
+        settings = []
+        for clip in CLIPS:
+            with np.load(BytesIO(contents[clip + ".npz"])) as data:
+                settings.extend(compare_clip(clip, data))
+                if clip == "bridge_pilot_1":
+                    write_rows(staging / "filter_case_trace.csv", delayed_example(data))
+        write_rows(staging / "filter_setting_sensitivity.csv", settings)
+        for table in staging.glob("*.csv"):
+            contents[table.name] = table.read_bytes()
+        staged_zip = staging / "ESM_2.zip"
+        with ZipFile(staged_zip, "w") as archive:
+            for name in sorted(contents):
+                archive.writestr(ZipInfo(name), contents[name], compress_type=ZIP_DEFLATED)
+        staged_zip.replace(destination)
 
 
 def readme():
@@ -135,6 +174,30 @@ recomputed_filter_timing.csv counts confirmation while the bypass remains valid,
 loss of the bypass return before confirmation, and right censoring at clip end.
 Episode delays use only confirmed returns. An episode occupies one angular bin.
 
+filter_setting_sensitivity.csv reports 12 combinations on each of four clips.
+Confirmation is varied from one to three consecutive finite inputs. Clearing
+requires two consecutive nonfinite inputs in all settings. The first 30 stored
+frames initialize each replay. The deployed setting reproduces enabled_m on the
+remaining frames within 0.00001 m. Mean absolute range steps use adjacent pairs
+valid in the bypass and all 12 settings. In the two moving clips,
+complete_raw_episodes counts runs of consecutive in-range inputs in one channel
+whose start and end are observed inside the scoring window. never_valid counts
+those with no in-range output during the run. first_in_range_p95_ms includes
+zero delay for output at onset and excludes episodes with no output.
+confirmed_p95_ms conditions on initially withheld episodes that were confirmed.
+The per-clip nondominated flag uses mean range step, never_valid, and
+first_in_range_p95_ms. These metrics describe recorded channels.
+
+filter_case_trace.csv follows channel 28 (ROS bearing +21 degrees) relative to
+the onset in Fig. 9(a). The range-gated replay marks inputs outside 0.1 to 10 m
+as missing before applying the same two-frame confirmation, two-frame clearing,
+and EMA. Times are measured between image acquisitions. The 5 m count in the
+11-bin window uses the reference marking limit. Adjacent returns can represent
+different surfaces. To reproduce both CSVs in this extracted directory, run:
+python3 audit_filter_settings.py --supplement . --output recomputed_settings.csv --example recomputed_case.csv
+The packaged replay module uses the original filter method and replay initializer
+with the supplied lookup tables. This comparison requires Python 3.10+ and NumPy.
+
 floor_class_scan_replay.csv compares the scans reproduced using each candidate
 floor-class ID with recorded scans at matching acquisition times in two bags.
 Agreement measures reproducibility of the deployed output.
@@ -156,6 +219,23 @@ entries indicate observations outside the stated time windows. Trial
 times for the bridge audit and Fifth Reading Room are relative to goal acceptance
 unless the column specifies otherwise. These trial tables contain recorded
 navigation diagnostics. External field assessments are separate.
+
+progress_cell_ranges.csv locates the goal-disk cells with cost 99 or 100 on
+the grids before and after nine corridor progress failures. Times use the same
+anchors as the corridor progress CSV. Distances are planar cell-center ranges
+from the recorded scan origin using the nearest wheel pose to each grid. Only
+seven before-grids covered the entire goal disk. Their 96 high-cost cell
+observations were 1.13 to 1.88 m from the scan origin. Cells can recur across
+grids. Composite costs do not identify their source or age.
+
+lectern_turn_samples.csv samples the first sustained left and right commands
+in the November 30 second hall run. Each required forward speed above 0.02 m/s,
+angular speed of at least 0.10 rad/s in that direction for 0.5 s, and command
+gaps no greater than 0.15 s. Grid sectors span 0.5 to 2.5 m and 35 degrees to
+each side of the recorded chassis heading. Signed time offsets are in recorder
+time relative to the command, except odom_to_grid_ms (relative to the grid).
+The grid 12 ms before the right command at 83.53 s showed cost zero in all 188
+left-sector cells. The operator's departure observation has no matched timestamp.
 
 c_bridge_2026-11-28_29_field_adjudication.csv records the operator's retrospective
 obstacle-passage labels for a later set of 20 retained bridge runs. Match runs by
@@ -231,8 +311,15 @@ def main():
     parser.add_argument("--bridge-precheck", type=Path,
                         default=Path.home() / "data/jint_sources/bridge_static_20261126")
     parser.add_argument("--output", type=Path, default=EVIDENCE / "ESM_2.zip")
+    parser.add_argument("--from-archive", type=Path,
+                        help="reuse the original timing samples and replay arrays from Online Resource 2")
     args = parser.parse_args()
-    build(args.output, args.bags, args.bridge_precheck)
+    if args.from_archive:
+        with ZipFile(args.from_archive) as archive:
+            contents = {name: archive.read(name) for name in archive.namelist()}
+        write_package(args.output, contents)
+    else:
+        build(args.output, args.bags, args.bridge_precheck)
 
 
 if __name__ == "__main__":

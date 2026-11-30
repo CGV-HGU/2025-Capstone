@@ -140,7 +140,7 @@ For a model-only check, we compared the lookup table against joint ray rotation 
 
 \subsection{Temporal filtering and navigation integration}\label{sec:deployed-setup}
 
-Finite detections are confirmed across two processed frames. A tracked range is smoothed with an exponential moving average ($\alpha=0.6$), and clearing a track also requires two frames. The scan header preserves image acquisition time. Nav2 uses the scan to update its local obstacle map and uses wheel odometry for short-range relative motion.
+Two consecutive finite inputs start a track, and two consecutive nonfinite inputs clear it. While a track is active, each finite input updates its exponential moving average (EMA, $\alpha=0.6$), including inputs outside the published $0.1$--$10$~m scan interval. The scan header preserves image acquisition time. Nav2 uses the scan to update its local obstacle map and uses wheel odometry for short-range relative motion.
 
 Recorded transforms in the pilot and archived benchmark bags placed the virtual scan frame \texttt{lidar\_link} at $(-0.55,0,0)\m$ relative to \texttt{base\_link}. The RGB header used \texttt{camera\_frame}. This transform locates the software scan origin. The November~30 hall recording also contained a fixed \texttt{camera\_link} frame at $(-0.50,0,0.20)\m$ relative to \texttt{base\_link}, consistent with the robot description. Both offsets are software values. The lookup-table generator sets the projection height independently of the vertical offset of the camera frame. The tape origin for the hall measurements was the floor point directly below the physical lens.
 
@@ -193,9 +193,11 @@ Within each clip we counted frame pairs for which the wider image of the box gav
 
 \subsection{Temporal filter ablation}
 
-We replayed two stationary clips and the navigation intervals of the first two bridge pilots. The stationary clips were the first 12~s of a bridge precheck and of the first reflective-hall recording used in the historical comparison. Wheel odometry reported a fixed pose and zero linear and angular velocity in both stationary clips. We sampled at most one RGB frame per 100~ms bin for the stationary clips. For the moving clips, we used only RGB frames whose acquisition timestamps matched a recorded virtual scan. The Nav2 navigation start and completion log times delimit the moving intervals. We replayed one second before each moving interval to initialize the filter and omitted the first second of the stationary clips.
+We used the first 12~s of the stationary bridge precheck and first reflective-hall recording. Both had a fixed wheel pose and zero reported velocity. We sampled at most one RGB frame per 100~ms and omitted the first second for initialization. For the first two moving bridge pilots we matched RGB frames to recorded scans by acquisition time and scored the logged Nav2 start-to-completion interval after one second of initialization.
 
-The same segmentation outputs and range lookup table supplied both the bypass and the temporal filter. We counted validity transitions for each angular channel and computed the mean absolute range step across adjacent frames with valid returns in both configurations at both times. A valid return was finite and within the configured $0.1$--$10$~m scan bounds. In the moving clips we followed each channel that changed from invalid to valid in the bypass while the filter withheld its return. Eligible onsets had at least one later sampled frame. The observation ended at the first filtered return while the bypass remained valid, the first invalid bypass sample, or the end of the clip. Confirmation delay is the acquisition-time difference from onset to that first filtered return.
+The bypass and filter received identical projected ranges. We counted transitions into or out of the valid $0.1$--$10$~m interval per channel and measured mean absolute range steps on adjacent pairs valid in both variants. In moving clips, a new in-range bypass return withheld by the filter was followed from onset until filtered output entered range, bypass input left range, or the clip ended. Onsets required at least one subsequent sample. Delay uses acquisition times.
+
+For sensitivity analysis we varied confirmation (1--3 frames) and $\alpha$ (0.3, 0.6, 0.8, 1.0), keeping two-frame clearing fixed. After 30 initialization frames, range steps used pairs valid in the bypass and all 12 settings. In each moving clip we counted complete in-range episodes per raw channel and how many ended without in-range output.
 
 \section{Results}\label{sec:results}
 
@@ -366,7 +368,7 @@ For the two stationary clips, enabling the filter reduced the mean adjacent-fram
 
 Table~\ref{tab:filter} follows each withheld return until confirmation or loss. In bridge pilot~1, 81 of the 119 confirmed returns appeared on the next sampled frame and 38 appeared later. All 109 unconfirmed returns in this clip lasted one bypass frame. In pilot~2, 58 of 59 confirmed returns appeared on the next frame. Of the 107 returns that disappeared before confirmation, 11 had persisted for at least two bypass frames. All observations resolved before clip end. Adjacent channels can observe the same surface, so the number of physical obstacles missed cannot be inferred from these counts. Online Resource~2 includes the per-frame arrays and the code for this calculation.
 
-Figure~\ref{fig:filter-examples} shows what confirmation means for an individual channel. In pilot~1, the bypass range stayed near 2.33~m through the first filtered return, which was still 7.38~m. In pilot~2, the bypass supplied two successive in-range samples before the return was lost.
+Figure~\ref{fig:filter-examples} illustrates delayed confirmation in pilot~1 and loss of a two-sample return in pilot~2.
 
 \begin{table}[htbp]
 \caption{Temporal filtering in paired replay. Range steps use adjacent-frame channel pairs valid in both variants at both times (13,835, 8,945, 60,604, and 40,291 pairs in row order). In the moving clips, each initially withheld channel return was followed until it appeared in the filtered scan or disappeared from the bypass. Delays summarize confirmed returns.}
@@ -396,7 +398,7 @@ Bridge pilot 2 & 166 & 59 & 107 & 100 & 136 \\
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{filter_examples.pdf}
-  \caption{Two withheld returns in the moving replays. Each mark is a sampled acquisition in one angular channel, with time measured from its first withheld return. Shading ends at the first filtered in-range sample or the loss of the bypass return. (a) At one bearing the unfiltered range stays at 2.33~m for four samples. After 368~ms the smoothed range first enters the valid interval at 7.38~m. Confirmation here refers to a valid bin, without identifying a physical surface. (b) The earliest multi-frame bypass return lost before confirmation in pilot~2. The valid scan range was 0.1--10~m}
+  \caption{Two withheld returns in the moving replays. Each mark is a sampled acquisition in one angular channel, with time measured from its first withheld return. Shading ends at the first filtered in-range sample or the loss of the bypass return. (a) At $+21^\circ$ the first four unfiltered samples read 2.33~m. After 368~ms the smoothed range first enters the valid interval at 7.38~m. Confirmation here refers to a valid bin, without identifying a physical surface. (b) The earliest multi-frame bypass return lost before confirmation in pilot~2. The valid scan range was 0.1--10~m}
   \label{fig:filter-examples}
 \end{figure}
 
@@ -426,7 +428,7 @@ In two field runs with the original model and a forward 10~m goal without a clie
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{lectern_field.pdf}
-  \caption{Palgakjeong Hall on November~30. (a) Setup photograph taken at 17:15 KST, after the runs, showing the tape between the wheeled lectern and the robot. (b) Forward-camera image 7.04~s into the stationary 3~m recording. (c) Forward displacement along the initial heading, estimated from wheel odometry during the two active goals. The dotted line marks the nominal 10~m forward coordinate. Markers indicate the last sample before completion or cancellation. The traces do not measure lateral clearance or physical endpoint distance.}
+  \caption{Palgakjeong Hall on November~30, a wide corridor with daylight and indoor lighting. (a) Setup photograph taken at 17:15 KST, after the runs, showing the tape between the wheeled lectern and the robot. (b) Forward-camera image 7.04~s into the stationary 3~m recording. (c) Forward displacement along the initial heading, estimated from wheel odometry during the two active goals. The dotted line marks the nominal 10~m forward coordinate. Markers indicate the last sample before completion or cancellation. The traces do not measure lateral clearance or physical endpoint distance.}
   \label{fig:lectern-field}
 \end{figure}
 
@@ -434,13 +436,13 @@ Run~02 ended with an estimated forward displacement of $8.51\m$. Across its 4,86
 
 \section{Discussion}\label{sec:discussion}
 
-The scan depends on visible floor boundaries and a stable camera pose. Reflections, shadows, weak floor-to-object contrast and pitch changes can alter the projected boundary. The limited field of view and near-field blind region constrain which obstacles remain observable.
+The 13.49~ms offline image-processing time excludes temporal filtering. In Fig.~\ref{fig:filter-examples}(a), a projected input of 327.74~m left the EMA state at 199.78~m. From the first subsequent 2.33~m input, it took 368~ms for the output to enter the published scan interval and 468~ms to enter the reference costmap's 5~m marking range. When we treated out-of-range inputs as missing before applying the same filter, this channel returned 2.33~m at 100~ms. Screening the input range thus shortened the delay in this replay. Its effect on navigation remains unmeasured.
 
-Our ICCAS extended abstract reported absolute errors up to $0.261\m$ at a nominal $2.50\m$ for three bearings~\cite{lee2026iccas}. The per-frame measurements and survey origin for that test were unavailable for independent reanalysis. In the separate moving-box recordings the nominal obstacle coordinates also lack a documented measurement origin. If those coordinates are held fixed in the odometry frame, using the logged virtual scan offset instead of a zero sensor offset changes the nominal reference distances by $0.51$--$0.55\m$ on 59 previously selected frames. This sensitivity shows why absolute range evaluation requires an independently surveyed obstacle reference in the appropriate frame.
+Increasing $\alpha$ from 0.6 to 0.8 at fixed two-frame confirmation reduced the number of raw channel episodes with no in-range output from 109 to 42 (of 712) in bridge pilot~1 and from 107 to 46 (of 380) in pilot~2. Mean adjacent range changes on the common samples rose from 20.84 to 24.81~cm and from 18.95 to 21.72~cm, respectively. Choosing a weight for obstacle avoidance would also require knowing which transient returns correspond to physical obstacles. Online Resource~2 reports all 12 settings.
 
-The OpenVINO wrapper averaged 13.49~ms per frame. On a different recording, the 95th percentile of filter confirmation delay reached 368~ms. Fast image processing can therefore coexist with delayed obstacle observations. The shared-image depth comparisons establish ordinal approach cues. A comparison of navigation outcomes would require matched closed-loop trials.
+Our ICCAS abstract reported absolute errors up to $0.261\m$ at a nominal $2.50\m$ across three bearings~\cite{lee2026iccas}. Its per-frame measurements and survey origin were unavailable. The separate moving-box recordings also lack a surveyed origin. Holding nominal box coordinates fixed in odometry, switching from a zero scan offset to the logged offset changed reference ranges by $0.51$--$0.55\m$ on 59 selected frames. Absolute accuracy therefore requires an independently located target in the scan frame.
 
-Below the raised chair seat, a segmented boundary generated occupied cells even where the image did not resolve a physical floor-contact point. The projection explains the planner's input, while true obstacle distance and clearance require an external reference.
+Below the raised chair seat, a segmented boundary generated occupied cells even where the image did not resolve a physical floor-contact point. Reflections, shadows, weak floor contrast, and camera pitch can also shift a projected boundary. Within the near-field gap, a previously marked cell can influence planning for as long as it retains a cost. How closely that cell tracks the obstacle depends on scan-frame alignment and wheel odometry. The shared-image depth comparison establishes an ordinal approach cue for the visible box. Physical clearance requires an external reference, and comparing navigation outcomes would require matched closed-loop trials.
 
 After a corridor progress failure, the controller could resume forward commands even with high cost near the goal. In the later bridge review, two cancellations followed reported obstacle passage and two followed contact. The lectern observations resolve passage and intervention. Physical arrival within the specified radius still requires an independently measured endpoint. \pending{R4}{Check the physical endpoints and reviewed denominators.}
 
@@ -449,9 +451,9 @@ After a corridor progress failure, the controller could resume forward commands 
 \vlidar{} turned monocular floor boundaries into usable Nav2 observations in the recorded cart and chair encounters. Filtering stabilized ranges but delayed or suppressed some new returns. Across the bin and lectern encounters, obstacle passage and goal completion could diverge within a single run. The selected scan channel returned a finite range throughout each of the four stationary sampling windows. The field observations support local passage in the documented cases. A physical arrival rate and an absolute obstacle-range accuracy remain open.
 
 \bmhead{Supplementary information}
-Online Resource~1 provides camera, costmap, CPU timing and wheel-feedback examples.
+Online Resource~1 provides camera, costmap, CPU timing, and wheel-feedback examples.
 
-Online Resource~2 includes timing samples, paired filter arrays, box annotations, the dated bridge review and the lectern measurements, goal intervals and field observations. Scripts reproduce the CPU, scan cadence, filter, box-ordering, and bridge subset statistics.
+Online Resource~2 includes timing samples, paired filter arrays, the filter-setting comparison, and the replay of Fig.~\ref{fig:filter-examples}(a). It also provides box annotations, bridge passage labels, corridor costmap samples, lectern measurements, and goal and steering records. Scripts reproduce the CPU, scan cadence, filter, box-ordering, and bridge subset statistics.
 
 \bibliography{references}
 
@@ -462,7 +464,7 @@ Online Resource~2 includes timing samples, paired filter arrays, box annotations
 
 \noindent\textbf{Competing interests.} The disclosure is pending confirmation. \pending{R5}{Confirm the competing interests statement with the coauthors.}
 
-\noindent\textbf{Data availability.} Numerical samples, trial diagnostics, and aggregation scripts are included in Online Resource~2. \ifdefined\JINTPairedPairs The editable source archive includes the trial-level field outcomes and measurements in \texttt{paired\_trials.csv}. \fi The source archive also contains the three lectern data tables. Raw recordings are partially archived. For the second November~26 bridge pilot, the retained filter arrays and replay counts are available in Online Resource~2. \pending{R6}{Confirm the archive location and access terms for the underlying recordings before submission.}
+\noindent\textbf{Data availability.} Online Resource~2 contains the numerical samples, trial diagnostics, three lectern data tables, and analysis scripts. \ifdefined\JINTPairedPairs The editable source archive includes the trial-level field outcomes and measurements in \texttt{paired\_trials.csv}. \fi Raw recordings are partially archived. For the second November~26 bridge pilot, the retained filter arrays and replay counts are available in Online Resource~2. \pending{R6}{Confirm the archive location and access terms for the underlying recordings before submission.}
 
 \noindent\textbf{Author contributions.} All authors contributed equally to this work.
 

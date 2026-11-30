@@ -56,6 +56,14 @@ python3 render_box_approach.py
 
 ## 수치 보충 자료
 
+최종 원고용 Online Resource 2에는 필터 설정 12조합과 Fig. 9(a)의 유효 범위 검사 재생이 들어 있다. 압축을 푼 폴더에서 Python 3.10 이상과 NumPy로 아래 두 CSV를 재계산할 수 있다. 복도 진행 실패 9건의 셀 좌표 집계와 팔각정 02번의 좌·우 조향 시점은 각각 `progress_cell_ranges.csv`, `lectern_turn_samples.csv`에 있다. [수치와 해석 범위](../planning/submission/2026-11-30_reviewer_response_evidence.md)
+
+```bash
+python3 audit_filter_settings.py --supplement . --output recomputed_settings.csv --example recomputed_case.csv
+```
+
+보존된 배열과 시각을 사용해 ZIP을 갱신할 때는 저장소의 `JINT/analysis/`에서 `python3 build_numeric_supplement.py --from-archive evidence/ESM_2.zip`을 실행한다.
+
 필터의 확인·소실 사례는 `JINT/analysis/`에서 `python3 render_filter_examples.py`로 재생성한다. 저장소의 Online Resource 2에 담긴 배열과 취득 시각만 사용한다. [사례 선택 규칙과 현장 그림 계획](../planning/figures/2026-11-28_figures_and_writing.md) · [필터 그림](../manuscript/figures/filter_examples.pdf)
 
 [Online Resource 2](evidence/ESM_2.zip)에는 CPU 프레임별 처리 시간, RGB·스캔 상대 시각, 필터 전후 스캔 배열, 기존 홀·구름다리·5열람실의 회차별 진단값이 있다. 압축을 푼 뒤 NumPy 환경에서 `python3 recompute_numeric_supplement.py`를 실행하면 CPU·스캔 시각·필터·박스 접근 신호·구름다리 보관본 집계의 다섯 CSV를 다시 계산한다. 필터 결과에는 보류된 신호의 확인·소실·관측 종료 횟수와 확인된 신호의 지연이 담긴다. 클래스 ID별 배포 스캔 재현 수치는 `floor_class_scan_replay.csv`에 있다. 11월 28–29일 보존된 주간 21회와 구름다리 20회의 소프트웨어 상태는 `retained_goal_status.csv`, 구름다리 20회의 사후 통과 판정과 Nav2 상태는 `c_bridge_2026-11-28_29_field_adjudication.csv`에 있다. 구름다리 집계는 전체, 후속 v2 자료에 쓰인 18–20번 제외, 기존 모델 디렉터리 사용 회차의 분자·분모를 각각 출력한다. [후속 v2 이미지 47장의 원본 프레임과 해시](evidence/c_bridge_sunlight_v2_overlap.csv)에서 제외 회차를 확인할 수 있다. 원본 rosbag과 RGB 영상은 별도 보관한다.

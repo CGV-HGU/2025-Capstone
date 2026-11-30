@@ -1,0 +1,3 @@
+turn,seconds_after_accept,cmd_v,cmd_w,scan_skew_ms,grid_skew_ms,odom_to_grid_ms,rgb_skew_ms,rgb_stamp_ns,left_cells,left_max_cost,left_positive_cost,left_cost99plus,left_unknown,left_nearest_scan_m,right_cells,right_max_cost,right_positive_cost,right_cost99plus,right_unknown,right_nearest_scan_m,local_plan_skew_ms,local_plan_poses,plan_skew_ms,plan_poses
+left,1.283643578,0.2842105263157894,0.12000000000000002,50.721226,-125.204225,-2.995481,5.447083,1796025894565459338,184,99,14,1,0,3.6643173694610596,186,100,52,17,0,2.5537848472595215,45.648333,19,-252.843479,197
+right,83.533581781,0.2842105263157894,-0.22666666666666685,54.762372,-12.190455,4.344933,5.272701,1796025976825240520,188,0,0,0,0,6.512251377105713,182,86,27,0,0,4.735869884490967,24.387515,17,-112.701391,50
