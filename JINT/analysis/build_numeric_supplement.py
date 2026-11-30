@@ -20,6 +20,7 @@ from render_evidence_figures import (
 from replay_scan_filter import MODEL_DIR, ReplayScan, RoiChecker, replay
 from scan_recorder_timing import read_timestamps
 from screening_onsets import onset_samples, write_onset_tables
+from marking_range_replay import episodes as marking_episodes, summarize as marking_summary
 
 
 ANALYSIS = Path(__file__).resolve().parent
@@ -116,7 +117,8 @@ def write_package(destination, contents):
     for name in ("col_to_ch_lut.npy", "distance_lut_2d.npy"):
         contents[name] = (MODEL_DIR / name).read_bytes()
     for name in ("recompute_numeric_supplement.py", "scan_filter_metrics.py",
-                 "scan_recorder_timing.py", "audit_filter_settings.py", "screening_onsets.py"):
+                 "scan_recorder_timing.py", "audit_filter_settings.py", "screening_onsets.py",
+                 "marking_range_replay.py"):
         contents[name] = (ANALYSIS / name).read_bytes()
     for name in TRIAL_CSVS:
         contents[name] = (EVIDENCE / name).read_bytes()
@@ -128,17 +130,26 @@ def write_package(destination, contents):
         settings = []
         episodes = []
         onsets = []
+        marking_samples, marking_statistics = [], []
         for clip in CLIPS:
             with np.load(BytesIO(contents[clip + ".npz"])) as data:
                 settings.extend(compare_clip(clip, data))
                 clip_episodes = list(range_gate_episodes(clip, data))
                 episodes.extend(clip_episodes)
                 onsets.extend(onset_samples(data, clip_episodes))
+                if data["acquisition_elapsed_ns"].size:
+                    samples = list(marking_episodes(clip, data))
+                    marking_samples.extend(samples)
+                    for duration, group in (("one", [r for r in samples if r["frames"] == 1]),
+                                            ("two_or_more", [r for r in samples if r["frames"] >= 2])):
+                        marking_statistics.append(marking_summary(clip, duration, group))
                 if clip == "bridge_pilot_1":
                     write_rows(staging / "filter_case_trace.csv", delayed_example(data))
         write_rows(staging / "filter_setting_sensitivity.csv", settings)
         write_rows(staging / "filter_range_gate_episodes.csv", episodes)
         write_onset_tables(onsets, staging)
+        write_rows(staging / "marking_range_episodes.csv", marking_samples)
+        write_rows(staging / "marking_range_summary.csv", marking_statistics)
         for table in staging.glob("*.csv"):
             contents[table.name] = table.read_bytes()
         staged_zip = staging / "ESM_2.zip"
@@ -230,6 +241,14 @@ An absent clip/group has zero episodes and no defined fraction or quantiles.
 These are channel-level observations. Marked cells and physical surfaces cannot
 be identified from the range threshold. To regenerate both tables run:
 python3 screening_onsets.py --inputs . --output-dir reproduced
+
+marking_range_episodes.csv and marking_range_summary.csv use complete per-channel
+episodes bounded by raw ranges from 0.1 to 5 m, inclusive, after 30 warm-up
+frames. First output is the first value within those same bounds while the
+episode lasts. Missing times indicate no such output. Quartiles of B minus A
+use only episodes reported by both. Raw episodes, including one-frame episodes,
+use different boundaries than those in Table 6. Reproduce both CSVs with:
+python3 marking_range_replay.py --inputs . --output-dir reproduced
 
 floor_class_scan_replay.csv compares the scans reproduced using each candidate
 floor-class ID with recorded scans at matching acquisition times in two bags.
