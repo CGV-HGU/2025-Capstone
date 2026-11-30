@@ -73,7 +73,10 @@ def load_layout(layout):
                 images.append(ImageOps.exif_transpose(photo).convert("RGB"))
         elif "bag" in panel:
             bag = layout.parent / Path(panel["bag"]).expanduser()
-            images.append(bag_frame(bag, panel["seconds"])[0])
+            frame, stamp = bag_frame(bag, panel["seconds"])
+            if "recorder_ns" in panel and stamp != panel["recorder_ns"]:
+                raise ValueError(f"{bag.name}: expected RGB at {panel['recorder_ns']}, found {stamp}")
+            images.append(frame)
         else:
             images.append(None)
     return images, panels

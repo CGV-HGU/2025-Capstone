@@ -19,6 +19,7 @@ from render_evidence_figures import (
 )
 from replay_scan_filter import MODEL_DIR, ReplayScan, RoiChecker, replay
 from scan_recorder_timing import read_timestamps
+from screening_onsets import onset_samples, write_onset_tables
 
 
 ANALYSIS = Path(__file__).resolve().parent
@@ -42,7 +43,7 @@ TRIAL_CSVS = (
     "floor_class_scan_replay.csv", "c_bridge_2026-11-28_29_field_adjudication.csv",
     "c_bridge_sunlight_v2_overlap.csv",
     "lectern_field.csv", "lectern_goals.csv", "lectern_ranges.csv",
-    "progress_cell_ranges.csv", "lectern_turn_samples.csv",
+    "progress_cell_ranges.csv", "lectern_turn_samples.csv", "scan_frame_transforms.csv",
 )
 
 
@@ -115,7 +116,7 @@ def write_package(destination, contents):
     for name in ("col_to_ch_lut.npy", "distance_lut_2d.npy"):
         contents[name] = (MODEL_DIR / name).read_bytes()
     for name in ("recompute_numeric_supplement.py", "scan_filter_metrics.py",
-                 "scan_recorder_timing.py", "audit_filter_settings.py"):
+                 "scan_recorder_timing.py", "audit_filter_settings.py", "screening_onsets.py"):
         contents[name] = (ANALYSIS / name).read_bytes()
     for name in TRIAL_CSVS:
         contents[name] = (EVIDENCE / name).read_bytes()
@@ -126,14 +127,18 @@ def write_package(destination, contents):
         staging = Path(temporary)
         settings = []
         episodes = []
+        onsets = []
         for clip in CLIPS:
             with np.load(BytesIO(contents[clip + ".npz"])) as data:
                 settings.extend(compare_clip(clip, data))
-                episodes.extend(range_gate_episodes(clip, data))
+                clip_episodes = list(range_gate_episodes(clip, data))
+                episodes.extend(clip_episodes)
+                onsets.extend(onset_samples(data, clip_episodes))
                 if clip == "bridge_pilot_1":
                     write_rows(staging / "filter_case_trace.csv", delayed_example(data))
         write_rows(staging / "filter_setting_sensitivity.csv", settings)
         write_rows(staging / "filter_range_gate_episodes.csv", episodes)
+        write_onset_tables(onsets, staging)
         for table in staging.glob("*.csv"):
             contents[table.name] = table.read_bytes()
         staged_zip = staging / "ESM_2.zip"
@@ -163,8 +168,11 @@ Frame numbers identify rows within their original clip.
 scan_messages.csv contains relative nanosecond timestamps. The same origin was
 subtracted from both clocks within each recording. Blank source_ns denotes a
 zero acquisition stamp. For the November cadence table use the seven nav_* IDs.
-Hall test and Hall rerun correspond to nav_test_11_26 and nav_trail_1_26. The two
+Setup 1 and Setup 2 correspond to nav_test_11_26 and nav_trail_1_26. The two
 vlidar_run records support the historical source-stamp comparison in the text.
+
+scan_frame_transforms.csv lists the nine recorded RGB and virtual-scan frame identifiers
+and static transforms sampled in those pilot and benchmark recordings.
 
 filter_windows.csv gives the replay windows from recorder start, including the
 one-second initialization period. Each NPZ contains paired bypass_m and enabled_m
@@ -208,6 +216,20 @@ To reproduce the three CSVs in the extracted directory, run:
 python3 audit_filter_settings.py --supplement . --output recomputed_settings.csv --example recomputed_case.csv --episodes recomputed_gate.csv
 The packaged replay module uses the original filter method and replay initializer
 with the supplied lookup tables. This comparison requires Python 3.10+ and NumPy.
+
+filter_onset_samples.csv follows all complete multi-frame episodes in the two
+moving clips, including unchanged ones. Range is the raw input at the first
+frame. The two previous-range columns are taken one frame before onset; inf
+denotes a nonfinite range. Neighbors are only the two immediate angular bins (0.5 degrees each side)
+at that frame in the screened replay; the focal bin is excluded and edges do
+not wrap. A blank neighbor minimum means neither neighbor was in 0.1 to 10 m.
+filter_onset_summary.csv gives linear quartiles and counts. The distance split
+is at 5 m, inclusive on the near side, from the reference obstacle layer.
+For raw_le5_neighbor_* use raw_le5 as denominator; for other counts use episodes.
+An absent clip/group has zero episodes and no defined fraction or quantiles.
+These are channel-level observations. Marked cells and physical surfaces cannot
+be identified from the range threshold. To regenerate both tables run:
+python3 screening_onsets.py --inputs . --output-dir reproduced
 
 floor_class_scan_replay.csv compares the scans reproduced using each candidate
 floor-class ID with recorded scans at matching acquisition times in two bags.

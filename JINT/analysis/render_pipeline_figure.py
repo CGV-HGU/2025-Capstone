@@ -225,13 +225,12 @@ def projection_panel(figure, raw, bearing):
     ax.add_patch(Polygon([(.125, .79), (.176, .75), (.176, .88), (.125, .84)], color=INK))
     ax.plot([.176, .86], [.811, .37], color=AMBER, lw=1.2)
     ax.scatter(.86, .37, s=31, color=GOLD, edgecolor=INK, linewidth=.8, zorder=4)
-    ax.text(.52, .77, f"{bearing:+.1f}°", size=7.4, color=INK)
     ax.text(.075, .51, r"$h$", size=8, color=INK)
     ax.annotate("", xy=(.86, .12), xytext=(.17, .12),
                 arrowprops={"arrowstyle": "<->", "color": MUTED, "lw": .8, "shrinkA": 0, "shrinkB": 0})
     ax.text(.515, .12, f"{raw:.2f} m", ha="center", va="center", fontsize=8.5, color=INK,
             weight="semibold", bbox={"facecolor":"white","edgecolor":"none","pad":1.7})
-    figure.text(.351, .812, r"LUT: $u$ → bearing, $v$ → forward", fontsize=6.9, color=MUTED)
+    figure.text(.351, .812, f"Vertical slice at {bearing:+.1f}° bearing", fontsize=6.9, color=MUTED)
     figure.text(.351, .54, "Temporal filter → /scan", **NOTE)
 
 
@@ -294,12 +293,12 @@ def navigation_panel(figure, grid, path, odom, transform, endpoint):
 
 
 def platform_photo(figure):
-    photo = (Path(__file__).resolve().parents[2] / "IJCAS/ICCAS/IJCAS/paper/experiment2_setup.jpeg")
+    photo = (Path(__file__).resolve().parents[1] / "planning/field/photos/2026-11-30_palgakjeong_static_range_setup.jpg")
     with PILImage.open(photo) as source:
         archived = ImageOps.exif_transpose(source).convert("RGB")
-    if archived.size != (4032, 3024):
-        raise ValueError("unexpected archived hall setup photograph")
-    crop = archived.crop((3300, 970, 3780, 1560))
+    if archived.size != (4284, 5712):
+        raise ValueError("unexpected November 30 setup photograph")
+    crop = archived.crop((2310, 3350, 4284, 5570))
     shadow_lift = [round(255 * (level / 255) ** .75) for level in range(256)]
     ax = figure.add_axes((.807, .010, .175, .192))
     ax.imshow(crop.point(shadow_lift * 3))

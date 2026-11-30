@@ -1,20 +1,24 @@
 [
   {
-    "photo": "../../../IJCAS/ICCAS/IJCAS/paper/experiment2_setup.jpeg",
-    "label": "Reference hall",
-    "crop": [224, 128, 4000, 2960],
-    "callout": {"text": "Box", "target": [1920, 2090], "position": [2440, 2300]}
+    "bag": "~/data/bags/nav_day_light_01",
+    "seconds": 13.0,
+    "recorder_ns": 1795932300557504298,
+    "label": "Palgakjeong Hall",
+    "crop": [8, 6, 632, 474],
+    "callout": {"text": "Lectern", "target": [474, 325], "position": [332, 350]}
   },
   {
-    "bag": "~/data/bags/nav_bridge_01",
-    "seconds": 21.0,
+    "bag": "~/data/bags/nav_c_bridge_14",
+    "seconds": 9.0,
+    "recorder_ns": 1795930562146665191,
     "label": "Daylit bridge",
-    "crop": [24, 30, 624, 480],
-    "callout": {"text": "Bin", "target": [458, 384], "position": [371, 410]}
+    "crop": [8, 6, 632, 474],
+    "callout": {"text": "Bin", "target": [289, 338], "position": [426, 312]}
   },
   {
     "bag": "~/data/bags/nav_class5_20",
-    "seconds": 4.133569140,
+    "seconds": 4.13356914,
+    "recorder_ns": 1795766751503500500,
     "label": "Reading room corridor",
     "crop": [8, 6, 632, 474],
     "callout": {"text": "Chair", "target": [329, 319], "position": [199, 333]}

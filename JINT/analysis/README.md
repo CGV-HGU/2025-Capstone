@@ -62,6 +62,8 @@ python3 render_box_approach.py
 python3 audit_filter_settings.py --supplement . --output recomputed_settings.csv --example recomputed_case.csv --episodes recomputed_gate.csv
 ```
 
+범위 검사에 따른 개시 거리와 인접 채널 분석은 압축을 푼 위치에서 `python3 screening_onsets.py --inputs . --output-dir reproduced`로 재현한다. `filter_onset_samples.csv`는 두 프레임 이상인 구간을 모두, `filter_onset_summary.csv`는 개시 거리와 같은 프레임의 바로 인접한 두 채널을 집계한다. 5 m는 기준 설정에서 장애물을 마킹하는 최대 거리다. 보고된 채널의 물리 표면은 확인되지 않았다.
+
 보존된 배열과 시각을 사용해 ZIP을 갱신할 때는 저장소의 `JINT/analysis/`에서 `python3 build_numeric_supplement.py --from-archive evidence/ESM_2.zip`을 실행한다.
 
 필터의 확인·소실 사례는 `JINT/analysis/`에서 `python3 render_filter_examples.py`로 재생성한다. 저장소의 Online Resource 2에 담긴 배열과 취득 시각만 사용한다. [사례 선택 규칙과 현장 그림 계획](../planning/figures/2026-11-28_figures_and_writing.md) · [필터 그림](../manuscript/figures/filter_examples.pdf)
@@ -203,7 +205,7 @@ python3 JINT/analysis/audit_hall_navigation_logs.py
 
 ### 추가 그림의 출처
 
-Figure 1은 11월 29일 구름다리 파란 통 회차 `nav_c_bridge_14`의 한 시점을 따른다. RGB 기록 시각은 bag 시작 후 13.310233 s이고, RGB와 스캔의 공통 취득 시각은 `1795930566045726485` ns다. 원 영상을 재생한 입력 픽셀 (131, 224)는 스캔 83번 채널(+6.5°)의 LUT 최솟값 2.889 m를 만든다. 기록된 필터 출력은 2.983 m다. 스캔 프레임 오프셋을 적용한 끝점은 로봇 왼쪽 0.338 m, 전방 2.414 m로 지도에 표시했다. RGB 기록 시각 대비 지도는 +116.575 ms, 경로는 −15.829 ms, odom은 +4.636 ms다. 지도와 경로는 가까운 시각의 상태를 보여준다. 패널 (a)의 동일 크롭은 표시 단계에서만 적용했다. 두 번째 패널 이미지는 실제 이진 마스크다. 플랫폼 삽화는 이전 팔각정 실험 배치 사진의 오른쪽 배경에서 OMO-R1을 크롭한 것이다. EXIF 방향 보정 후 (3300, 970)–(3780, 1560)을 잘라 동일한 감마 0.75로 어두운 부분을 밝게 했다. 11월 구름다리 장착 상태를 판독하는 자료로 사용하지 않는다. [팀의 플랫폼 원본 사진](../../IJCAS/ICCAS/IJCAS/paper/experiment2_setup.jpeg) [모델·회차 대조](evidence/navigation_2026-11-28_29_model_log_audit.csv) · [그림 PDF](../manuscript/figures/pipeline.pdf)
+Figure 1은 11월 29일 구름다리 파란 통 회차 `nav_c_bridge_14`의 한 시점을 따른다. RGB 기록 시각은 bag 시작 후 13.310233 s이고, RGB와 스캔의 공통 취득 시각은 `1795930566045726485` ns다. 원 영상을 재생한 입력 픽셀 (131, 224)는 스캔 83번 채널(+6.5°)의 LUT 최솟값 2.889 m를 만든다. 기록된 필터 출력은 2.983 m다. 스캔 프레임 오프셋을 적용한 끝점은 로봇 왼쪽 0.338 m, 전방 2.414 m로 지도에 표시했다. RGB 기록 시각 대비 지도는 +116.575 ms, 경로는 −15.829 ms, odom은 +4.636 ms다. 지도와 경로는 가까운 시각의 상태를 보여준다. 패널 (a)의 동일 크롭은 표시 단계에서만 적용했다. 두 번째 패널 이미지는 실제 이진 마스크다. 하단 사진은 11월 30일 팔각정 거리 실측 현장의 본체다. EXIF 방향 보정 후 (2310, 3350)–(4284, 5570)을 잘라 감마 0.75로 표시했다. 구름다리 RGB는 11월 29일 촬영됐다. [팀의 플랫폼 원본 사진](../planning/field/photos/2026-11-30_palgakjeong_static_range_setup.jpg) [모델·회차 대조](evidence/navigation_2026-11-28_29_model_log_audit.csv) · [그림 PDF](../manuscript/figures/pipeline.pdf)
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -240,7 +242,7 @@ python3 render_archive_figures.py \
 OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 python3 render_navigation_examples.py
 ```
 
-Figure 4는 확인된 세 장소를 한 줄에 놓았다. (a)는 기준 홀의 이전 세팅 사진, (b)는 구름다리 `nav_bridge_01` 21.026 s RGB(통, `1795676413882222431` ns), (c)는 5열람실 `nav_class5_20` 4.134 s RGB(의자, `1795766751503500500` ns)다. [Figure 4](../manuscript/figures/site_views_archive.pdf) · [그림의 프레임·크롭 설정](evidence/site_views_archive.json)
+현재 Fig. 3은 세 장소에서 얻은 원본 전방 RGB를 사용한다. (a) 11/29 팔각정 강대상 `nav_day_light_01` 13.009 s, (b) 11/29 구름다리 파란 통 `nav_c_bridge_14` 9.145 s, (c) 11/27 5열람실 의자 `nav_class5_20` 4.134 s다. 시각은 녹화 시작 기준이다. 렌더러가 세 프레임의 나노초 기록 시각을 대조한다. [Figure 3](../manuscript/figures/site_views_archive.pdf) · [시각·크롭·화살표 좌표](evidence/site_views_archive.json)
 
 5열람실 20번의 의자 분석은 bag 시작 13.509 s와 16.208 s RGB를 같은 획득 시각의 scan과 대조했다. 녹화 시작부터 필터를 켜고 순차 재생한 결과 두 시점의 141개 채널이 모두 기록된 스캔과 0.1 mm 이내에서 일치했다. 의자 좌판 아래에서 수동으로 선택한 영역의 픽셀이 각각 8개, 9개 채널의 필터 전 LUT 최솟값을 만들었고, 해당 채널의 기록 거리 범위는 3.33–3.79 m, 2.79–3.01 m였다. 기록한 scan 끝점 중앙값 반경 0.25 m 안에서 비용 99·100은 17/20, 19/19셀이었다. 로컬 경로와 코스트맵의 RGB 대비 기록 시각 차이를 CSV에 남겼다. 거리값은 가상 스캔의 출력이며 의자 실측 거리나 차체 이격 거리는 확인되지 않았다. [의자 RGB·scan·costmap 그림](../manuscript/figures/class5_chair_scan.pdf) · [원본 시각·수치 CSV](evidence/class5_20_chair_scan.csv)
 
