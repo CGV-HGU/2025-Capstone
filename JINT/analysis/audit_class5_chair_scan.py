@@ -112,7 +112,7 @@ def draw_chair_trace(bag, figure_path):
         grid_axis.set_ylabel("Forward (m)", fontsize=8)
         grid_axis.tick_params(labelsize=7)
         if index == 1:
-            grid_axis.set_xlabel("Lateral (m)", fontsize=8)
+            grid_axis.set_xlabel("Lateral (m), positive to robot left", fontsize=8)
     figure.savefig(figure_path, dpi=300, metadata=METADATA)
     plt.close(figure)
     return evidence

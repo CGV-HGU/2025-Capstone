@@ -35,8 +35,15 @@ TRIAL_CSVS = (
     "class5_session_2026-11-27_progress.csv", "bridge_session_2026-11-27_end_states.csv",
     "bridge_session_2026-11-27_cart_scan.csv", "followup_rgb_samples.csv", "followup_rgb_review.csv",
     "box_approach_cues.csv", "hall_goal_paths.csv", "hall_goal_excursions.csv",
-    "floor_class_scan_replay.csv",
+    "floor_class_scan_replay.csv", "c_bridge_2026-11-28_29_field_adjudication.csv",
 )
+
+
+def retained_goal_rows():
+    columns = ("trial_id", "goal_accepted_kst", "goal_end_kst", "nav2_status",
+               "loaded_model_dir", "process_interval_evidence")
+    for row in csv_rows(EVIDENCE / "navigation_2026-11-28_29_model_log_audit.csv"):
+        yield {column: row[column] for column in columns}
 
 
 def source_timing_rows(bags):
@@ -77,6 +84,7 @@ def build(destination, bags, precheck):
             replay(bag, model, start, duration, scan_stamped, sample_output=directory / filename)
             index.append({"clip": label, "bag_id": bag.name, "start_s": start,
                           "stop_s": start + duration, "samples": filename})
+        write_rows(directory / "retained_goal_status.csv", list(retained_goal_rows()))
         write_rows(directory / "filter_windows.csv", index)
         write_rows(directory / "cpu_frames.csv", cpu_frames)
         write_rows(directory / "scan_messages.csv", source_timing_rows(bags))
@@ -147,6 +155,19 @@ times for the bridge audit and Fifth Reading Room are relative to goal acceptanc
 unless the column specifies otherwise. These trial tables contain recorded
 navigation diagnostics. External field assessments are separate.
 
+c_bridge_2026-11-28_29_field_adjudication.csv records the operator's retrospective
+obstacle-passage labels for a later set of 20 retained bridge runs. Match runs by
+date and goal acceptance time as trial IDs were reused. The 17 reported passages
+include 15 Nav2 successes and two cancellations after passage. Two collisions
+and one U-turn were reported. Loaded model directories varied during acquisition.
+This set has no systematic independent endpoint distances or intervention labels.
+retained_goal_status.csv gives the client status, model directory and timestamp
+evidence for the 20 bridge and 21 daylight records of November 28-29. The
+daylight logs contain no corresponding operator classification. All 21 returned
+Nav2 success. Neither the number of retained files nor a success returned by
+the goal client establishes the number of physical successes across all starts.
+The 57 runs above and this retained set have different inclusion and outcome rules.
+
 hall_goal_paths.csv gives every wheel x and y sample in the active hall goal
 interval, with nanoseconds from the logged client acceptance. The excursions
 CSV gives peak absolute lateral position, linearly interpolated first forward
@@ -167,7 +188,9 @@ recomputation counts within-clip pairs with strictly different widths above the
 specified margin and with increasing cue for the larger image. Pairs share
 frames. The resulting counts describe these two approaches.
 
-The underlying sensor recordings are held by the authors.
+Raw recordings are partially archived. The arrays for bridge pilot 2 and its
+class-replay counts are retained here. Its original bag was unavailable on the
+robot PC at the November 30 inventory.
 """
 
 

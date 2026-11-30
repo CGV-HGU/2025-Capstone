@@ -6,6 +6,7 @@ import csv
 import json
 import math
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import cv2
 import matplotlib
@@ -194,10 +195,10 @@ def bridge_feedback_figure(bag):
     return figure
 
 
-def supplementary_pages(archive, bags):
+def supplementary_pages(archive, bags, destination):
     metadata = {**PDF_METADATA, "Title": " ".join(SUPPLEMENT_TITLE.splitlines()),
                 "Author": SUPPLEMENT_AUTHORS, "Subject": f"{SUPPLEMENT_JOURNAL} — Online Resource 1"}
-    with PdfPages(EVIDENCE / "ESM_1.pdf", metadata=metadata) as pdf:
+    with PdfPages(destination, metadata=metadata) as pdf:
         figure, axes = plt.subplots(2, 2, figsize=(7.1, 7.65))
         figure.subplots_adjust(top=.600, bottom=.04, left=.04, right=.96, wspace=.08, hspace=.36)
         figure.text(.5, .97, f"{SUPPLEMENT_JOURNAL}  |  Online Resource 1",
@@ -281,14 +282,55 @@ def supplementary_pages(archive, bags):
         plt.close(figure)
 
 
+def append_navigation_pages(base, destination):
+    import pymupdf
+
+    pages = (
+        ("S8. Camera view, local costmap and path", "archive_nav2_view.pdf",
+         "At 37.062 s the camera and virtual scan share an acquisition stamp. "
+         "The costmap and local path were recorded 61.2 and 36.1 ms after the image, "
+         "respectively. Left and right follow the camera view."),
+        ("S9. Command and wheel feedback in two bridge pilots", "pilot_command_odometry.pdf",
+         "The lower traces show the nearest finite range within 10 degrees of the center ray. "
+         "This can include surfaces other than the test obstacle. The shaded interval in the "
+         "fifth recording marks repeated identical nonzero turning feedback."),
+    )
+    with pymupdf.open(base) as document:
+        if len(document) not in (7, 9):
+            raise ValueError("Expected seven evidence pages and optionally two navigation plots")
+        if len(document) == 9:
+            document.delete_pages(7, 8)
+        for title, filename, caption in pages:
+            with pymupdf.open(FIGURES / filename) as source:
+                width = 510
+                height = (width - 48) * source[0].rect.height / source[0].rect.width
+                page = document.new_page(width=width, height=height + 130)
+                page.insert_text((24, 29), title, fontname="hebo", fontsize=14)
+                page.show_pdf_page(pymupdf.Rect(24, 45, width - 24, 45 + height), source, 0)
+                box = pymupdf.Rect(24, height + 58, width - 24, height + 120)
+                if page.insert_textbox(box, caption, fontsize=10) < 0:
+                    raise ValueError(f"Caption does not fit: {filename}")
+        document.save(destination, garbage=3, deflate=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bags", type=Path, default=Path.home() / "data/bags")
     parser.add_argument("--archive", type=Path, default=Path.home() / ".local/share/Trash/files")
+    parser.add_argument("--refresh-navigation-pages", action="store_true",
+                        help="preserve archived pages S1-S7 and replace S8-S9 from the figure PDFs")
     args = parser.parse_args()
-    visibility_figure()
-    bridge_sequence(args.bags)
-    supplementary_pages(args.archive, args.bags)
+    supplement = EVIDENCE / "ESM_1.pdf"
+    with TemporaryDirectory(dir=EVIDENCE) as temporary:
+        base = supplement
+        if not args.refresh_navigation_pages:
+            visibility_figure()
+            bridge_sequence(args.bags)
+            base = Path(temporary) / "first_seven.pdf"
+            supplementary_pages(args.archive, args.bags, base)
+        output = Path(temporary) / "complete.pdf"
+        append_navigation_pages(base, output)
+        output.replace(supplement)
 
 
 if __name__ == "__main__":

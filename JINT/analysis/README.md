@@ -58,9 +58,9 @@ python3 render_box_approach.py
 
 필터의 확인·소실 사례는 `JINT/analysis/`에서 `python3 render_filter_examples.py`로 재생성한다. 저장소의 Online Resource 2에 담긴 배열과 취득 시각만 사용한다. [사례 선택 규칙과 현장 그림 계획](../planning/figures/2026-11-28_figures_and_writing.md) · [필터 그림](../manuscript/figures/filter_examples.pdf)
 
-[Online Resource 2](evidence/ESM_2.zip)에는 CPU 프레임별 처리 시간, RGB·스캔 상대 시각, 필터 전후 스캔 배열, 기존 홀·구름다리·5열람실의 회차별 진단값이 있다. 압축을 푼 뒤 NumPy 환경에서 `python3 recompute_numeric_supplement.py`를 실행하면 CPU·스캔 시각·필터·박스 접근 신호의 네 CSV를 다시 계산한다. 필터 결과에는 보류된 신호의 확인·소실·관측 종료 횟수와 확인된 신호의 지연이 담긴다. 클래스 ID별 배포 스캔 재현 수치는 `floor_class_scan_replay.csv`에 있다. 원본 rosbag, RGB 영상, 본 주행의 현장 판정은 별도 자료다.
+[Online Resource 2](evidence/ESM_2.zip)에는 CPU 프레임별 처리 시간, RGB·스캔 상대 시각, 필터 전후 스캔 배열, 기존 홀·구름다리·5열람실의 회차별 진단값이 있다. 압축을 푼 뒤 NumPy 환경에서 `python3 recompute_numeric_supplement.py`를 실행하면 CPU·스캔 시각·필터·박스 접근 신호의 네 CSV를 다시 계산한다. 필터 결과에는 보류된 신호의 확인·소실·관측 종료 횟수와 확인된 신호의 지연이 담긴다. 클래스 ID별 배포 스캔 재현 수치는 `floor_class_scan_replay.csv`에 있다. 11월 28–29일 보존된 주간 21회와 구름다리 20회의 소프트웨어 상태는 `retained_goal_status.csv`, 구름다리 20회의 사후 통과 판정과 Nav2 상태는 `c_bridge_2026-11-28_29_field_adjudication.csv`에 있다. 원본 rosbag과 RGB 영상은 별도 보관한다.
 
-현재 PC의 원본에서 이 ZIP을 다시 만들 때는 `JINT/analysis/`에서 아래 명령을 실행한다. 투고할 때 [그림 `ESM_1.pdf`](evidence/ESM_1.pdf)와 [수치 `ESM_2.zip`](evidence/ESM_2.zip)을 원고 소스 ZIP과 별도의 파일로 올린다. [JINT 보충 자료 지침](https://link.springer.com/journal/10846/submission-guidelines#Supplementary%20Information%20(SI))
+배열·집계 재계산은 배포 ZIP만으로 가능하다. 11/26 구름다리 파일럿 02의 원 bag은 11/30 현재 로봇 PC에서 찾지 못했다. 원본을 복구해 해시를 대조한 뒤 전체 ZIP을 재생성하려면 `JINT/analysis/`에서 아래 명령을 실행한다. 투고할 때 [그림 `ESM_1.pdf`](evidence/ESM_1.pdf)와 [수치 `ESM_2.zip`](evidence/ESM_2.zip)을 원고 소스 ZIP과 별도의 파일로 올린다. [JINT 보충 자료 지침](https://link.springer.com/journal/10846/submission-guidelines#Supplementary%20Information%20(SI))
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -128,7 +128,7 @@ python3 audit_scan_geometry.py --output-dir evidence --comparison-dir evidence \
 
 현재 `best.pt`의 SHA-256은 `603784e`(2025-02-06)에 올라온 가중치와 같다. 체크포인트의 학습 인수는 `data.yaml`, `train3`을 가리키며, 체크포인트와 OpenVINO 내보내기 메타데이터에는 `0: person`, `1: floor`로 표시된다. 이전 IJCAS 원고의 Roboflow 링크는 현재 `Floor` 한 클래스를 표시한다. 공개 버전의 이미지 수나 분할과 현재 체크포인트 사이의 연결은 확인되지 않았다. [체크포인트 메타데이터](../../experiments/logs/pc_extracted/yolo11n_seg_checkpoint_meta.json) · [OpenVINO 내보내기 정보](../../src/freespace_detection/scripts/best_openvino_model/metadata.yaml) · [IJCAS 원고 대조](../../paper/review/10_IJCAS_Manuscript_Repository_Check_20261118.md) · [Roboflow 프로젝트](https://universe.roboflow.com/projects-aw2cm/floor-segmentation-wesrg)
 
-실제 배포에서 사용한 ID는 RGB와 `/scan`의 획득 타임스탬프가 같은 쌍을 OpenVINO로 재생해 확인했다. 마스크를 고르는 ID만 바꾸고 투영·필터·출력 순서를 같게 했다. 첫 1초를 제외한 뒤 141개 채널 전체가 기록값과 일치한 스캔을 셌다. 허용 차이는 0.1 mm이며 한 쌍의 양의 무한대는 일치로 셌다. ID 0은 낮 복도 1,055/1,057개, 구름다리 390/423개가 일치했다. ID 1은 두 기록 모두 전체 일치가 0개였다. 이 대조는 기록 스캔을 재현하는 클래스 설정을 확인한다. 학습 라벨과 실제 바닥 분할의 픽셀 단위 정확도는 별도 근거가 필요하다. [클래스 검증 CSV](evidence/floor_class_scan_replay.csv) · [입력 해시](evidence/floor_class_scan_inputs.sha256)
+11월 30일 대조에서 입력 명세의 검출기 SHA-256은 커밋 `9619c14`의 소스와 일치했다. 작업 사본에는 후속 변경이 있으므로 원 분석 재현에는 해당 소스를 사용한다. 복도 원 bag으로 산출한 두 클래스 행은 보관된 CSV와 바이트 단위로 일치했다. 구름다리 수치는 기존 재생 CSV에서 확인했다. 실제 배포에서 사용한 ID는 RGB와 `/scan`의 획득 타임스탬프가 같은 쌍을 OpenVINO로 재생해 확인했다. 마스크를 고르는 ID만 바꾸고 투영·필터·출력 순서를 같게 했다. 첫 1초를 제외한 뒤 141개 채널 전체가 기록값과 일치한 스캔을 셌다. 허용 차이는 0.1 mm이며 한 쌍의 양의 무한대는 일치로 셌다. ID 0은 낮 복도 1,055/1,057개, 구름다리 390/423개가 일치했다. ID 1은 두 기록 모두 전체 일치가 0개였다. 이 대조는 기록 스캔을 재현하는 클래스 설정을 확인한다. 학습 라벨과 실제 바닥 분할의 픽셀 단위 정확도는 별도 근거가 필요하다. [클래스 검증 CSV](evidence/floor_class_scan_replay.csv) · [입력 해시](evidence/floor_class_scan_inputs.sha256)
 
 ```bash
 OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 python3 audit_floor_class.py \
@@ -219,7 +219,7 @@ S4에서는 첫 640×480 RGB 프레임에서 OpenCV로 코너를 최대 250개 �
 
 S6의 시간축은 rosbag 기록 시각이다. 영역 내 스캔 반환의 마지막 기록은 22.336 s이고, 비용 100인 셀은 22.497 s 지도에 마지막으로 남았다. 24.697 s 지도에도 비용 99인 셀이 두 개 있었다. 23.016 s RGB에서는 통의 바닥 접점이 프레임 밑으로 잘려 있다. 설정의 최소 ray-clearing 거리는 관측 레이의 삭제 시작점을 제한한다. 기록된 지도에는 팽창 비용도 포함돼 이 구간에서 두 효과가 각각 얼마나 기여했는지는 알 수 없다. [스캔·costmap 시계열](evidence/pilot_near_field_trace.csv) · [재생성 코드](audit_near_field_costmap.py) · [Nav2의 ray-clearing 구현](https://github.com/ros-navigation/navigation2/blob/humble/nav2_costmap_2d/include/nav2_costmap_2d/costmap_2d.hpp#L389-L423)
 
-원고에는 그림 S1–S7을 Online Resource 1로 인용했다. S7은 11월 27일 카트 주행의 RGB·scan·costmap을 대조한 그림이다. 투고 시 [보충 자료 `ESM_1.pdf`](evidence/ESM_1.pdf)를 LaTeX 소스 ZIP과 별도 파일로 올린다. 기존 원고에 있는 정지 2.50 m 거리 그래프는 독립 실측 원점과 원본 프레임별 값이 확인되면 거리 정확도의 근거로 재검토할 수 있다. [카트 대조 수치](evidence/bridge_session_2026-11-27_cart_scan.csv) · [기존 거리 그림](../../paper/workspace/IEEE_Access/figures/experiment1_results.png) · [좌표 원점 민감도](evidence/scan_origin_reference_sensitivity.csv)
+원고는 Online Resource 1의 S1–S9를 인용한다. S8은 카메라와 로컬 경로, S9는 두 구름다리 파일럿의 명령과 바퀴 피드백이다. ROS 환경에서 `python3 render_evidence_figures.py --refresh-navigation-pages`를 실행하면 보존한 S1–S7을 유지하면서 두 벡터 그림만 갱신한다. S7은 11월 27일 카트 주행의 RGB·scan·costmap을 대조한 그림이다. 투고 시 [보충 자료 `ESM_1.pdf`](evidence/ESM_1.pdf)를 LaTeX 소스 ZIP과 별도 파일로 올린다. 기존 원고에 있는 정지 2.50 m 거리 그래프는 독립 실측 원점과 원본 프레임별 값이 확인되면 거리 정확도의 근거로 재검토할 수 있다. [카트 대조 수치](evidence/bridge_session_2026-11-27_cart_scan.csv) · [기존 거리 그림](../../paper/workspace/IEEE_Access/figures/experiment1_results.png) · [좌표 원점 민감도](evidence/scan_origin_reference_sensitivity.csv)
 
 `JINT/analysis/`에서 아래 명령으로 세 그림을 재생성할 수 있다.
 

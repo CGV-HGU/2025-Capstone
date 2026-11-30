@@ -2,12 +2,16 @@
 set -euo pipefail
 
 if [[ ${1-} == --help ]]; then
-  echo "Usage: $0 [FIELD_LOG [--configuration ID] | --paired-log PAIRED_FIELD_CSV]"
+  echo "Usage: $0 [FIELD_LOG [--configuration ID] | --paired-log PAIRED_FIELD_CSV | --chair-log CHAIR_FIELD_CSV]"
   exit 0
 fi
 field_log=""
 paired_log=""
-if [[ ${1-} == --paired-log ]]; then
+chair_log=""
+if [[ ${1-} == --chair-log ]]; then
+  if (( $# != 2 )); then echo "--chair-log needs one field CSV" >&2; exit 2; fi
+  chair_log=$(realpath -e -- "$2")
+elif [[ ${1-} == --paired-log ]]; then
   if (( $# != 2 )); then echo "--paired-log needs one field CSV" >&2; exit 2; fi
   paired_log=$(realpath -e -- "$2")
 elif (( $# > 0 )); then
@@ -26,7 +30,10 @@ while IFS= read -r figure; do
   cp "figures/$figure" "$staging/source/"
 done < <(sed -n 's/.*\\includegraphics\[[^]]*\]{\([a-zA-Z0-9_]*\.pdf\)}.*/\1/p' main.tex | sort -u)
 
-if [[ -n $paired_log ]]; then
+if [[ -n $chair_log ]]; then
+  python3 ../analysis/chair_session_results.py "$chair_log" \
+    --tex "$staging/source/chair_session.tex" --public-csv "$staging/source/chair_trials.csv"
+elif [[ -n $paired_log ]]; then
   python3 ../analysis/paired_field_results.py "$paired_log" \
     --tex "$staging/source/paired_field_rows.tex" --public-csv "$staging/source/paired_trials.csv" \
     --endpoint-figure "$staging/source/paired_endpoint_errors.pdf"

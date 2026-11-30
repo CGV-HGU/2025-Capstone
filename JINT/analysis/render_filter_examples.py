@@ -46,10 +46,10 @@ def draw_episode(ax, archive, source, onset, channel, title, expected):
                    s=28, c=HIGHLIGHT, zorder=3)
         ax.scatter(time[shown & ~valid], np.full((shown & ~valid).sum(), y),
                    s=22, c=MUTED, marker="x", linewidths=1.0, zorder=3)
-    ax.annotate(f"{raw[onset]:.2f} m", (0, 1), xytext=(0, 6), textcoords="offset points",
+    ax.annotate(f"Raw {raw[onset]:.2f} m", (0, 1), xytext=(0, 6), textcoords="offset points",
                 ha="center", color=INK, fontsize=8.1)
     if expected == "confirmed":
-        ax.annotate(f"{filtered[stop]:.2f} m", (delay, 0), xytext=(0, 6),
+        ax.annotate(f"Filtered {filtered[stop]:.2f} m", (delay, 0), xytext=(0, 6),
                     textcoords="offset points", ha="center", color=INK, fontsize=8.1)
     ax.text(.995, 1.07, f"{delay:.0f} ms to " + ("confirmation" if expected == "confirmed" else "loss"),
             transform=ax.transAxes, ha="right", fontsize=8.1, color=HIGHLIGHT)
