@@ -84,7 +84,7 @@ A mobile robot passing a stationary obstacle needs timely information about wher
 
 \vlidar{} converts segmented floor boundaries from one forward-facing color camera into virtual scan observations for Navigation2 (Nav2) in Robot Operating System 2 (ROS~2) \cite{macenski_2022_robot,macenski_2020_the}. Wheel odometry provides the relative coordinate frame for the short routes. We ask how filtering changes the stability and timing of these observations, how they appear in the local costmap, and when observed obstacle passage and reported goal completion diverge.
 
-Our ICCAS extended abstract introduced the floor-to-scan method and reported a single-corridor evaluation using monocular SLAM \cite{lee2026iccas}. Here we trace chair and cart observations from pixels to the planner, measure the benefit and delay of temporal filtering on identical inputs, and relate recorded recovery commands to wheel feedback. We then compare passage with goal completion using operator-reviewed bin encounters and two field observations at a wheeled lectern. Four stationary placements in the same hall characterize the reported scan range at known bearings.
+Our ICCAS extended abstract introduced the floor-to-scan method in a single corridor using monocular SLAM \cite{lee2026iccas}. Here we replay identical projected ranges to isolate how filter memory changes the timing and stability of scan returns. We link selected chair and cart boundaries to recorded costmaps and paths, and examine the order of recovery commands and wheel feedback. Finally, bin and lectern encounters show when observed passage and Nav2 completion diverge and what evidence is missing for physical arrival. Four stationary lectern placements characterize range variation at fixed bearings.
 
 \pending{R7}{Confirm the specific ICCAS proceedings entry before finalizing the cover letter.}
 
@@ -123,7 +123,7 @@ Let $(u,v)$ be an image pixel with intrinsics $(f_x,f_y,c_x,c_y)$ after resizing
  \theta(u) &= \arctan((u-c_x)/f_x), &
  \phi(v) &= \arctan((v-c_y)/f_y), \\
  x(v) &= \frac{h}{\tan(\phi(v)+\gamma)}, &
- r(u,v) &= \frac{x(v)}{\cos\theta(u)} .
+ r(u,v) &= \frac{x(v)}{\cos\theta(u)} . \label{eq:ground-range}
 \end{align}
 Image bearing $\theta$ increases to the right. Before publishing the scan, the implementation reverses the lookup-table channels so that positive scan bearings point to the robot's left. The implementation neglects off-axis pitch coupling in this separable projection. It represents the nearest candidate in each angular bin and publishes 141 bins at $0.5^\circ$ increments over a nominal $[-35^\circ,35^\circ]$ span. Regenerating the lookup tables reproduced the stored files byte for byte. The resized intrinsics are $(f_x,f_y,c_x,c_y)=(258.5994,273.6966,159.4597,134.6184)$ pixels. Image columns map to 127 bins, from $-31.5^\circ$ to $+31.5^\circ$.
 
@@ -197,7 +197,7 @@ We used the first 12~s of the stationary bridge precheck and first reflective-ha
 
 The bypass and filter received identical projected ranges. We counted transitions into or out of the valid $0.1$--$10$~m interval per channel and measured mean absolute range steps on adjacent pairs valid in both variants. In moving clips, a new in-range bypass return withheld by the filter was followed from onset until filtered output entered range, bypass input left range, or the clip ended. Onsets required at least one subsequent sample. Delay uses acquisition times.
 
-Table~\ref{tab:filter} uses pairs valid in the bypass and deployed filter and counts initially withheld onsets (228 and 166). For sensitivity analysis we varied confirmation (1--3 frames) and $\alpha$ (0.3, 0.6, 0.8, 1.0), with two-frame clearing fixed. After 30 initialization frames, range steps used pairs valid in the bypass and all 12 settings. We counted episodes with no in-range output among all complete raw in-range channel episodes (712 and 380).
+Table~\ref{tab:filter} uses pairs valid in the bypass and deployed filter and counts initially withheld onsets (228 and 166). For sensitivity analysis we varied confirmation (1--3 frames) and $\alpha$ (0.3, 0.6, 0.8, 1.0), with two-frame clearing fixed. After 30 initialization frames, range steps used pairs valid in the bypass and all 12 settings. We counted complete raw in-range episodes per channel (712 in pilot~1 and 380 in pilot~2). For each episode, we also compared the deployed filter with the same filter given out-of-range inputs marked as missing. Each rule was credited with an output if the channel entered or remained in range during that episode. An output can carry an earlier track.
 
 \section{Results}\label{sec:results}
 
@@ -368,7 +368,7 @@ For the two stationary clips, enabling the filter reduced the mean adjacent-fram
 
 Table~\ref{tab:filter} follows each withheld return until confirmation or loss. In bridge pilot~1, 81 of the 119 confirmed returns appeared on the next sampled frame and 38 appeared later. All 109 unconfirmed returns in this clip lasted one bypass frame. In pilot~2, 58 of 59 confirmed returns appeared on the next frame. Of the 107 returns that disappeared before confirmation, 11 had persisted for at least two bypass frames. All observations resolved before clip end. Adjacent channels can observe the same surface, so the number of physical obstacles missed cannot be inferred from these counts. Online Resource~2 includes the per-frame arrays and the code for this calculation.
 
-Figure~\ref{fig:filter-examples} illustrates delayed confirmation in pilot~1 and loss of a two-sample return in pilot~2.
+Figure~\ref{fig:filter-examples} illustrates delayed confirmation in pilot~1 and loss of a two-sample return in pilot~2. Applying the scan bounds before filtering gave an in-range output to 8 previously unreported episodes in pilot~1 and 16 in pilot~2. Conversely, 176 and 65 episodes, respectively, had an in-range output only under the deployed rule. Each of these lasted one raw frame. Online Resource~2 lists the paired outcomes.
 
 \begin{table}[htbp]
 \caption{Temporal filtering in paired replay. Range steps use adjacent-frame channel pairs valid in both variants at both times (13,835, 8,945, 60,604, and 40,291 pairs in row order). In the moving clips, each initially withheld channel return was followed until it appeared in the filtered scan or disappeared from the bypass. Delays summarize confirmed returns.}
@@ -402,7 +402,7 @@ Bridge pilot 2 & 166 & 59 & 107 & 100 & 136 \\
   \label{fig:filter-examples}
 \end{figure}
 
-The mask-selection step can also remove a candidate before it reaches the temporal filter. In a hall image with a box and window glare, the segmentation model produced an isolated region above the scan band. The lower-band selection rule removed it during offline replay (Fig.~\ref{fig:floor-reflection}). Online Resource~1, Fig.~S1(c) shows the recorded scene.
+The mask-selection step can also remove a candidate before it reaches the temporal filter. In a hall image with a box and window glare, the segmentation model produced an isolated region above the scan band. The lower-band selection rule removed it during offline replay (Fig.~\ref{fig:floor-reflection}). Online Resource~1, Fig.~S1(c) shows the same scene 10.50~s later in the recording.
 
 \begin{figure}[htbp]
   \centering
@@ -413,7 +413,7 @@ The mask-selection step can also remove a candidate before it reaches the tempor
 
 \subsection{Range and passage at a wheeled lectern in Palgakjeong Hall}\label{sec:lectern}
 
-On November~29 Nav2 completed the forward 10~m goal in all 20 retained runs with the original model directory (median acceptance-to-result time 33.8~s, range 33.1--39.0~s). A separate retained run with the sunlight model directory also completed. All had a 120~s client deadline. Forward-camera samples at 0, 5, 9 and 13~s after goal acceptance show the lectern in the same hall across the retained series. These recordings lack systematic independent labels of contact and intervention.
+On November~29 Nav2 completed the forward 10~m goal in all 20 retained runs with the original model directory (median acceptance-to-result time 33.8~s, range 33.1--39.0~s). A separate retained run with the sunlight model directory also completed. All had a 120~s client deadline. Forward-camera samples at 0, 5, 9, and 13~s after goal acceptance show the lectern in the same hall across the retained series. These recordings lack systematic independent labels of contact and intervention.
 
 On November~30 the operator measured four radial placements from the floor point below the lens. We sampled the channel nearest the target bearing from 2~s up to, but excluding, 12~s after recording began. All 340 distinct scan timestamps had a finite, in-range return and a matching RGB frame (Table~\ref{tab:lectern-ranges}). At 4.00~m the readings spanned 11.73~cm within that window. These spreads describe temporal variation at fixed placements. The wheels held the front panel above the floor, so the detected floor boundary could lie at a different point from the floor projection of the panel. The correspondence to the tape endpoint was unverified. The signed differences compare the scan medians with the reported tape distances.
 
@@ -428,7 +428,7 @@ In two field runs with the original model and a forward 10~m goal without a clie
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{lectern_field.pdf}
-  \caption{Palgakjeong Hall on November~30, a wide corridor with daylight and indoor lighting. (a) Setup photograph taken at 17:15 KST, after the runs, showing the tape between the wheeled lectern and the robot. (b) Forward-camera image 7.04~s into the stationary 3~m recording. (c) Forward displacement along the initial heading, estimated from wheel odometry during the two active goals. The dotted line marks the nominal 10~m forward coordinate. Markers indicate the last sample before completion or cancellation. The traces do not measure lateral clearance or physical endpoint distance.}
+  \caption{Palgakjeong Hall on November~30, a wide corridor with daylight and indoor lighting. (a) Setup photograph taken at 17:15 KST, after the runs, showing the tape between the wheeled lectern and the robot. (b) Forward-camera image 7.04~s into the stationary 3~m recording. (c) Forward displacement along the initial heading, estimated from wheel odometry during the two active goals. The dotted line marks the nominal 10~m forward coordinate. Markers indicate the last sample before completion or cancellation. The traces do not measure lateral clearance or physical endpoint distance}
   \label{fig:lectern-field}
 \end{figure}
 
@@ -436,15 +436,17 @@ Run~02 ended with an estimated forward displacement of $8.51\m$. Across its 4,86
 
 \section{Discussion}\label{sec:discussion}
 
-The 13.49~ms offline image-processing time excludes temporal filtering. In Fig.~\ref{fig:filter-examples}(a), a projected input of 327.74~m left the EMA state at 199.78~m. From the first subsequent 2.33~m input, it took 368~ms for the output to enter the published scan interval and 468~ms to enter the reference costmap's 5~m marking range. When we treated out-of-range inputs as missing before applying the same filter, this channel returned 2.33~m at 100~ms. Screening the input range thus shortened the delay in this replay. Its effect on navigation remains unmeasured.
+The 13.49~ms offline image-processing time excludes temporal filtering. In Fig.~\ref{fig:filter-examples}(a), a projected input of 327.74~m left the EMA state at 199.78~m. After the first 2.33~m input, this channel entered the published scan interval at 368~ms and the reference 5~m marking range at 468~ms. Two nearby channels were already within 5~m at 368~ms. Screening inputs before the EMA yielded 2.33~m at 100~ms in the selected channel. The paired replays in Sect.~\ref{sec:filter-results} show why a shorter delay in one channel cannot establish better obstacle detection or a faster controller response.
 
 Increasing $\alpha$ from 0.6 to 0.8 at fixed two-frame confirmation reduced the number of raw channel episodes with no in-range output from 109 to 42 (of 712) in bridge pilot~1 and from 107 to 46 (of 380) in pilot~2. Mean adjacent range changes on the common samples rose from 20.84 to 24.81~cm and from 18.95 to 21.72~cm, respectively. Choosing a weight for obstacle avoidance would also require knowing which transient returns correspond to physical obstacles. Online Resource~2 reports all 12 settings.
 
+Projection geometry also affects range stability. At the image column nearest the principal point, the local sensitivity of Eq.~\eqref{eq:ground-range} was 2.26, 3.19, and 5.72~cm per vertical pixel near 2.50, 3.00, and 4.00~m, respectively (centered differences in the stored lookup table). The filtered frontal IQRs increased in the same order (Table~\ref{tab:lectern-ranges}). With one placement per distance, the contribution of geometry to that spread cannot be separated from variation in the segmented boundary and filter state.
+
 Our ICCAS abstract reported absolute errors up to $0.261\m$ at a nominal $2.50\m$ across three bearings~\cite{lee2026iccas}. Its per-frame measurements and survey origin were unavailable. The separate moving-box recordings also lack a surveyed origin. Holding nominal box coordinates fixed in odometry, switching from a zero scan offset to the logged offset changed reference ranges by $0.51$--$0.55\m$ on 59 selected frames. Absolute accuracy therefore requires an independently located target in the scan frame.
 
-Below the raised chair seat, a segmented boundary generated occupied cells even where the image did not resolve a physical floor-contact point. Reflections, shadows, weak floor contrast, and camera pitch can also shift a projected boundary. Within the near-field gap, a previously marked cell can influence planning for as long as it retains a cost. How closely that cell tracks the obstacle depends on scan-frame alignment and wheel odometry. The shared-image depth comparison establishes an ordinal approach cue for the visible box. Physical clearance requires an external reference, and comparing navigation outcomes would require matched closed-loop trials.
+Below the raised chair seat, a segmented boundary generated occupied cells even where the image did not resolve a physical floor-contact point. Reflections, shadows, weak floor contrast, and camera pitch can also shift a projected boundary. Within the near-field gap, a previously marked cell can still influence planning. Its alignment with the obstacle depends on the scan transform and wheel odometry. The post-cancel mismatch in corridor run~19 motivates logging wheel positions alongside odometry and checking apparent motion during stops before interpreting a retained cell as evidence of clearance. The shared-image depth comparison measures an ordinal approach cue. Comparing navigation outcomes would require matched closed-loop trials.
 
-After a corridor progress failure, the controller could resume forward commands even with high cost near the goal. In the later bridge review, two cancellations followed reported obstacle passage and two followed contact. The lectern observations resolve passage and intervention. Physical arrival within the specified radius still requires an independently measured endpoint. \pending{R4}{Check the physical endpoints and reviewed denominators.}
+Two bridge goals were canceled after reported passage. In hall run~01 the operator observed unassisted passage and Nav2 returned success, but the endpoint was unmeasured. For an avoidance trial, record passage, contact, and intervention at the obstacle, retain the goal-client result, and measure the final chassis position before moving the robot. This allows passage, software completion, and physical arrival to be scored separately. \pending{R4}{Check the physical endpoints and reviewed denominators.}
 
 \section{Conclusion}\label{sec:conclusion}
 

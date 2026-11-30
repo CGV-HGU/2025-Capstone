@@ -56,10 +56,10 @@ python3 render_box_approach.py
 
 ## 수치 보충 자료
 
-최종 원고용 Online Resource 2에는 필터 설정 12조합과 Fig. 9(a)의 유효 범위 검사 재생이 들어 있다. 압축을 푼 폴더에서 Python 3.10 이상과 NumPy로 아래 두 CSV를 재계산할 수 있다. 복도 진행 실패 9건의 셀 좌표 집계와 팔각정 02번의 좌·우 조향 시점은 각각 `progress_cell_ranges.csv`, `lectern_turn_samples.csv`에 있다. [수치와 해석 범위](../planning/submission/2026-11-30_reviewer_response_evidence.md)
+최종 원고용 Online Resource 2에는 필터 설정 12조합, Fig. 9(a)의 개별 채널 재생, 두 이동 클립의 동일한 712·380개 채널 구간에서 범위 검사 전후의 유효 출력을 짝지은 표가 들어 있다. 압축을 푼 폴더에서 Python 3.10 이상과 NumPy로 세 CSV를 재계산할 수 있다. 복도 진행 실패 9건의 셀 좌표 집계와 팔각정 02번의 좌·우 조향 시점은 각각 `progress_cell_ranges.csv`, `lectern_turn_samples.csv`에 있다. [수치와 해석 범위](../planning/submission/2026-11-30_reviewer_response_evidence.md)
 
 ```bash
-python3 audit_filter_settings.py --supplement . --output recomputed_settings.csv --example recomputed_case.csv
+python3 audit_filter_settings.py --supplement . --output recomputed_settings.csv --example recomputed_case.csv --episodes recomputed_gate.csv
 ```
 
 보존된 배열과 시각을 사용해 ZIP을 갱신할 때는 저장소의 `JINT/analysis/`에서 `python3 build_numeric_supplement.py --from-archive evidence/ESM_2.zip`을 실행한다.

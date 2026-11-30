@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import numpy as np
 from ultralytics import YOLO
 
-from audit_filter_settings import CLIPS, compare_clip, delayed_example
+from audit_filter_settings import CLIPS, compare_clip, delayed_example, range_gate_episodes
 from recompute_numeric_supplement import csv_rows, write_rows
 from render_evidence_figures import (
     EVIDENCE, SUPPLEMENT_AFFILIATION, SUPPLEMENT_AUTHORS, SUPPLEMENT_JOURNAL,
@@ -125,12 +125,15 @@ def write_package(destination, contents):
     with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
         staging = Path(temporary)
         settings = []
+        episodes = []
         for clip in CLIPS:
             with np.load(BytesIO(contents[clip + ".npz"])) as data:
                 settings.extend(compare_clip(clip, data))
+                episodes.extend(range_gate_episodes(clip, data))
                 if clip == "bridge_pilot_1":
                     write_rows(staging / "filter_case_trace.csv", delayed_example(data))
         write_rows(staging / "filter_setting_sensitivity.csv", settings)
+        write_rows(staging / "filter_range_gate_episodes.csv", episodes)
         for table in staging.glob("*.csv"):
             contents[table.name] = table.read_bytes()
         staged_zip = staging / "ESM_2.zip"
@@ -193,8 +196,13 @@ the onset in Fig. 9(a). The range-gated replay marks inputs outside 0.1 to 10 m
 as missing before applying the same two-frame confirmation, two-frame clearing,
 and EMA. Times are measured between image acquisitions. The 5 m count in the
 11-bin window uses the reference marking limit. Adjacent returns can represent
-different surfaces. To reproduce both CSVs in this extracted directory, run:
-python3 audit_filter_settings.py --supplement . --output recomputed_settings.csv --example recomputed_case.csv
+different surfaces. filter_range_gate_episodes.csv pairs the two rules over the
+same complete raw episodes as the setting comparison. start_frame and channel
+are zero-based indices in the stored arrays. A blank offset means no in-range
+output during the episode; zero means an in-range output on its first frame.
+An output can carry a previous track. The physical surface is unidentified.
+To reproduce the three CSVs in the extracted directory, run:
+python3 audit_filter_settings.py --supplement . --output recomputed_settings.csv --example recomputed_case.csv --episodes recomputed_gate.csv
 The packaged replay module uses the original filter method and replay initializer
 with the supplied lookup tables. This comparison requires Python 3.10+ and NumPy.
 
@@ -298,6 +306,12 @@ The minimum, lower quartile, upper quartile, and maximum describe the published
 scan within each fixed placement. Quartiles use linear interpolation. Table 6
 reports 100 times the difference between the upper and lower quartiles in cm.
 Blank range-error columns indicate that physical correspondence was unverified.
+For the model sensitivity in the Discussion, use the stored distance_lut_2d.npy
+in meters, column 159 (nearest the principal point) on the resized 320 x 256
+grid. Nearest to the frontal tape distances of 2.50, 3.00, and 4.00 m are rows
+238, 220, and 196 respectively, indexed from zero. The centered difference
+50 * abs(lut[row-1, 159] - lut[row+1, 159]) gives 2.26, 3.19, and 5.72 cm
+per vertical pixel. The placement IQRs above describe filtered scan output.
 
 Raw recordings are partially archived. The arrays for bridge pilot 2 and its
 class-replay counts are retained here. Its original bag was unavailable on the

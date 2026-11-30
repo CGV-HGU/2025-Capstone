@@ -20,6 +20,15 @@ SETTINGS = tuple(product((1, 2, 3), (0.3, 0.6, 0.8, 1.0)))
 WARMUP = 30
 
 
+def complete_episodes(raw_valid):
+    """Yield single-channel in-range runs with both boundaries observed."""
+    for channel, sequence in enumerate(raw_valid.T):
+        edges = np.diff(sequence.astype(int), prepend=0, append=0)
+        for start, stop in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1), strict=True):
+            if start > 0 and stop < len(raw_valid):
+                yield channel, start, stop
+
+
 def compare_clip(clip, arrays):
     inputs = arrays["bypass_m"]
     outputs = {}
@@ -46,15 +55,7 @@ def compare_clip(clip, arrays):
 
     # Use the same fully observed raw in-range episodes for every setting.
     # Boundaries cut by the scoring window are excluded; one channel is one observation.
-    episodes = []
-    if stamps.size:
-        for ch, sequence in enumerate(raw_valid.T):
-            edges = np.diff(sequence.astype(int), prepend=0, append=0)
-            for start, stop in zip(
-                np.flatnonzero(edges == 1), np.flatnonzero(edges == -1), strict=True
-            ):
-                if start > 0 and stop < len(raw):
-                    episodes.append((ch, start, stop))
+    episodes = list(complete_episodes(raw_valid)) if stamps.size else []
 
     rows = []
     for (n, alpha), filtered in outputs.items():
@@ -106,8 +107,31 @@ def compare_clip(clip, arrays):
     return rows
 
 
+def range_gated_replay(inputs):
+    """Treat out-of-range inputs as missing; retain the deployed EMA and clearing rule."""
+    replay = ReplayScan()
+    gated = np.where(valid_ranges(inputs), inputs, np.inf)
+    return np.stack([replay.apply_temporal_filter(frame) for frame in gated])
+
+
+def range_gate_episodes(clip, arrays):
+    """Pair the first in-range output under each rule on the identical raw episode."""
+    if not arrays["acquisition_elapsed_ns"].size:
+        return
+    raw = arrays["bypass_m"]
+    deployed = valid_ranges(arrays["enabled_m"][WARMUP:])
+    gated = valid_ranges(range_gated_replay(raw)[WARMUP:])
+    for channel, start, stop in complete_episodes(valid_ranges(raw[WARMUP:])):
+        row = dict(clip=clip, channel=channel, start_frame=WARMUP + start,
+                   raw_frames=stop - start)
+        for name, output in (("deployed", deployed), ("range_gated", gated)):
+            valid = np.flatnonzero(output[start:stop, channel])
+            row[name + "_first_frame_offset"] = int(valid[0]) if valid.size else None
+        yield row
+
+
 def delayed_example(arrays):
-    """Fig. 9(a): exclude above-range inputs before the same EMA as a counterfactual."""
+    """Fig. 9(a): compare recorded and range-gated channel output."""
     raw = arrays["bypass_m"]
     archived = arrays["enabled_m"]
     stamps = arrays["acquisition_elapsed_ns"]
@@ -115,27 +139,25 @@ def delayed_example(arrays):
     filtered = ReplayScan()
     bottom_row_min = filtered.distance_lut[-1, filtered.col_to_ch_lut == ch].min()
     bearing = (len(filtered.filtered_dist) // 2 - ch) * 0.5
+    gated = range_gated_replay(raw[: onset + 9])
     rows = []
-    for i, inputs in enumerate(raw[: onset + 9]):
-        conditioned = np.where(valid_ranges(inputs), inputs, np.inf)
-        result = filtered.apply_temporal_filter(conditioned)
-        if i >= onset - 2:
-            region = archived[i, ch - 5 : ch + 6]
-            nearby_channels = ch - 5 + np.flatnonzero((region >= 0.1) & (region <= 5))
-            rows.append(
-                dict(
-                    frame=i,
-                    channel=ch,
-                    ms_from_onset=(stamps[i] - stamps[onset]) / 1e6,
-                    nominal_ros_bearing_deg=bearing,
-                    bottom_row_min_m=bottom_row_min,
-                    bypass_m=inputs[ch],
-                    deployed_m=archived[i, ch],
-                    range_gated_before_filter_m=result[ch],
-                    deployed_bins_within_5m_in_11_bins=len(nearby_channels),
-                    nearby_channel_indices=" ".join(str(j) for j in nearby_channels),
-                )
+    for i in range(onset - 2, len(gated)):
+        region = archived[i, ch - 5 : ch + 6]
+        nearby_channels = ch - 5 + np.flatnonzero((region >= 0.1) & (region <= 5))
+        rows.append(
+            dict(
+                frame=i,
+                channel=ch,
+                ms_from_onset=(stamps[i] - stamps[onset]) / 1e6,
+                nominal_ros_bearing_deg=bearing,
+                bottom_row_min_m=bottom_row_min,
+                bypass_m=raw[i, ch],
+                deployed_m=archived[i, ch],
+                range_gated_before_filter_m=gated[i, ch],
+                deployed_bins_within_5m_in_11_bins=len(nearby_channels),
+                nearby_channel_indices=" ".join(str(j) for j in nearby_channels),
             )
+        )
     return rows
 
 
@@ -145,8 +167,10 @@ if __name__ == "__main__":
                         help="Online Resource 2 ZIP or its extracted directory")
     parser.add_argument("--output", type=Path, default=EVIDENCE / "filter_setting_sensitivity.csv")
     parser.add_argument("--example", type=Path, default=EVIDENCE / "filter_case_trace.csv")
+    parser.add_argument("--episodes", type=Path, help="write paired moving-clip range-screening outcomes")
     args = parser.parse_args()
     rows = []
+    episodes = []
     with ExitStack() as stack:
         inputs = args.supplement
         if not inputs.is_dir():
@@ -154,7 +178,11 @@ if __name__ == "__main__":
         for clip in CLIPS:
             with np.load(BytesIO((inputs / (clip + ".npz")).read_bytes())) as data:
                 rows.extend(compare_clip(clip, data))
+                if args.episodes:
+                    episodes.extend(range_gate_episodes(clip, data))
                 if clip == "bridge_pilot_1":
                     example = delayed_example(data)
     write_rows(args.output, rows)
     write_rows(args.example, example)
+    if args.episodes:
+        write_rows(args.episodes, episodes)
