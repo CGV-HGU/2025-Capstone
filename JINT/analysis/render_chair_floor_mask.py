@@ -46,12 +46,12 @@ def lut_xy(cols: np.ndarray, ranges: np.ndarray, replay: ReplayScan):
 
 
 def find_leg_contacts(bgr: np.ndarray, replay: ReplayScan):
-    """Locate the two front leg-to-floor contact pads in 480x360 c_bridge_01 f28."""
+    """Locate the two front leg-to-floor contact pads in 480x360 c_bridge_01 f00."""
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     contacts = []
-    for label, (x0, x1, y0, y1) in (("LF", (95, 112, 325, 355)), ("RF", (170, 186, 320, 355))):
+    for label, (x0, x1, y0, y1) in (("LF", (208, 224, 290, 320)), ("RF", (266, 282, 290, 320))):
         patch = gray[y0:y1, x0:x1]
-        ys, xs = np.where(patch <= patch.min() + 20)
+        ys, xs = np.where(patch <= patch.min() + 25)
         ymax = int(ys.max()) + y0
         xmean = float(xs[ys >= ys.max() - 2].mean() + x0)
         c320 = int(np.clip(round((xmean + 0.5) * replay.target_w / bgr.shape[1] - 0.5), 0, replay.target_w - 1))
@@ -66,7 +66,7 @@ def find_leg_contacts(bgr: np.ndarray, replay: ReplayScan):
     return contacts
 
 
-def render_bridge_black_chair(model: YOLO, video_path: Path, pdf_path: Path, png_path: Path, frame_idx: int = 28):
+def render_bridge_black_chair(model: YOLO, video_path: Path, pdf_path: Path, png_path: Path, frame_idx: int = 0):
     """Render 3-panel black-chair floor-mask and LUT overestimation figure from c_bridge_01.mp4."""
     cap = cv2.VideoCapture(str(video_path))
     cap.set(cv2.CAP_PROP_POS_FRAMES, frame_idx)
@@ -87,7 +87,7 @@ def render_bridge_black_chair(model: YOLO, video_path: Path, pdf_path: Path, png
     cols_v, rows_v, r_v = cols[finite], rows[finite], r_lut[finite]
     lat_v, fwd_v = lut_xy(cols_v, r_v, replay)
 
-    chair_mask = (cols_v >= 67) & (cols_v <= 117)
+    chair_mask = (cols_v >= 145) & (cols_v <= 180)
     seat_med = float(np.median(r_v[chair_mask]))
     contacts = find_leg_contacts(bgr, replay)
     leg_mean = float(np.mean([c["lut_r"] for c in contacts]))
@@ -102,13 +102,13 @@ def render_bridge_black_chair(model: YOLO, video_path: Path, pdf_path: Path, png
                                 gridspec_kw={"width_ratios": (1.2, 1.0, 1.05)})
     ax_rgb, ax_zoom, ax_scan = axes
 
-    # (a) Original frame showing the black chair and zoom box.
-    zoom_x0, zoom_x1, zoom_y0, zoom_y1 = 72, 208, 212, 359
+    # (a) Original centered front-view RGB frame showing the black chair and zoom box.
+    zoom_x0, zoom_x1, zoom_y0, zoom_y1 = 186, 304, 198, 326
     ax_rgb.imshow(raw_rgb)
     ax_rgb.add_patch(Rectangle((zoom_x0, zoom_y0), zoom_x1 - zoom_x0, zoom_y1 - zoom_y0,
                                ec="#d95f02", fc="none", lw=1.2, ls="--"))
     ax_rgb.scatter([c["x_px"] for c in contacts], [c["y_px"] for c in contacts],
-                   c="#d95f02", ec="white", lw=0.7, s=36, zorder=5)
+                   c="#d95f02", ec="white", lw=0.7, s=34, zorder=5)
     ax_rgb.set_axis_off()
     ax_rgb.set_title(f"(a) Original RGB (t = +{frame_idx / 4:.2f} s)", fontsize=9)
 
@@ -117,11 +117,11 @@ def render_bridge_black_chair(model: YOLO, video_path: Path, pdf_path: Path, png
     ax_zoom.scatter(bx, by, s=16, c="#ffbe54", ec="#4f2906", lw=0.45, zorder=4)
     ax_zoom.scatter([c["x_px"] for c in contacts], [c["y_px"] for c in contacts],
                     c="#d95f02", ec="white", lw=0.8, s=46, marker="D", zorder=6)
-    ax_zoom.annotate(f"Seat boundary\n({seat_med:.2f} m LUT)", xy=(140, 285), xytext=(88, 247),
+    ax_zoom.annotate(f"Seat boundary\n({seat_med:.2f} m LUT)", xy=(245, 256), xytext=(204, 217),
                      fontsize=7.2, fontweight="bold", color="#fff7e6", zorder=7,
                      bbox=dict(boxstyle="round,pad=0.22", fc="#4f2906", ec="none", alpha=0.90),
                      arrowprops=dict(arrowstyle="->", color="#ffbe54", lw=1.2))
-    ax_zoom.annotate(f"Front leg tips\n({leg_mean:.2f} m LUT)", xy=(175, 343), xytext=(113, 316),
+    ax_zoom.annotate(f"Front leg tips\n({leg_mean:.2f} m LUT)", xy=(271, 304), xytext=(208, 286),
                      fontsize=7.2, fontweight="bold", color="white", zorder=7,
                      bbox=dict(boxstyle="round,pad=0.22", fc="#9c3b00", ec="none", alpha=0.88),
                      arrowprops=dict(arrowstyle="->", color="white", lw=1.2))
@@ -131,11 +131,11 @@ def render_bridge_black_chair(model: YOLO, video_path: Path, pdf_path: Path, png
     ax_zoom.set_title("(b) Floor mask over legs", fontsize=9)
 
     # (c) Planar LUT comparison: projected raised-seat boundary vs front-leg floor contacts.
-    for radius in (2.0, 3.0, 4.0, 5.0):
+    for radius in (2.0, 3.0, 4.0, 5.0, 6.0):
         ang = np.linspace(-np.deg2rad(35), np.deg2rad(35), 120)
         ax_scan.plot(-radius * np.sin(ang), radius * np.cos(ang), color="#d8dfe6", lw=0.7, ls=":")
-    ax_scan.plot([0, 5.5 * np.sin(np.deg2rad(31.5))], [0, 5.5 * np.cos(np.deg2rad(31.5))], color="#c5cfd8", lw=0.8)
-    ax_scan.plot([0, -5.5 * np.sin(np.deg2rad(31.5))], [0, 5.5 * np.cos(np.deg2rad(31.5))], color="#c5cfd8", lw=0.8)
+    ax_scan.plot([0, 6.4 * np.sin(np.deg2rad(31.5))], [0, 6.4 * np.cos(np.deg2rad(31.5))], color="#c5cfd8", lw=0.8)
+    ax_scan.plot([0, -6.4 * np.sin(np.deg2rad(31.5))], [0, 6.4 * np.cos(np.deg2rad(31.5))], color="#c5cfd8", lw=0.8)
     ax_scan.scatter(lat_v[~chair_mask], fwd_v[~chair_mask], s=8, c="#9eb0bf", alpha=0.75, zorder=2)
     ax_scan.scatter(lat_v[chair_mask], fwd_v[chair_mask], s=18, c="#ffbe54", ec="#4f2906", lw=0.45, zorder=4)
     ax_scan.plot([c["lat"] for c in contacts], [c["fwd"] for c in contacts],
@@ -144,11 +144,11 @@ def render_bridge_black_chair(model: YOLO, video_path: Path, pdf_path: Path, png
                     c="#d95f02", ec="white", lw=0.7, s=42, marker="D", zorder=6)
     ax_scan.scatter(0, 0, c="#182d42", marker="^", s=36, zorder=6)
     mid_lat = 0.5 * (contacts[0]["lat"] + contacts[1]["lat"])
-    ax_scan.annotate("", xy=(mid_lat, seat_med), xytext=(mid_lat, leg_mean + 0.08),
-                     arrowprops=dict(arrowstyle="<->", color="#9c3b00", lw=1.1))
-    ax_scan.text(mid_lat - 0.12, 0.5 * (seat_med + leg_mean), f"+{seat_med - leg_mean:.2f} m\nrange bias",
+    ax_scan.annotate("", xy=(mid_lat, seat_med - 0.08), xytext=(mid_lat, leg_mean + 0.10),
+                     arrowprops=dict(arrowstyle="<->", color="#9c3b00", lw=1.2))
+    ax_scan.text(mid_lat - 0.16, 0.5 * (seat_med + leg_mean), f"+{seat_med - leg_mean:.2f} m\nrange bias",
                  fontsize=7.2, color="#9c3b00", fontweight="bold", va="center", ha="left")
-    ax_scan.set(xlim=(2.1, -2.1), ylim=(0.0, 5.3), aspect="equal")
+    ax_scan.set(xlim=(2.3, -2.3), ylim=(0.0, 6.1), aspect="equal")
     ax_scan.set_xlabel("Lateral (m), + left", fontsize=8)
     ax_scan.set_ylabel("LUT forward range (m)", fontsize=8)
     ax_scan.tick_params(labelsize=7)
@@ -235,7 +235,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge-video", type=Path, default=BRIDGE_VIDEO)
     parser.add_argument("--class5-bag", type=Path, default=CLASS5_BAG)
-    parser.add_argument("--frame", type=int, default=28)
+    parser.add_argument("--frame", type=int, default=0)
     args = parser.parse_args()
 
     model = YOLO(str(MODEL_DIR / "best_openvino_model"), task="segment")
