@@ -19,7 +19,7 @@
 
 [JINT 공식 투고 지침](https://link.springer.com/journal/10846/submission-guidelines) · [Springer 사전 제출 체크리스트](https://link.springer.com/pre-submission?journalId=10846) · [Springer LaTeX 안내](https://www.springernature.com/la/authors/campaigns/latex-author-support)
 
-IJCAS 원고의 ORCID 4개를 공개 등록 이름과 대조하고, Hyunmo Kang의 공개 ORCID는 이름과 한동대 소속을 확인해 제목 페이지에 연결했다. [Hyunwoo Gu](https://orcid.org/0009-0008-2779-648X) · [Gunmin Yoo](https://orcid.org/0009-0001-6453-8075) · [Hyunseo Lee](https://orcid.org/0009-0004-8217-7201) · [Hyunmo Kang](https://orcid.org/0009-0004-7846-649X) · [Sung Soo Hwang](https://orcid.org/0000-0002-0863-7503)
+IJCAS 원고의 ORCID 4개를 공개 등록 이름과 대조하고, Hyunmo Kang의 공개 ORCID는 이름과 한동대 소속을 확인해 연결했으며, Minseok Lee는 본인 확인 번호를 반영해 6인 전원 제목 페이지에 연결했다. [Hyunwoo Gu](https://orcid.org/0009-0008-2779-648X) · [Gunmin Yoo](https://orcid.org/0009-0001-6453-8075) · [Hyunseo Lee](https://orcid.org/0009-0004-8217-7201) · [Hyunmo Kang](https://orcid.org/0009-0004-7846-649X) · [Minseok Lee](https://orcid.org/0009-0008-5641-2721) · [Sung Soo Hwang](https://orcid.org/0000-0002-0863-7503)
 
 ## 원고에 남은 항목
 
@@ -29,7 +29,7 @@ IJCAS 원고의 ORCID 4개를 공개 등록 이름과 대조하고, Hyunmo Kang�
 | **R2 실차 설정** | System and method | 기록된 TF·카메라 보정·배포 모델 및 LUT·버전 자료와 본문을 맞춘다. 실행 설정이 확인되지 않는 회차는 출처가 확인된 참고 설정과 구분한다. [PC 스냅샷](../../analysis/evidence/robot_checkout_snapshot_2026-11-26.json) · [기록된 스캔 TF](../../analysis/evidence/scan_frame_transforms.csv) |
 | **R3 학습 데이터** | Floor segmentation and scan generation | 배포 코드의 ID 0 설정은 복도·구름다리의 실제 기록 스캔과 재생 스캔을 대조했다. 원본 `data.yaml`이나 내보낸 데이터셋에서 출처·버전, 학습 라벨 정의, train/val/test 수를 확인한다. [체크포인트 메타데이터](../../../experiments/logs/pc_extracted/yolo11n_seg_checkpoint_meta.json) · [배포 클래스 검증](../../analysis/README.md#배포-클래스-검증) |
 | **R4 결과와 해석** | Results · Discussion · Abstract · Conclusion | 구름다리 카트·5열람실 의자의 시각·스캔·코스트맵을 대조한다. 정체·복구의 사건 순서와 원인이 남은 사례를 구분한다. 초록과 결론을 각 세션의 지표에 맞춘다. [카트 기록](../archive/2026-11-27_bridge_review.md) · [의자 기록](../../analysis/evidence/class5_20_chair_scan.csv) |
-| **R5 저자 선언** | Statements and Declarations | IEEE 원고의 저자 6명과 순서를 적용했다. ORCID는 공식 지침상 권장이며 이민석의 본인 확인된 ID가 있으면 추가한다. 교신저자는 황성수 교수님이며, 전원 동등 기여 문구를 넣었다. JINT 연구에 해당하는 지원 과제와 이해충돌 선언을 확인해 채운다. [IEEE Access 원고](../../../paper/workspace/IEEE_Access/main.tex) |
+| **R5 저자 선언** | Statements and Declarations | IEEE 원고의 저자 6명과 순서를 적용했고, 저자 6인 전원 ORCID를 연결했다. 교신저자는 황성수 교수님이며, 전원 동등 기여 문구를 넣었다. JINT 연구에 해당하는 지원 과제와 이해충돌 선언을 확인해 채운다. [저자 정보 정리](authors.md) · [IEEE Access 원고](../../../paper/workspace/IEEE_Access/main.tex) |
 | **R6 자료 공개** | Data availability | CPU 시간·스캔 갱신률·시간 필터의 수치 근거와 재계산 스크립트는 Online Resource 2에 있다. 원자료를 제공할 수 있는 범위와 접근 방식을 확인한다. 11/26 구름다리 파일럿 02는 기존 재생 수치·필터 배열이 남아 있고 현재 PC에서 원 bag을 찾지 못했다. [수치 근거 ZIP](../../analysis/evidence/ESM_2.zip) · [현재 rosbag 목록](../../analysis/evidence/rosbag_inventory.csv) |
 | **R7 선행 발표·투고 상태** | Introduction · 커버레터 | ICCAS는 확인된 기술 프로그램을 인용했다. IEEE Access 거절 통지와 세 원고의 공유·추가 내용을 커버레터에 정리했다. ICCAS 개별 proceedings 수록과 IJCAS의 최종 처분은 확인 후 반영한다. [커버레터와 근거](cover_letter_draft.md#공저자-확인용) |
 
