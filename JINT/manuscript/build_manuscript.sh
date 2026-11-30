@@ -29,7 +29,7 @@ manuscript=$PWD
 staging=$(mktemp -d)
 trap 'rm -rf -- "$staging"' EXIT
 mkdir "$staging/source"
-cp main.tex lectern_range_rows.tex references.bib sn-jnl.cls sn-mathphys-num.bst figures/orcid_mark.png "$staging/source/"
+cp lectern_range_rows.tex references.bib sn-jnl.cls sn-mathphys-num.bst figures/orcid_mark.png "$staging/source/"
 cp ../analysis/evidence/lectern_{ranges,field,goals}.csv "$staging/source/"
 # The flattened submission archive uses only figures referenced by this manuscript.
 while IFS= read -r figure; do
@@ -66,13 +66,28 @@ elif [[ -n $field_log ]]; then
 fi
 
 cd "$staging/source"
+# The annotated original also builds the coauthors' checklist. Keep that material
+# out of the editable source delivered to the journal.
+sed -E -e '/^%<\*authorreview>$/,/^%<\/authorreview>$/d' \
+  -e '/^[[:space:]]*\\pending\{R[0-9]+\}\{[^{}]*\}[[:space:]]*$/d' \
+  "$manuscript/main.tex" > main.tex
+if grep -nE 'JINTAuthorReview|\\(pending|reviewbadge|reviewlink|ifdraftreview)|author-checklist' ./*.tex; then
+  echo "An internal review note remains in the submission sources." >&2
+  exit 1
+fi
 zip -q "$staging/JINT_draft_source.zip" ./*
 unzip -tq "$staging/JINT_draft_source.zip"
 unzip -q "$staging/JINT_draft_source.zip" -d "$staging/check"
 cd "$staging/check"
 latex_options=(-pdf -interaction=nonstopmode -halt-on-error)
 latexmk "${latex_options[@]}" main.tex
+if grep -Ei 'LaTeX Warning: (Reference|Citation).*undefined|There were undefined (references|citations)' main.log; then
+  echo "Unresolved reference in the compiled submission." >&2
+  exit 1
+fi
+cd "$staging/source"
+cp "$manuscript/main.tex" main.tex
 latexmk "${latex_options[@]}" -jobname=author_review -usepretex='\def\JINTAuthorReview{}' main.tex
-cp main.pdf "$manuscript/../JINT_first_draft.pdf"
+cp "$staging/check/main.pdf" "$manuscript/../JINT_first_draft.pdf"
 cp author_review.pdf "$manuscript/../planning/submission/JINT_author_review.pdf"
 mv "$staging/JINT_draft_source.zip" "$manuscript/JINT_draft_source.zip"

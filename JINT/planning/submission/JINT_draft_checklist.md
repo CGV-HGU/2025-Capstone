@@ -1,6 +1,6 @@
 # JINT 논문 초안 체크리스트
 
-2026-11-30 KST · 내부 검토용
+12월 현행 제출 순서와 회신 문안은 [투고 인계서](2026-12-01_handoff.md)에 있다. 아래에는 검증 근거와 선행 원고 이력을 보관한다.
 
 [현재 투고 판단](../../README.md) · [투고 형식 초안 PDF](../../JINT_first_draft.pdf) · [내부 검토본 PDF](JINT_author_review.pdf) · [LaTeX 원고](../../manuscript/main.tex) · [소스 ZIP](../../manuscript/JINT_draft_source.zip) · [커버레터 초안](cover_letter_draft.md)
 
@@ -14,7 +14,7 @@
 | 원고 양식 | JINT가 권장하는 Springer Nature 공통 `sn-jnl` 템플릿의 공식 ZIP과 저장소의 클래스·번호 인용 스타일이 일치한다. 공개된 출판 PDF에는 출판 단계의 조판이 적용된다. |
 | 첫 페이지 | 분야 번호 (3), (6), (7), 저자별 이름과 소속, 황성수 교신저자의 이메일, MSC 분류 68T40·68T45를 넣었다. 저자 사진·약력은 일반 첫 페이지 필수 항목에 없다. 각 저자의 ORCID는 확인된 경우에 추가한다. |
 | 초록·키워드 | 초록 150–250단어, 키워드 4–6개. 현재 초록은 약 210단어이며 키워드는 6개다. |
-| 참고문헌·선언 | 본문은 대괄호 번호 인용을 사용한다. 참고문헌 뒤에 `Statements and Declarations`를 두었다. 23쪽에 연구비·이해충돌·자료 접근·저자 기여를 기재했다. 저자 기여와 이해충돌은 포털에도 입력한다. |
+| 참고문헌·선언 | 본문은 대괄호 번호 인용을 사용한다. 참고문헌 뒤에 `Statements and Declarations`를 두었다. 24쪽에 연구비·이해충돌·자료 접근·저자 기여를 기재했다. 저자 기여와 이해충돌은 포털에도 입력한다. |
 | 제출 파일 | 투고 형식 PDF와 편집 가능한 LaTeX 소스·그림·서지 파일을 준비한다. 소스 ZIP을 풀어 독립 컴파일을 확인한다. 논문 제목·저널·저자·소속·교신 이메일이 들어 있는 [보충 그림 PDF](../../analysis/evidence/ESM_1.pdf)와 [수치 근거 ZIP](../../analysis/evidence/ESM_2.zip)은 각각 Online Resource 1과 2로 올린다. |
 
 [JINT 공식 투고 지침](https://link.springer.com/journal/10846/submission-guidelines) · [Springer 사전 제출 체크리스트](https://link.springer.com/pre-submission?journalId=10846) · [Springer LaTeX 안내](https://www.springernature.com/la/authors/campaigns/latex-author-support)
@@ -23,7 +23,7 @@ IJCAS 원고의 ORCID 4개를 공개 등록 이름과 대조하고, Hyunmo Kang�
 
 **11/30 PDF 교정.** 첫 페이지에서 Minseok Lee의 ORCID 아이콘 오른쪽에 소속 번호 1이 보인다. 투영식의 γ와 θ, 5쪽 `lidar_link`의 밑줄, 표 5의 Bridge pilot 1 열 순서(필터 해제 27.01 cm, 적용 19.98 cm)를 실제 조판에서 확인했다. 그림 1–11, 표 1–7과 보충자료 1·2가 현재 파일에 있다. 참고문헌 [3]의 PDF 링크는 학회 프로그램 FrBT3.1로 연결된다. [7]과 [13]은 발행처의 저널 약칭을 적용했다. [13]의 저자는 출판사와 Crossref에 `Abu alhassan Adel`로 등록되어 있어 이니셜은 `A.a.`다. [ICCAS 프로그램](https://ras.papercept.net/conferences/conferences/ICCAS2026/program/ICCAS2026_ContentListWeb_4.html#frbt3_01) · [7번 발행처 인용 형식](https://pp.bme.hu/tr/citationstylelanguage/get/vancouver?submissionId=37323) · [13번 출판사 원문](https://link.springer.com/article/10.1007/s40430-025-06053-3)
 
-**저자 확인.** Methods에 AI가 수행한 표본 이미지 검토와 실험자가 제공한 구름다리 사후 통과 판정의 출처를 밝혔다. 공저자가 직접 확인한 이미지·수치의 범위와 근거를 대조한 뒤 최종 문구를 확정한다. 23쪽에 기입한 연구비·이해충돌·보관 rosbag 제공 조건과 동등 기여에 대해 공저자 최종 동의를 받는다. [JINT 투고 지침](https://link.springer.com/journal/10846/submission-guidelines)
+**저자 확인.** Methods에 AI가 수행한 표본 이미지 검토와 실험자가 제공한 구름다리 사후 통과 판정의 출처를 밝혔다. 공저자가 직접 확인한 이미지·수치의 범위와 근거를 대조한 뒤 최종 문구를 확정한다. 사사는 ICCAS 승인 문구를 반영했다. 공저자에게 이해충돌·동등 기여·최종본 승인을, 교신저자에게 보관 rosbag 제공 조건을 확인한다. [JINT 투고 지침](https://link.springer.com/journal/10846/submission-guidelines)
 
 ## 원고에 남은 항목
 

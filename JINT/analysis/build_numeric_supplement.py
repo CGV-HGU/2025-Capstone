@@ -182,6 +182,14 @@ zero acquisition stamp. For the November cadence table use the seven nav_* IDs.
 Setup 1 and Setup 2 correspond to nav_test_11_26 and nav_trail_1_26. The two
 vlidar_run records support the historical source-stamp comparison in the text.
 
+Section 3.3 refers to two archived Nav2 configurations. Both set the obstacle
+marking limit to 5 m. The version with a 0.75 m inflation radius is available at
+https://github.com/CGV-HGU/2025-Capstone/blob/e002382bbb8f9f32de024856223b73f772f5aebc/src/omo_r1_navigation2/param/omo_r1.yaml
+The version matching the November 28 preparation hash uses 0.65 m:
+https://github.com/CGV-HGU/2025-Capstone/blob/c1f4627275e999d49f06920ca41feb889a325847/src/omo_r1_navigation2/param/omo_r1.yaml
+The preparation hash identifies the file. Its use in every archived run could
+not be established.
+
 scan_frame_transforms.csv lists the nine recorded RGB and virtual-scan frame identifiers
 and static transforms sampled in those pilot and benchmark recordings.
 
