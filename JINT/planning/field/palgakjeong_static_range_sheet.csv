@@ -1,0 +1,4 @@
+scene_id,nominal_distance_m,tape_distance_m,target_face,configuration_id,recorded_at_kst,lighting,bag_id,setup_photo,analysis_start_s,analysis_end_s,total_scans,valid_scans,median_scan_m,signed_error_m,notes
+hall_range_01,2.50,,,,,,,,2,12,,,,,
+hall_range_02,3.00,,,,,,,,2,12,,,,,
+hall_range_03,4.00,,,,,,,,2,12,,,,,
