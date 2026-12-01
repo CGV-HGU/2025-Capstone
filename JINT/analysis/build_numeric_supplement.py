@@ -100,6 +100,39 @@ def build(destination, bags, precheck):
         write_package(destination, {file.name: file.read_bytes() for file in directory.iterdir()})
 
 
+def _english_filter_source(source):
+    """Translate deployed Korean comments cleanly for the standalone Online Resource 2 export."""
+    replacements = {
+        "시간적 EMA 필터 및 양방향 지속성 검증으로 반사광 노이즈 완전 제거:":
+            "Temporal EMA filter with bidirectional persistence checks to suppress reflection noise:",
+        "1. 신규 장애물 진입: 2프레임 연속 검출 시에만 등록 (1프레임 순간 반사광 노이즈 무시)":
+            "1. New obstacle entry: register only after two consecutive finite detections.",
+        "2. 장애물 추적: EMA 스무딩 (alpha=0.6)":
+            "2. Obstacle tracking: EMA smoothing (alpha=0.6).",
+        "3. 장애물 소멸: 2프레임 연속 미검출 시에만 inf 전환 (플리커링 방지)":
+            "3. Obstacle clearing: switch to inf only after two consecutive nonfinite frames.",
+        "4. 지속적 Freespace: inf 유지":
+            "4. Persistent freespace: keep inf.",
+        "# 장애물 감지 연속 카운터 갱신":
+            "# Update consecutive obstacle detection counters",
+        "# 장애물 미감지(inf) 연속 카운터 갱신":
+            "# Update consecutive nonfinite (inf) counters",
+        "# 1) 이미 추적 중인 장애물 유지 및 EMA 스무딩":
+            "# 1) Keep tracked obstacles and update EMA smoothing",
+        "# 2) 신규 장애물 진입: 2프레임 연속 검출 시에만 등록 (1프레임 순간 반사광 노이즈 필터링)":
+            "# 2) Register new obstacles only after two consecutive detections",
+        "# 3) 장애물 소멸 감지: 2프레임 연속 미검출 시에만 inf로 전환 (플리커링 방지)":
+            "# 3) Clear tracked obstacles to inf only after two consecutive misses",
+        "# 4) 빈 공간 유지 (확인되지 않은 1프레임 신규 노이즈 포함)":
+            "# 4) Keep unconfirmed or clear channels as inf",
+    }
+    for src, dst in replacements.items():
+        if src in source:
+            source = source.replace(src, dst)
+    source.encode("ascii")
+    return source
+
+
 def write_package(destination, contents):
     required = {"cpu_frames.csv", "filter_windows.csv", "scan_messages.csv", "retained_goal_status.csv"}
     required.update(clip + ".npz" for clip in CLIPS)
@@ -111,7 +144,7 @@ def write_package(destination, contents):
         "from pathlib import Path\nfrom types import SimpleNamespace\nimport numpy as np\n\n"
         "MODEL_DIR = Path(__file__).resolve().parent\n\n\nclass ReplayScan:\n"
         + inspect.getsource(ReplayScan.__init__) + "\n"
-        + inspect.getsource(RoiChecker.apply_temporal_filter)
+        + _english_filter_source(inspect.getsource(RoiChecker.apply_temporal_filter))
     )
     contents["replay_scan_filter.py"] = portable_filter.encode("utf-8")
     for name in ("col_to_ch_lut.npy", "distance_lut_2d.npy"):
@@ -376,9 +409,10 @@ grid. Nearest to the frontal tape distances of 2.50, 3.00, and 4.00 m are rows
 50 * abs(lut[row-1, 159] - lut[row+1, 159]) gives 2.26, 3.19, and 5.72 cm
 per vertical pixel. The placement IQRs above describe filtered scan output.
 
-Raw recordings are partially archived. The arrays for bridge pilot 2 and its
-class-replay counts are retained here. Its original bag was unavailable on the
-robot PC at the November 30 inventory.
+Raw recordings are partially archived. For the two November 26 moving bridge pilots,
+paired filter arrays and filter replay counts are retained here; neither original moving
+pilot bag remained on the robot PC at the November 30 inventory, while class-replay
+counts are retained for the second pilot and the first setup run.
 """
 
 
