@@ -48,6 +48,17 @@ def render_letter(markdown, work, submission_date):
         raise SystemExit(process.stdout[-2500:])
 
 
+def latest_manuscript_pdf(journal):
+    candidates = []
+    for path in journal.glob("V-lidar초안_*.pdf"):
+        match = re.fullmatch(r"V-lidar초안_(\d+)\.pdf", path.name)
+        if match:
+            candidates.append((int(match.group(1)), path))
+    if candidates:
+        return max(candidates, key=lambda item: item[0])[1]
+    return journal / "JINT_first_draft.pdf"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="new output directory")
@@ -64,7 +75,7 @@ def main():
         work = Path(tmp)
         package = work / "upload"
         package.mkdir()
-        for source in [journal / "JINT_first_draft.pdf", journal / "manuscript/JINT_draft_source.zip",
+        for source in [latest_manuscript_pdf(journal), journal / "manuscript/JINT_draft_source.zip",
                        journal / "analysis/evidence/ESM_1.pdf", journal / "analysis/evidence/ESM_2.zip"]:
             shutil.copyfile(source, package / source.name)
         render_letter((here / "cover_letter_draft.md").read_text(), work, args.approved_for_submission)

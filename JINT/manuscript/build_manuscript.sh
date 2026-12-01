@@ -88,6 +88,44 @@ fi
 cd "$staging/source"
 cp "$manuscript/main.tex" main.tex
 latexmk "${latex_options[@]}" -jobname=author_review -usepretex='\def\JINTAuthorReview{}' main.tex
-cp "$staging/check/main.pdf" "$manuscript/../JINT_first_draft.pdf"
+
+# Archive any prior manuscript PDF into ../이전버전/논문수정내역 and bump V-lidar초안_N.pdf.
+release_dir=$manuscript/..
+archive_dir="$release_dir/이전버전/논문수정내역"
+mkdir -p "$archive_dir"
+next_version=$(python3 - "$release_dir" "$archive_dir" <<'PY'
+import re, sys
+from pathlib import Path
+
+dirs = [Path(p) for p in sys.argv[1:]]
+nums = []
+for d in dirs:
+    for p in d.glob("V-lidar초안_*.pdf"):
+        m = re.fullmatch(r"V-lidar초안_(\d+)\.pdf", p.name)
+        if m:
+            nums.append(int(m.group(1)))
+print(max(nums, default=0) + 1)
+PY
+)
+archive_pdf() {
+  local src=$1
+  local base dest stamp
+  [[ -e $src ]] || return 0
+  base=$(basename -- "$src")
+  dest="$archive_dir/$base"
+  if [[ -e $dest ]]; then
+    stamp=$(date +%Y%m%d_%H%M%S)
+    dest="$archive_dir/${base%.pdf}_$stamp.pdf"
+  fi
+  mv -- "$src" "$dest"
+}
+shopt -s nullglob
+for old_pdf in "$release_dir"/JINT_first_draft.pdf "$release_dir"/V-lidar초안_*.pdf; do
+  archive_pdf "$old_pdf"
+done
+shopt -u nullglob
+
+cp "$staging/check/main.pdf" "$release_dir/V-lidar초안_${next_version}.pdf"
 cp author_review.pdf "$manuscript/../planning/submission/JINT_author_review.pdf"
 mv "$staging/JINT_draft_source.zip" "$manuscript/JINT_draft_source.zip"
+echo "Published: $release_dir/V-lidar초안_${next_version}.pdf"
