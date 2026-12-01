@@ -347,6 +347,9 @@ date and goal acceptance time as trial IDs were reused. The 17 reported passages
 include 15 Nav2 successes and two cancellations after passage. Two collisions
 and one U-turn were reported. Loaded model directories varied during acquisition.
 This set has no systematic independent endpoint distances or intervention labels.
+The field_operator_note column is an English translation of the operator's
+retrospective Korean notes (where reported 10 m goal completion reflects operator
+or Nav2 logs rather than surveyed physical endpoints).
 c_bridge_sunlight_v2_overlap.csv lists 47 dataset JPEGs reproduced byte for byte
 from the retained camera messages. The frame index starts at zero in ascending
 bag timestamp order for /camera/image_raw. The decoded three-channel array was
@@ -409,10 +412,15 @@ grid. Nearest to the frontal tape distances of 2.50, 3.00, and 4.00 m are rows
 50 * abs(lut[row-1, 159] - lut[row+1, 159]) gives 2.26, 3.19, and 5.72 cm
 per vertical pixel. The placement IQRs above describe filtered scan output.
 
-Raw recordings are partially archived. For the two November 26 moving bridge pilots,
-paired filter arrays and filter replay counts are retained here; neither original moving
-pilot bag remained on the robot PC at the November 30 inventory, while class-replay
-counts are retained for the second pilot and the first setup run.
+Raw recordings are partially archived. For all five November 26 moving bridge pilots
+(nav_bridge_01..05), original bags were absent from the robot PC at the November 30
+inventory; Online Resource 2 retains timestamps (scan_messages.csv) and transforms
+(scan_frame_transforms.csv) for all five, paired filter arrays and replay counts for
+pilots 1 and 2, and class-replay counts for pilot 2 and Setup 1. For the November 27
+exploratory bridge session (20 runs), 19 of 20 original bags were absent after ID
+reuse (only run 13 remained in recovered storage); Online Resource 2 retains the
+extracted audit, end-state, image-continuity, RGB-odometry, cart-scan, and
+sampled-frame CSVs.
 """
 
 
