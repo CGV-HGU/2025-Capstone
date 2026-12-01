@@ -34,3 +34,6 @@ frames_*
 *.log
 tectonic
 tectonic.tar.gz
+
+# Archived draft PDF versions (keep tracked .gitkeep only)
+JINT/이전버전/논문수정내역/*.pdf

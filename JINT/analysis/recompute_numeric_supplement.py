@@ -123,6 +123,42 @@ def box_approach_order(path):
     return results
 
 
+def retained_field_scan_summary(path):
+    cohorts = ("corridor_2026_11_27", "bridge_2026_11_28_29", "hall_2026_11_29", "hall_2026_11_30")
+    rows = list(csv_rows(path))
+    groups = [(c, [r for r in rows if r["cohort"] == c]) for c in cohorts]
+    groups.append(("all_60", rows))
+    results = []
+    for name, group in groups:
+        frames = sum(int(r["scan_frames"]) for r in group)
+        frames_gt10 = sum(int(r["frames_gt_10m"]) for r in group)
+        fin = sum(int(r["finite_returns"]) for r in group)
+        le5 = sum(int(r["in_marking_band_le_5m"]) for r in group)
+        mid = sum(int(r["over_5_to_10m"]) for r in group)
+        gt10 = sum(int(r["over_10m"]) for r in group)
+        results.append({
+            "cohort": name,
+            "bags": len(group),
+            "bags_with_gt_10m": sum(int(r["frames_gt_10m"]) > 0 for r in group),
+            "scan_frames": frames,
+            "frames_gt_10m": frames_gt10,
+            "frames_gt_10m_pct": 100.0 * frames_gt10 / frames if frames else 0.0,
+            "finite_returns": fin,
+            "in_marking_band_le_5m": le5,
+            "in_marking_band_pct": 100.0 * le5 / fin if fin else 0.0,
+            "over_5_to_10m": mid,
+            "over_5_to_10m_pct": 100.0 * mid / fin if fin else 0.0,
+            "over_10m": gt10,
+            "over_10m_pct": 100.0 * gt10 / fin if fin else 0.0,
+            "min_finite_m": min(float(r["min_finite_m"]) for r in group if r["min_finite_m"]),
+            "max_finite_m": max(float(r["max_finite_m"]) for r in group if r["max_finite_m"]),
+            "nonidentity_tf_count": sum(int(r["nonidentity_tf_count"]) for r in group),
+            "zero_cmd_ge1s_runs": sum(int(r["zero_cmd_ge1s_runs"]) for r in group),
+            "zero_cmd_ge1s_drift_events": sum(int(r["zero_cmd_ge1s_drift_events"]) for r in group),
+        })
+    return results
+
+
 def main():
     directory = Path(__file__).resolve().parent
     write_rows(directory / "recomputed_bridge_subsets.csv", bridge_subset_counts(directory))
@@ -132,6 +168,8 @@ def main():
     write_rows(directory / "recomputed_filter_timing.csv", filter_timing(directory))
     write_rows(directory / "recomputed_screening_duration.csv",
                screening_by_duration(directory / "filter_range_gate_episodes.csv"))
+    write_rows(directory / "recomputed_retained_field_scans.csv",
+               retained_field_scan_summary(directory / "retained_field_scan_ranges.csv"))
 
 
 if __name__ == "__main__":

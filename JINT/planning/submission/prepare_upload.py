@@ -75,7 +75,8 @@ def main():
         work = Path(tmp)
         package = work / "upload"
         package.mkdir()
-        for source in [latest_manuscript_pdf(journal), journal / "manuscript/JINT_draft_source.zip",
+        shutil.copyfile(latest_manuscript_pdf(journal), package / "JINT_manuscript.pdf")
+        for source in [journal / "manuscript/JINT_draft_source.zip",
                        journal / "analysis/evidence/ESM_1.pdf", journal / "analysis/evidence/ESM_2.zip"]:
             shutil.copyfile(source, package / source.name)
         render_letter((here / "cover_letter_draft.md").read_text(), work, args.approved_for_submission)

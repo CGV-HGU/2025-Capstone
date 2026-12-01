@@ -45,6 +45,7 @@ TRIAL_CSVS = (
     "c_bridge_sunlight_v2_overlap.csv",
     "lectern_field.csv", "lectern_goals.csv", "lectern_ranges.csv",
     "progress_cell_ranges.csv", "lectern_turn_samples.csv", "scan_frame_transforms.csv",
+    "retained_field_scan_ranges.csv", "bridge_failure_forensics.csv",
 )
 
 
@@ -207,7 +208,7 @@ Numerical data for offline CPU timing, recorded scan cadence, paired temporal
 filter results, and the recorded navigation diagnostics.
 
 Unzip this archive and run `python3 recompute_numeric_supplement.py` with NumPy
-installed. It creates six recomputed_*.csv files beside the script.
+installed. It creates seven recomputed_*.csv files beside the script.
 
 cpu_frames.csv contains the retained per-frame processing times in milliseconds.
 The first sample from each of the two recordings was excluded before export.
@@ -421,6 +422,13 @@ exploratory bridge session (20 runs), 19 of 20 original bags were absent after I
 reuse (only run 13 remained in recovered storage); Online Resource 2 retains the
 extracted audit, end-state, image-continuity, RGB-odometry, cart-scan, and
 sampled-frame CSVs.
+
+retained_field_scan_ranges.csv summarizes all /scan finite returns, > 10 m
+unclipped counts, map-to-odom transform identity checks, and >= 1.0 s stationary
+zero-command checks across all 60 retained Nov. 27--30 field bags; recomputed into
+recomputed_retained_field_scans.csv. bridge_failure_forensics.csv records pre-cancel
+scan, odometry, LUT bottom-row saturation bounds, and last costmap cell counts
+for the two physical contact bridge runs (c_bridge_04 and c_bridge_19).
 """
 
 
