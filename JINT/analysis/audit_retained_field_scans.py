@@ -173,13 +173,13 @@ def bridge_contact_row(trial_id, bag_path, d_lut2d, col2ch):
             data = np.asarray(msg.data, dtype=np.int16)
             grids.append((dt, int((data == 99).sum()), int((data == 100).sum())))
 
-    # Last 8 s scan statistics across the 127 active camera bins (channels 7..133)
-    scans_8s = [(dt, arr[7:134]) for dt, arr in scans if -8.0 <= dt <= 0.3]
+    # Last 8 s pre-cancellation scan statistics across the 127 active camera bins (channels 7..133)
+    scans_8s = [(dt, arr[7:134]) for dt, arr in scans if -8.0 <= dt <= 0.0]
     gt10_counts = [int((np.isfinite(sub) & (sub > 10.0)).sum()) for _, sub in scans_8s]
     scans_with_gt10 = sum(c > 0 for c in gt10_counts)
 
-    # Check direct >10m to <=5m transitions per channel in the last 10 s
-    scans_10s = [(dt, arr[7:134]) for dt, arr in scans if -10.0 <= dt <= 0.3]
+    # Check direct >10m to <=5m transitions per channel in the pre-cancellation 10 s
+    scans_10s = [(dt, arr[7:134]) for dt, arr in scans if -10.0 <= dt <= 0.0]
     transitions = 0
     for (_, prev_sub), (_, curr_sub) in zip(scans_10s, scans_10s[1:]):
         both = np.isfinite(prev_sub) & np.isfinite(curr_sub)
@@ -219,7 +219,7 @@ def bridge_contact_row(trial_id, bag_path, d_lut2d, col2ch):
         lut_min = lut_max = ""
         ch_span = "ch119"
 
-    last_pre_grid = max((g for g in grids if g[0] <= 0.05), key=lambda g: g[0])
+    last_pre_grid = max((g for g in grids if g[0] <= 0.0), key=lambda g: g[0])
 
     return {
         "trial_id": trial_id,
@@ -260,12 +260,15 @@ def main():
                         default=ROOT / "evidence/retained_field_scan_ranges.csv")
     parser.add_argument("--forensics-output", type=Path,
                         default=ROOT / "evidence/bridge_failure_forensics.csv")
+    parser.add_argument("--forensics-only", action="store_true",
+                        help="regenerate only bridge_failure_forensics.csv without rescanning all 60 bags")
     args = parser.parse_args()
 
-    bag_dirs = [d for d in sorted(args.bags.iterdir()) if d.is_dir() and cohort_of(d.name)]
-    rows = [summarize_bag(d) for d in bag_dirs]
-    write_csv(args.ranges_output, rows)
-    print(f"Wrote {len(rows)} rows to {args.ranges_output}")
+    if not args.forensics_only:
+        bag_dirs = [d for d in sorted(args.bags.iterdir()) if d.is_dir() and cohort_of(d.name)]
+        rows = [summarize_bag(d) for d in bag_dirs]
+        write_csv(args.ranges_output, rows)
+        print(f"Wrote {len(rows)} rows to {args.ranges_output}")
 
     d_lut2d = np.load(MODEL_DIR / "distance_lut_2d.npy")
     col2ch = np.load(MODEL_DIR / "col_to_ch_lut.npy")
