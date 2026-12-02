@@ -83,25 +83,35 @@
    - **정확도(Accuracy — 독립 재배치 3회 단위)**: 조건별 Bias(부호 있는 평균 오차), MAE, RMSE, 재배치 간 표준편차(SD), 유효 출력률(`0.1–10 m` 공통 범위).
    - **정밀도(Precision — 단일 배치 `[2, 7) s` 창 내부)**: 배치 내 시간적 IQR.
    - **End-to-End CPU 지연(Latency)**: 동일 NUC(Core Ultra 7 155H, PyTorch 4 threads, interop 1, OpenCV 실효 스레드 로깅)에서 ① 순수 추론 시간과 ② **RGB → 141ch `LaserScan` 생성까지 포함한 End-to-End 처리 시간**을 각각 분리 보고.
+4. **빈 반사 바닥 1클립(10초) 오탐률(False Positive Rate) 동시 평가 (`IEEE R1 #2` + `교수님 피드백 2.4` 대응)**:
+   - 정지 15배치 현장에서 박스를 놓기 전(장애물 0개, 햇빛/조명이 비치는 빈 복도 바닥 상태)에 **10초 정지 bag 1건(`empty_floor_glare`)**을 추가 녹화합니다.
+   - 이 클립의 `[2, 7) s` 구간에서 **V-LiDAR(필터 OFF vs 필터 ON) vs DA-V2 Metric vs 고정 보정 MiDaS**의 **`≤ 5.0 m` 구간 오탐률(False Positive Rate, %)**을 비교하여, 필터링의 오탐 억제 효과와 반사광 환경에서의 Baseline 비교 근거를 동시에 확보합니다.
 
 ### 3.3. 폐루프 실차 주행 비교에 대한 분기 옵션
 
 | 옵션 | 실행 내용 | 현장 소요 | 기대 효과 및 서술 전략 |
 | :--- | :--- | :---: | :--- |
-| **Option A (권장 풀코스)** | **정지 15배치 (3종 모델)** + **동일 복도 폐루프 짝 비교 5쌍(총 10회)**<br>• `baseline_depth_scan_node.py`를 **고정 보정 MiDaS** 또는 **DA-V2 Metric**으로 개조해 동일 경로·장애물·종점 줄자 실측으로 V-LiDAR와 5쌍 교대 주행 | 정지 40분 +<br>주행 1.5시간 | 피드백 **2.2(정확도) + 2.3(동일 환경 실차 비교) + 2.5(실측 종점)** 3개 항목을 동시에 완벽 해결. |
-| **Option B (최소 현실안)** | **정지 15배치 (3종 모델 정확도 + 동일 백엔드 End-to-End CPU 지연)**만 완결 | 정지 40분 | 피드백 2.3의 최소 조건(*"실차 비교가 어렵다면 최소한 동일 장애물 환경에서 거리 추정 정확도와 연산량 비교"*) 충족 + `DA-V2 Metric (~500 ms, 2 Hz)` 지연이 `0.3 m/s` 이동 로봇 Nav2 제어에 미치는 영향을 제동·반응 거리 수식으로 Discussion에 정량 논의. |
+| **Option A (권장 풀코스)** | **정지 15배치 (+ 빈 반사 바닥 1클립)** + **동일 복도 폐루프 짝 비교 5쌍(총 10회)**<br>• `baseline_depth_scan_node.py`를 **고정 보정 MiDaS** 또는 **DA-V2 Metric**으로 개조해 동일 경로·장애물·종점 줄자 실측으로 V-LiDAR와 5쌍 교대 주행 | 정지 40분 +<br>주행 1.5시간 | 피드백 **2.2(정확도) + 2.3(동일 환경 실차 비교) + 2.5(실측 종점)** 3개 항목을 동시에 완벽 해결. |
+| **Option B (최소 현실안)** | **정지 15배치 (+ 빈 반사 바닥 1클립, 3종 모델 정확도·오탐률 + 동일 백엔드 End-to-End CPU 지연)**만 완결 | 정지 40분 | 피드백 2.3의 최소 조건(*"실차 비교가 어렵다면 최소한 동일 장애물 환경에서 거리 추정 정확도와 연산량 비교"*) 충족 + `DA-V2 Metric (~500 ms, 2 Hz)` 지연이 `0.3 m/s` 이동 로봇 Nav2 제어에 미치는 영향을 제동·반응 거리 수식으로 Discussion에 정량 논의. |
+
+### 3.4. 원고 Discussion 보강 (실험 0분, `IEEE R2 #2` 대응)
+
+- **소프트웨어·학습·보정 총비용(TCO) 균형 서술**: Discussion에 *"물리 2D LiDAR는 초기 하드웨어 비용은 높지만 플러그앤플레이인 반면, V-LiDAR는 하드웨어 BOM을 줄이는 대신 바닥 분할 데이터 수집·학습 및 카메라 장착/내참수 캘리브레이션 유지 비용이 수반된다"*는 2문장 분량의 공정한 트레이드오프 논의를 추가합니다.
 
 ---
 
-## 4. 구현 및 검증 체크리스트 (코드 작업 항목)
+## 4. 구현 및 검증 체크리스트 (코드·원고 작업 항목)
 
 - [ ] **`JINT/analysis/eval_static_gt_baselines.py` 개편**:
   - [ ] `dry_run_bag()` 및 평가 루프에서 V-LiDAR `detected_boundary_rows` 차용 제거 → 사전 고정 독립 ROI(`u, v` 또는 박스 좌표) 입력 구조로 변경
   - [ ] `MiDaS v2.1 Small` (PyTorch + OpenVINO FP16) 및 별도 보정 프레임 기반 고정 affine 스케일 평가 경로 추가
   - [ ] End-to-End `141ch LaserScan` 변환 후처리 시간 측정 로직 추가
   - [ ] `evaluate_static_sheet()` 본체 구현: `static_log.csv` 15행 전체에 대해 프레임별 CSV, 배치별 중앙값·오차·IQR·유효율 CSV, 조건별(3회 독립 재배치) Bias/MAE/RMSE/SD 요약 CSV 및 LaTeX 표 자동 생성
+  - [ ] `empty_floor_glare` 10초 클립 입력 시 **V-LiDAR(raw vs filtered) vs DA-V2 Metric vs MiDaS**의 `≤ 5.0 m` 오탐률(%) 산출 옵션 추가
 - [ ] **OpenVINO 변환 공정 비교 (`MiDaS v2.1 Small`)**:
   - [ ] 로봇 PC에서 `MiDaS v2.1 Small`을 OpenVINO IR(FP16)로 변환해 동일 NUC CPU(`4 threads`)에서 `V-LiDAR OpenVINO`와 1:1 속도 비교
+- [ ] **Discussion 보강 (`JINT/manuscript/main.tex`)**:
+  - [ ] 물리 2D LiDAR 대비 데이터·학습·보정 소프트웨어 복잡도(TCO) 트레이드오프 2문장 추가 (`IEEE R2 #2`)
 - [ ] *(Option A 선택 시)* **`scripts/baseline_depth_scan_node.py` 정비**:
   - [ ] 프레임별 min-max 정규화(`0.5–5.5 m`) 제거 → 고정 보정 MiDaS 또는 `DA-V2 Metric Indoor Small` + 정확한 핀홀/피치 역투영 141ch `/scan` 발행으로 교체
   - [ ] 정지 장면에서 좌우 부호·거리·타임스탬프 보존 검증 후 5쌍 교대 주행 실시
