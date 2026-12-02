@@ -129,3 +129,11 @@ cp "$staging/check/main.pdf" "$release_dir/V-lidar초안_${next_version}.pdf"
 cp author_review.pdf "$manuscript/../planning/submission/JINT_author_review.pdf"
 mv "$staging/JINT_draft_source.zip" "$manuscript/JINT_draft_source.zip"
 echo "Published: $release_dir/V-lidar초안_${next_version}.pdf"
+
+if [[ "${SYNC_DRIVE:-1}" != "0" ]] && [[ -x "$manuscript/sync_drive.sh" ]]; then
+  drive_remote="${DRIVE_REMOTE:-msg}"
+  if PATH="$HOME/.local/bin:$PATH" command -v rclone >/dev/null 2>&1 \
+     && PATH="$HOME/.local/bin:$PATH" rclone listremotes | grep -qx "${drive_remote}:"; then
+    bash "$manuscript/sync_drive.sh"
+  fi
+fi
