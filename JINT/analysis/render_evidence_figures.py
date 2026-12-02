@@ -294,12 +294,20 @@ def append_navigation_pages(base, destination):
          "The lower traces show the nearest finite range within 10 degrees of the center ray. "
          "This can include surfaces other than the test obstacle. The shaded interval in the "
          "fifth recording marks repeated identical nonzero turning feedback."),
+        ("S10. Archived September hall wheel-odometry trajectories", "hall_goal_paths.pdf",
+         "Wheel-odometry trajectories from goal acceptance to the client result across 20 "
+         "archived September hall runs. Crosses mark the two 60 s timeout endpoints and the "
+         "star marks the nominal 10 m forward goal."),
+        ("S11. Palgakjeong Hall stationary setup and active-goal displacement", "lectern_field.pdf",
+         "Palgakjeong Hall on November 30 under mixed daylight and indoor lighting. (a) Setup "
+         "photograph with tape between robot and wheeled lectern; (b) 3 m stationary image at "
+         "7.04 s; (c) wheel-odometry forward displacement in the two active 10 m goals."),
     )
     with pymupdf.open(base) as document:
-        if len(document) not in (7, 9):
-            raise ValueError("Expected seven evidence pages and optionally two navigation plots")
-        if len(document) == 9:
-            document.delete_pages(7, 8)
+        if len(document) not in (7, 9, 11):
+            raise ValueError("Expected 7 base pages plus optional navigation pages (9 or 11)")
+        if len(document) > 7:
+            document.delete_pages(7, len(document) - 1)
         for title, filename, caption in pages:
             with pymupdf.open(FIGURES / filename) as source:
                 width = 510

@@ -10,6 +10,7 @@ import numpy as np
 
 from scan_filter_metrics import flicker_and_delta, onset_timing
 from scan_recorder_timing import IMAGE, SCAN, summarize_timestamps
+from audit_projection_sensitivity import build_braking_rows, build_pitch_redesign_rows, build_pose_sensitivity_rows
 
 
 def csv_rows(path):
@@ -170,6 +171,9 @@ def main():
                screening_by_duration(directory / "filter_range_gate_episodes.csv"))
     write_rows(directory / "recomputed_retained_field_scans.csv",
                retained_field_scan_summary(directory / "retained_field_scan_ranges.csv"))
+    write_rows(directory / "recomputed_projection_sensitivity.csv", build_pose_sensitivity_rows())
+    write_rows(directory / "recomputed_pitch_tradeoff.csv", build_pitch_redesign_rows())
+    write_rows(directory / "recomputed_kinematic_braking.csv", build_braking_rows())
 
 
 if __name__ == "__main__":

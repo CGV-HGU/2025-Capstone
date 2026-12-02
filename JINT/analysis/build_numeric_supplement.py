@@ -46,6 +46,7 @@ TRIAL_CSVS = (
     "lectern_field.csv", "lectern_goals.csv", "lectern_ranges.csv",
     "progress_cell_ranges.csv", "lectern_turn_samples.csv", "scan_frame_transforms.csv",
     "retained_field_scan_ranges.csv", "bridge_failure_forensics.csv",
+    "projection_pose_sensitivity.csv", "projection_pitch_tradeoff.csv", "kinematic_braking_margins.csv",
 )
 
 
@@ -152,7 +153,7 @@ def write_package(destination, contents):
         contents[name] = (MODEL_DIR / name).read_bytes()
     for name in ("recompute_numeric_supplement.py", "scan_filter_metrics.py",
                  "scan_recorder_timing.py", "audit_filter_settings.py", "screening_onsets.py",
-                 "marking_range_replay.py"):
+                 "marking_range_replay.py", "audit_projection_sensitivity.py"):
         contents[name] = (ANALYSIS / name).read_bytes()
     for name in TRIAL_CSVS:
         contents[name] = (EVIDENCE / name).read_bytes()
@@ -429,6 +430,11 @@ zero-command checks across all 60 retained Nov. 27--30 field bags; recomputed in
 recomputed_retained_field_scans.csv. bridge_failure_forensics.csv records pre-cancel
 scan, odometry, LUT bottom-row saturation bounds, and last costmap cell counts
 for the two physical contact bridge runs (c_bridge_04 and c_bridge_19).
+projection_pose_sensitivity.csv, projection_pitch_tradeoff.csv, and
+kinematic_braking_margins.csv evaluate LUT range sensitivity under height/pitch
+offsets, downward-pitch band bounds (including 5.0 m scan-band row retention),
+and nominal DWB deceleration stopping travel vs observation band span
+(reproduced by audit_projection_sensitivity.py and recompute_numeric_supplement.py).
 """
 
 
