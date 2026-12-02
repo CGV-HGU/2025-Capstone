@@ -1,0 +1,107 @@
+# JINT Baseline 모델 선정 및 비교 방법론 점검·개선 계획 · 2026-12-02
+
+- **작성일**: 2026-12-02
+- **기준 브랜치 / 원고**: `paper/jint-2026-12` (`cb4d9a4`), [`V-lidar초안_4.pdf`](../V-lidar초안_4.pdf)
+- **관련 문서**:
+  - [교수님 피드백 원문 대조](submission/2026-12-02_professor_feedback.md) (특히 2.2 거리 추정 정확도, 2.3 기존 방법과의 비교 실험 강화)
+  - [12월 수정 계획](2026-12-02_revision_plan.md) (Phase B 정지 15배치 계획)
+  - [정지 15배치 기록표](field/screening_ab/static_log.csv)
+- **관련 코드**:
+  - [`JINT/analysis/bench_jint_cpu.py`](../analysis/bench_jint_cpu.py)
+  - [`JINT/analysis/replay_box_approach.py`](../analysis/replay_box_approach.py)
+  - [`JINT/analysis/eval_static_gt_baselines.py`](../analysis/eval_static_gt_baselines.py)
+  - [`scripts/baseline_depth_scan_node.py`](../../scripts/baseline_depth_scan_node.py)
+
+---
+
+## 1. 현재 Baseline 비교 현황 진단
+
+현재 `V-lidar초안_4.pdf`에 반영된 Baseline 비교는 다음 두 가지에 한정되어 있습니다:
+
+1. **오프라인 CPU 연산 시간 (`Table 4`, 198프레임)**:
+   - `V-LiDAR (OpenVINO FP16, 256×320)`: `13.49 ms` (p95 `16.80 ms`)
+   - `V-LiDAR (PyTorch, 256×320)`: `20.18 ms` (p95 `22.74 ms`)
+   - `MiDaS v2.1 Small (PyTorch, 192×256)`: `37.32 ms` (p95 `43.92 ms`)
+   - `Depth Anything V2 Small (PyTorch, 518×686)`: `561.39 ms` (p95 `593.84 ms`)
+2. **박스 접근 순서 일치도 (`Fig. 4`, 27장)**:
+   - 상대 깊이(disparity)와 박스 겉보기 폭(px)의 단조 증가 순위 일치율(`V-LiDAR 35/35, 118/118`, `DA-V2 35/35, 118/118`, `MiDaS 33/35, 114/118`).
+
+즉, **미터(m) 단위 절대 거리 정확도(MAE/RMSE) 비교 표**와 **동일 환경 폐루프 실차 주행 비교 결과**는 아직 본문에 0건이며, 기존 모델 선정 및 코드 구현에서도 아래와 같은 구조적 문제점이 확인됩니다.
+
+---
+
+## 2. 제기된 핵심 문제점
+
+### 2.1. Baseline 모델 선정의 문제 3가지
+
+| 문제 | 현재 상태 | 심사 시 공격 포인트 |
+| :--- | :--- | :--- |
+| **① 상대 깊이(Relative Depth) 모델 편중** | 본문 비교군인 `MiDaS v2.1 Small`과 `Depth Anything V2 Small`은 모두 스케일이 없는 상대 깊이(disparity) 모델임. | 스케일 보정 없이 미터(m) 거리를 낼 수 없는 모델만 골라놓고 순위 비교로 우회했다는 지적. |
+| **② 추론 백엔드 및 입력 해상도 불공정성** | V-LiDAR만 `OpenVINO FP16`으로 최적화해 `13.49 ms`를 강조했고, 비교 모델은 순정 `PyTorch CPU`만 측정함. `DA-V2`는 기본 해상도(`518×686`, 픽셀 수 4.3배)를 그대로 사용. | "MiDaS나 DA-V2도 OpenVINO/ONNX로 변환하거나 저해상도로 돌리면 빠르지 않은가?"라는 공정성 비판 (`main.tex` L444에서도 자체 언급). |
+| **③ Phase B의 단일 느린 모델 편향** | Phase B 계획에 `Depth Anything V2 Metric Indoor Small`을 추가했으나, 해당 모델 역시 `518×686` ViT로 CPU에서 ~`480–560 ms`(~2 Hz) 소요. | 경량/실시간 MDE 계열을 함께 두지 않으면 "일부러 느린 모델 1개만 비교했다"는 인상 유발. |
+
+*(※ 물리 2D LiDAR / RGB-D Baseline은 현재 OMO-R1 장착 장비 부재로 제외된 상태이며, 이 경우 "물리 LiDAR 대체"가 아니라 "단안 RGB 기반 2D 가상 스캔 생성 방법 간 비교 및 특성 분석"으로 주장 범위를 유지해야 함.)*
+
+### 2.2. 비교 방법론 및 분석 코드의 문제 4가지
+
+1. **접근 순위(`Ordinal Rank`) 비교의 변별력 부족 (`replay_box_approach.py`)**:
+   - 27장 중 `V-LiDAR`와 `DA-V2`가 둘 다 100%(`35/35, 118/118`) 일치하여 정확도 우열이나 오차 특성을 구분할 수 없음.
+2. **`eval_static_gt_baselines.py`의 V-LiDAR 의존 ROI(순환성) 결함 및 미완성**:
+   - [`eval_static_gt_baselines.py` L184–196](../analysis/eval_static_gt_baselines.py#L184-L196)에서 `DA-V2 Metric`의 깊이 판독 픽셀 행(`v_probe`)을 **V-LiDAR가 검출한 바닥 경계 행(`detected_boundary_rows`)에서 차용**하고 있음.
+   - V-LiDAR 오검출이 DA-V2 판독 위치를 오염시키며, 실제 배포 시 MDE는 V-LiDAR 마스크를 참조할 수 없으므로 독립 비교 원칙에 위배됨.
+   - 또한 15배치 전체를 집계하는 `evaluate_static_sheet()`([L235–246](../analysis/eval_static_gt_baselines.py#L235-L246))는 현재 `placeholder`(미구현) 상태임.
+3. **End-to-End `LaserScan` 변환 비용 누락 (`bench_jint_cpu.py`, `Table 4`)**:
+   - 현재 CPU 지연 측정은 순수 추론 래퍼 기준이며, MDE가 실제 Nav2에 입력되기 위해 필요한 **Dense Depth → 2D `LaserScan`(141ch) 투영·슬라이싱 후처리 시간** 및 동일 백엔드(OpenVINO vs OpenVINO) 비교가 분리되어 있지 않음.
+4. **폐루프 실차 주행 비교 부재 및 기존 MDE 노드의 정규화 결함 (`baseline_depth_scan_node.py`)**:
+   - 현재 [`scripts/baseline_depth_scan_node.py`](../../scripts/baseline_depth_scan_node.py)는 매 프레임 min-max 정규화로 `0.5–5.5 m`에 강제 매핑하므로, 그대로 실차 주행에 투입하면 배경 변화에 따라 거리가 요동쳐 공정한 Baseline이 될 수 없음.
+
+---
+
+## 3. 현실적·학술적 개선 및 해결 방안 (12/11 투고 목표 기준)
+
+### 3.1. 모델 선정 개선 — 역할이 구분된 3종 단안 비교군 구성
+
+추가 센서 장비 없이 소프트웨어만으로 가장 공정한 3축 비교군을 구성합니다:
+
+| 역할 | 비교 모델 | 측정 백엔드 (동일 CPU, 4 threads) | 거리 산출 방식 |
+| :--- | :--- | :--- | :--- |
+| **① 제안 기법** | **V-LiDAR (`YOLO11n-seg + 2D LUT`)** | PyTorch CPU + **OpenVINO FP16** | 배포 2D LUT 수평 반경 $r$ (m) |
+| **② Zero-shot Metric MDE (정확도 기준선)** | **Depth Anything V2 Metric Indoor Small** | PyTorch CPU *(+ 가능 시 OpenVINO/ONNX)* | 출력 광축 깊이 $Z_c$ → 카메라 내참수·피치 $\gamma$ 회전 → 수평 반경 $r$ (m) |
+| **③ 경량 실시간 MDE (속도 기준선)** | **MiDaS v2.1 Small** | PyTorch CPU + **OpenVINO FP16** | 평가 15배치와 분리된 **별도 보정 장면(2장)으로 1회 고정 affine 보정** 후 동일 변환으로 수평 반경 $r$ (m) 산출 |
+
+- **공정성 핵심**: `V-LiDAR`와 `MiDaS v2.1 Small`을 **같은 OpenVINO FP16 백엔드**와 **같은 PyTorch CPU 백엔드** 양쪽에서 나란히 측정함으로써 "V-LiDAR만 OpenVINO 최적화를 적용했다"는 비판을 원천 차단합니다.
+- *(선택)* 연구실에 물리 2D LiDAR 또는 RGB-D(RealSense 등)를 일시 대여할 수 있다면 4번째 축으로 정지 15배치에 동시 탑재합니다.
+
+### 3.2. 비교 방법론 개선 — 완전 독립 판독 & 2계층 평가
+
+1. **사전 고정 독립 ROI (Circularity 제거)**:
+   - `eval_static_gt_baselines.py`에서 V-LiDAR의 `detected_boundary_rows`를 MDE에 넘기는 로직을 완전히 삭제합니다.
+   - 예측 출력을 보기 전에 15개 정지 배치 각각의 RGB에서 **바닥에 밀착된 표적 앞면 하단 중앙 영역을 독립 ROI(`u_min, u_max, v_min, v_max`)로 사전 지정**하여 `static_log.csv`(또는 보조 JSON)에 고정 기록합니다.
+2. **동일 물리량 좌표 통일 ($Z_c \to r$)**:
+   - 모든 모델의 출력과 줄자 실측(`tape_radial_m`)을 **카메라 렌즈 직하 바닥점 기준 수평 방사 반경 $r = \sqrt{X_g^2 + Y_g^2}$ (m)**으로 통일합니다 (`camera_z_to_horizontal_radial()` 검증 완료).
+3. **2계층 정량 지표 동시 보고 (15배치 = 5조건 × 3회 독립 재배치)**:
+   - **정확도(Accuracy — 독립 재배치 3회 단위)**: 조건별 Bias(부호 있는 평균 오차), MAE, RMSE, 재배치 간 표준편차(SD), 유효 출력률(`0.1–10 m` 공통 범위).
+   - **정밀도(Precision — 단일 배치 `[2, 7) s` 창 내부)**: 배치 내 시간적 IQR.
+   - **End-to-End CPU 지연(Latency)**: 동일 NUC(Core Ultra 7 155H, PyTorch 4 threads, interop 1, OpenCV 실효 스레드 로깅)에서 ① 순수 추론 시간과 ② **RGB → 141ch `LaserScan` 생성까지 포함한 End-to-End 처리 시간**을 각각 분리 보고.
+
+### 3.3. 폐루프 실차 주행 비교에 대한 분기 옵션
+
+| 옵션 | 실행 내용 | 현장 소요 | 기대 효과 및 서술 전략 |
+| :--- | :--- | :---: | :--- |
+| **Option A (권장 풀코스)** | **정지 15배치 (3종 모델)** + **동일 복도 폐루프 짝 비교 5쌍(총 10회)**<br>• `baseline_depth_scan_node.py`를 **고정 보정 MiDaS** 또는 **DA-V2 Metric**으로 개조해 동일 경로·장애물·종점 줄자 실측으로 V-LiDAR와 5쌍 교대 주행 | 정지 40분 +<br>주행 1.5시간 | 피드백 **2.2(정확도) + 2.3(동일 환경 실차 비교) + 2.5(실측 종점)** 3개 항목을 동시에 완벽 해결. |
+| **Option B (최소 현실안)** | **정지 15배치 (3종 모델 정확도 + 동일 백엔드 End-to-End CPU 지연)**만 완결 | 정지 40분 | 피드백 2.3의 최소 조건(*"실차 비교가 어렵다면 최소한 동일 장애물 환경에서 거리 추정 정확도와 연산량 비교"*) 충족 + `DA-V2 Metric (~500 ms, 2 Hz)` 지연이 `0.3 m/s` 이동 로봇 Nav2 제어에 미치는 영향을 제동·반응 거리 수식으로 Discussion에 정량 논의. |
+
+---
+
+## 4. 구현 및 검증 체크리스트 (코드 작업 항목)
+
+- [ ] **`JINT/analysis/eval_static_gt_baselines.py` 개편**:
+  - [ ] `dry_run_bag()` 및 평가 루프에서 V-LiDAR `detected_boundary_rows` 차용 제거 → 사전 고정 독립 ROI(`u, v` 또는 박스 좌표) 입력 구조로 변경
+  - [ ] `MiDaS v2.1 Small` (PyTorch + OpenVINO FP16) 및 별도 보정 프레임 기반 고정 affine 스케일 평가 경로 추가
+  - [ ] End-to-End `141ch LaserScan` 변환 후처리 시간 측정 로직 추가
+  - [ ] `evaluate_static_sheet()` 본체 구현: `static_log.csv` 15행 전체에 대해 프레임별 CSV, 배치별 중앙값·오차·IQR·유효율 CSV, 조건별(3회 독립 재배치) Bias/MAE/RMSE/SD 요약 CSV 및 LaTeX 표 자동 생성
+- [ ] **OpenVINO 변환 공정 비교 (`MiDaS v2.1 Small`)**:
+  - [ ] 로봇 PC에서 `MiDaS v2.1 Small`을 OpenVINO IR(FP16)로 변환해 동일 NUC CPU(`4 threads`)에서 `V-LiDAR OpenVINO`와 1:1 속도 비교
+- [ ] *(Option A 선택 시)* **`scripts/baseline_depth_scan_node.py` 정비**:
+  - [ ] 프레임별 min-max 정규화(`0.5–5.5 m`) 제거 → 고정 보정 MiDaS 또는 `DA-V2 Metric Indoor Small` + 정확한 핀홀/피치 역투영 141ch `/scan` 발행으로 교체
+  - [ ] 정지 장면에서 좌우 부호·거리·타임스탬프 보존 검증 후 5쌍 교대 주행 실시
