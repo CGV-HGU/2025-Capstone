@@ -160,6 +160,38 @@ def retained_field_scan_summary(path):
     return results
 
 
+def active_goal_filter_audit(directory):
+    withheld_rows = list(csv_rows(directory / "active_goal_withheld_episodes.csv"))
+    marking_rows = list(csv_rows(directory / "active_goal_marking_band_missed.csv"))
+    results = []
+    for trial_id in ("c_bridge_14", "class5_20"):
+        w = [r for r in withheld_rows if r["trial_id"] == trial_id]
+        m = [r for r in marking_rows if r["trial_id"] == trial_id]
+        m_2plus = [r for r in m if int(r["duration_frames"]) >= 2]
+        results.append({
+            "trial_id": trial_id,
+            "withheld_10m_episodes": len(w),
+            "withheld_10m_1frame": sum(int(r["duration_frames"]) == 1 for r in w),
+            "withheld_10m_2plus": sum(int(r["duration_frames"]) >= 2 for r in w),
+            "withheld_10m_le_5m": sum(r["in_5m_marking_band"] == "yes" for r in w),
+            "withheld_10m_min_raw_m": min(float(r["raw_min_m"]) for r in w),
+            "marking_5m_missed": len(m),
+            "marking_5m_1frame": sum(int(r["duration_frames"]) == 1 for r in m),
+            "marking_5m_2frame": len(m_2plus),
+            "marking_5m_3plus": sum(int(r["duration_frames"]) >= 3 for r in m),
+            "marking_5m_track_withheld": sum(r["mechanism"] == "track_withheld" for r in m),
+            "marking_5m_ema_lag": sum(r["mechanism"] == "ema_lag_above_5m" for r in m),
+            "marking_5m_2f_min_raw_m": min(float(r["raw_min_m"]) for r in m_2plus),
+            "marking_5m_2f_max_raw_m": max(float(r["raw_min_m"]) for r in m_2plus),
+            "marking_5m_2f_min_filt_m": min(float(r["filt_min_m"]) for r in m_2plus),
+            "marking_5m_2f_max_filt_m": max(float(r["filt_min_m"]) for r in m_2plus),
+            "marking_5m_2f_floor_glare": sum(r["two_frame_visual_class"] == "sunlit_floor_glare" for r in m_2plus),
+            "marking_5m_2f_wall_corner": sum(r["two_frame_visual_class"] == "wall_doorframe_corner" for r in m_2plus),
+            "marking_5m_2f_bin_base": sum(r["two_frame_visual_class"] == "wheeled_blue_bin_base" for r in m_2plus),
+        })
+    return results
+
+
 def main():
     directory = Path(__file__).resolve().parent
     write_rows(directory / "recomputed_bridge_subsets.csv", bridge_subset_counts(directory))
@@ -174,6 +206,7 @@ def main():
     write_rows(directory / "recomputed_projection_sensitivity.csv", build_pose_sensitivity_rows())
     write_rows(directory / "recomputed_pitch_tradeoff.csv", build_pitch_redesign_rows())
     write_rows(directory / "recomputed_kinematic_braking.csv", build_braking_rows())
+    write_rows(directory / "recomputed_active_goal_filter_audit.csv", active_goal_filter_audit(directory))
 
 
 if __name__ == "__main__":

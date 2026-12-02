@@ -47,6 +47,7 @@ TRIAL_CSVS = (
     "progress_cell_ranges.csv", "lectern_turn_samples.csv", "scan_frame_transforms.csv",
     "retained_field_scan_ranges.csv", "bridge_failure_forensics.csv",
     "projection_pose_sensitivity.csv", "projection_pitch_tradeoff.csv", "kinematic_braking_margins.csv",
+    "active_goal_withheld_episodes.csv", "active_goal_marking_band_missed.csv",
 )
 
 
@@ -435,6 +436,14 @@ kinematic_braking_margins.csv evaluate LUT range sensitivity under height/pitch
 offsets, downward-pitch band bounds (including 5.0 m scan-band row retention),
 and nominal DWB deceleration stopping travel vs observation band span
 (reproduced by audit_projection_sensitivity.py and recompute_numeric_supplement.py).
+
+active_goal_withheld_episodes.csv and active_goal_marking_band_missed.csv audit
+full post-1s active-goal windows of c_bridge_14 (171 matched frames) and class5_20
+(1,240 matched frames) for unconfirmed 0.1-10.0 m withheld episodes (66 total,
+none <=5.0 m) and raw 0.1-5.0 m excursions never below 5.0 m in filtered output
+(102 and 24 episodes, zero withheld tracks, 100% EMA inertia on >5.0 m tracks,
+with RGB visual classes for all 13 two-frame cases), summarized into
+recomputed_active_goal_filter_audit.csv by recompute_numeric_supplement.py.
 """
 
 

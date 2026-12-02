@@ -23,3 +23,4 @@
 | 2026-12-02 | [2026-12-02_external_ai_strategy_and_antigravity_check.md](2026-12-02_external_ai_strategy_and_antigravity_check.md) | 외부 AI의 선택지 ①(문서만) vs ②(+15행 정지 GT) 전략 의견 기록 및 Antigravity 보정 검토(경험적 확률 한계, 정확도 우열 사전 예단 금지, Phase A 선행 동일성) |
 | 2026-12-02 | [2026-12-02_phase_a_completion_report.md](2026-12-02_phase_a_completion_report.md) | Phase A 완료 보고 (`V-lidar초안_2.pdf` 21쪽 개편, `ESM_1` S10–S11, `ESM_2` 민감도/제동 10종 재현, `eval_static_gt_baselines.py` 드라이런 결과 및 Codex 검토 인계 사항) |
 | 2026-12-02 | [2026-12-02_unused_data_and_filter_check.md](2026-12-02_unused_data_and_filter_check.md) | PC 전체 `161+` bag·백업 토픽 스캔, `nav_bridge_01/02` 원 RGB 부재 확인, `c_bridge_14`/`class5_20` §2.4 전수 추출 (`17→13` 원인 및 `0.1–5.0 m` 마킹 대역 `2+`프레임 크롭 포함) |
+| 2026-12-02 | [2026-12-02_v3_review_and_fixes.md](2026-12-02_v3_review_and_fixes.md) | `V-lidar초안_2.pdf` 전수 검수 4대 OCR 착시 선확인 + `Sect. 3.3`/`MDE`/`<2.18 m`/플로트·§2.4/`ESM_2` 교정 반영 (`V-lidar초안_3.pdf` 21쪽 빌드 완료) |
