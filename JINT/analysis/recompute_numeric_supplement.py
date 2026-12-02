@@ -188,6 +188,9 @@ def active_goal_filter_audit(directory):
             "marking_5m_2f_floor_glare": sum(r["two_frame_visual_class"] == "sunlit_floor_glare" for r in m_2plus),
             "marking_5m_2f_wall_corner": sum(r["two_frame_visual_class"] == "wall_doorframe_corner" for r in m_2plus),
             "marking_5m_2f_bin_base": sum(r["two_frame_visual_class"] == "wheeled_blue_bin_base" for r in m_2plus),
+            "marking_5m_2f_unique_stamps": len({r["acq_stamp_ns"] for r in m_2plus}),
+            "marking_5m_pub_in_5m": sum(r["pub_in_5m_band"] == "yes" for r in m),
+            "marking_5m_2f_pub_in_5m": sum(r["pub_in_5m_band"] == "yes" for r in m_2plus),
         })
     return results
 

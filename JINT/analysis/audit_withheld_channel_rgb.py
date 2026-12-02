@@ -14,7 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from rclpy.serialization import deserialize_message
-from sensor_msgs.msg import Image
+from sensor_msgs.msg import Image, LaserScan
 from ultralytics import YOLO
 
 ANALYSIS = Path(__file__).resolve().parent
@@ -109,23 +109,30 @@ def _episode_rows_and_tiles(
     bag_name: str,
     goal_start_ns: int,
     bag_start_ns: int,
+    published_scan_by_stamp: dict[int, np.ndarray],
     *,
     prefix: str,
     tile_min_frames: int = 1,
     include_filter_cols: bool = False,
 ) -> tuple[list[dict], list[tuple[dict, np.ndarray]]]:
-    """Format episode metadata rows and RGB contact-sheet tiles."""
+    """Format episode metadata rows, published /scan cross-check values, and RGB contact-sheet tiles."""
     rows = []
     tiles = []
     for idx, ep in enumerate(episodes, 1):
         sf = ep["start_frame"]
+        stop_f = ep["stop_frame"]
         ch = ep["channel"]
+        ros_idx = 140 - ch
         acq_ns, bgr, mask, _, _ = kept_frames[sf]
         u_lut, v_lut = pixel_for_channel_min(mask, col_to_ch, dist_2d, ch)
         h_orig, w_orig = bgr.shape[:2]
         u_px = u_lut * (w_orig / 320.0)
         v_px = v_lut * (h_orig / 256.0)
         ros_bearing_deg = 35.0 - 0.5 * ch
+        pub_vals = [float(published_scan_by_stamp[kept_frames[f][0]][ros_idx]) for f in range(sf, stop_f)]
+        finite_pub = [v for v in pub_vals if math.isfinite(v)]
+        pub_min = min(finite_pub) if finite_pub else float("inf")
+        pub_in_5m = any(math.isfinite(v) and RANGE_MIN <= v <= MARKING_MAX for v in pub_vals)
         row = {
             "sample_id": f"{trial_id}_{prefix}{idx:02d}",
             "trial_id": trial_id,
@@ -146,7 +153,12 @@ def _episode_rows_and_tiles(
             row["in_5m_marking_band"] = "yes" if ep["raw_min_m"] <= MARKING_MAX else "no"
         row.update({
             "lut_channel": ch,
+            "ros_scan_index": ros_idx,
             "ros_bearing_deg": f"{ros_bearing_deg:+.1f}",
+            "pub_onset_m": f"{pub_vals[0]:.4f}" if math.isfinite(pub_vals[0]) else "inf",
+            "pub_second_m": (f"{pub_vals[1]:.4f}" if math.isfinite(pub_vals[1]) else "inf") if len(pub_vals) >= 2 else "",
+            "pub_min_m": f"{pub_min:.4f}" if math.isfinite(pub_min) else "inf",
+            "pub_in_5m_band": "yes" if pub_in_5m else "no",
             "pixel_u_640": f"{u_px:.1f}",
             "pixel_v_480": f"{v_px:.1f}",
             "human_visual_class": "",
@@ -167,11 +179,13 @@ def process_trial(trial_id: str, bag_dir: Path, outcome_json: Path, model: YOLO)
 
     info = bag_metadata(bag_dir)
     bag_start_ns = int(info["starting_time"]["nanoseconds_since_epoch"])
-    scan_stamps = {
-        header_timestamp(prefix)
-        for _, _, prefix in bag_messages(bag_dir, info, (SCAN_TOPIC,), (goal_start_ns, goal_end_ns), payload_bytes=12)
-    }
-    scan_stamps.discard(0)
+    published_scan_by_stamp: dict[int, np.ndarray] = {}
+    for _, _, payload in bag_messages(bag_dir, info, (SCAN_TOPIC,), (goal_start_ns, goal_end_ns)):
+        acq_ns = header_timestamp(payload[:12])
+        if acq_ns and acq_ns not in published_scan_by_stamp:
+            scan_msg = deserialize_message(payload, LaserScan)
+            published_scan_by_stamp[acq_ns] = np.asarray(scan_msg.ranges, dtype=float)
+    pub_post1s = sum(1 for st in published_scan_by_stamp if st >= warmup_end_ns)
 
     session = ReplayScan(floor_class_id=0)
     col_to_ch = session.col_to_ch_lut
@@ -181,7 +195,7 @@ def process_trial(trial_id: str, bag_dir: Path, outcome_json: Path, model: YOLO)
     kept_frames = []  # tuples of (acq_ns, bgr_orig, floor_mask, raw_vec, filt_vec)
     for _, topic, payload in bag_messages(bag_dir, info, (RGB_TOPIC,), (goal_start_ns, goal_end_ns)):
         acq_ns = header_timestamp(payload[:12])
-        if acq_ns not in scan_stamps or acq_ns in seen_stamps:
+        if acq_ns not in published_scan_by_stamp or acq_ns in seen_stamps:
             continue
         seen_stamps.add(acq_ns)
         msg = deserialize_message(payload, Image)
@@ -189,8 +203,7 @@ def process_trial(trial_id: str, bag_dir: Path, outcome_json: Path, model: YOLO)
         bgr = cv2.cvtColor(arr, cv2.COLOR_RGB2BGR) if msg.encoding.lower() == "rgb8" else arr.copy()
         res = session.infer(model, bgr)
         mask = session.floor_mask(res)
-        RoiChecker_like = session
-        raw_vec, filt_vec = RoiChecker_like.project(res, msg.header.stamp)
+        raw_vec, filt_vec = session.project(res, msg.header.stamp)
         if acq_ns >= warmup_end_ns:
             kept_frames.append((acq_ns, bgr, mask, raw_vec.copy(), filt_vec.copy()))
 
@@ -200,24 +213,37 @@ def process_trial(trial_id: str, bag_dir: Path, outcome_json: Path, model: YOLO)
     raw_arr = np.asarray([f[3] for f in kept_frames])
     filt_arr = np.asarray([f[4] for f in kept_frames])
 
+    # Check exact published vs replayed 0.1-5.0 m marking-band parity per matched frame
+    pub_matched = np.asarray([published_scan_by_stamp[f[0]][::-1] for f in kept_frames])
+    same_band_frames = int(np.sum(np.all(
+        (np.isfinite(pub_matched) & (pub_matched >= RANGE_MIN) & (pub_matched <= MARKING_MAX))
+        == (np.isfinite(filt_arr) & (filt_arr >= RANGE_MIN) & (filt_arr <= MARKING_MAX)),
+        axis=1,
+    )))
+
     withheld_eps = find_unconfirmed_withheld_episodes(raw_arr, filt_arr)
     marking_eps = find_marking_band_missed_episodes(raw_arr, filt_arr)
 
     rows_w, tiles_w = _episode_rows_and_tiles(
         withheld_eps, kept_frames, col_to_ch, dist_2d, trial_id, bag_dir.name,
-        goal_start_ns, bag_start_ns, prefix="w", tile_min_frames=1, include_filter_cols=False,
+        goal_start_ns, bag_start_ns, published_scan_by_stamp,
+        prefix="w", tile_min_frames=1, include_filter_cols=False,
     )
     rows_m, tiles_m2 = _episode_rows_and_tiles(
         marking_eps, kept_frames, col_to_ch, dist_2d, trial_id, bag_dir.name,
-        goal_start_ns, bag_start_ns, prefix="m", tile_min_frames=2, include_filter_cols=True,
+        goal_start_ns, bag_start_ns, published_scan_by_stamp,
+        prefix="m", tile_min_frames=2, include_filter_cols=True,
     )
 
+    two_f_m = [r for r in rows_m if int(r["duration_frames"]) >= 2]
+    pub_2f_hit = [r["sample_id"] for r in two_f_m if r["pub_in_5m_band"] == "yes"]
     print(
-        f"{trial_id}: post-1s frames={len(kept_frames)} | "
+        f"{trial_id}: pub_post1s={pub_post1s}, matched_post1s={len(kept_frames)}, "
+        f"same_5m_band_frames={same_band_frames} | "
         f"10m_withheld={len(withheld_eps)} (1f={sum(e['duration_frames']==1 for e in withheld_eps)}, "
         f"2+={sum(e['duration_frames']>=2 for e in withheld_eps)}) | "
         f"5m_marking_missed={len(marking_eps)} (1f={sum(e['duration_frames']==1 for e in marking_eps)}, "
-        f"2+={sum(e['duration_frames']>=2 for e in marking_eps)}, "
+        f"2+={len(two_f_m)}, pub_2f_in_5m={len(pub_2f_hit)} {pub_2f_hit}, "
         f"track_withheld={sum(e['mechanism']=='track_withheld' for e in marking_eps)}, "
         f"ema_lag={sum(e['mechanism']=='ema_lag_above_5m' for e in marking_eps)})"
     )

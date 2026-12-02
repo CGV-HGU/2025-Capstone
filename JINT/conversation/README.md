@@ -26,3 +26,6 @@
 | 2026-12-02 | [2026-12-02_phase_a_completion_report.md](2026-12-02_phase_a_completion_report.md) | Phase A 완료 보고 (`V-lidar초안_2.pdf` 21쪽 개편, `ESM_1` S10–S11, `ESM_2` 민감도/제동 10종 재현, `eval_static_gt_baselines.py` 드라이런 결과 및 Codex 검토 인계 사항) |
 | 2026-12-02 | [2026-12-02_unused_data_and_filter_check.md](2026-12-02_unused_data_and_filter_check.md) | PC 전체 `161+` bag·백업 토픽 스캔, `nav_bridge_01/02` 원 RGB 부재 확인, `c_bridge_14`/`class5_20` §2.4 전수 추출 (`17→13` 원인 및 `0.1–5.0 m` 마킹 대역 `2+`프레임 크롭 포함) |
 | 2026-12-02 | [2026-12-02_v3_review_and_fixes.md](2026-12-02_v3_review_and_fixes.md) | `V-lidar초안_2.pdf` 전수 검수 4대 OCR 착시 선확인 + `Sect. 3.3`/`MDE`/`<2.18 m`/플로트·§2.4/`ESM_2` 교정 반영 (`V-lidar초안_3.pdf` 21쪽 빌드 완료) |
+| 2026-12-02 | [2026-12-02_codex_checkpoint_handoff.md](2026-12-02_codex_checkpoint_handoff.md) | **Codex 중간 점검 인계 요약**: `408fcf1` 계획 대비 Phase A·§2.4 완료, Phase B 대기(A안), Drive 연동(`1231b05`), 산출물 수치·미결 `R3–R7` 및 검증 명령 정리 |
+| 2026-12-02 | [2026-12-02_codex_independent_review.md](2026-12-02_codex_independent_review.md) | **Codex 초안 3 독립 점검 (`7ff1c51`)**: `c_bridge_14` 발행 `/scan` `4/10` 진입·팔각정 02(`unknown`)·Table 1/2·`§3.1`·`§7`·`sync_drive.sh --dry-run` 정정 지시 |
+| 2026-12-02 | [2026-12-02_v4_section5_resolution.md](2026-12-02_v4_section5_resolution.md) | **초안 4 (`V-lidar초안_4.pdf`) 교정 및 확정 보고**: 5절 1–4번 전수 반영, `ESM_2.zip` 재계산, Drive(`--with-team`)·Git 원격 업로드 완료 |

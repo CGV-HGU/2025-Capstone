@@ -438,12 +438,22 @@ and nominal DWB deceleration stopping travel vs observation band span
 (reproduced by audit_projection_sensitivity.py and recompute_numeric_supplement.py).
 
 active_goal_withheld_episodes.csv and active_goal_marking_band_missed.csv audit
-full post-1s active-goal windows of c_bridge_14 (171 matched frames) and class5_20
-(1,240 matched frames) for unconfirmed 0.1-10.0 m withheld episodes (66 total,
-none <=5.0 m) and raw 0.1-5.0 m excursions never below 5.0 m in filtered output
-(102 and 24 episodes, zero withheld tracks, 100% EMA inertia on >5.0 m tracks,
-with RGB visual classes for all 13 two-frame cases), summarized into
-recomputed_active_goal_filter_audit.csv by recompute_numeric_supplement.py.
+full post-1s active-goal windows on acquisition-matched RGB-scan pairs for
+c_bridge_14 (171 matched pairs out of 235 unique post-1s published /scan
+timestamps; 104 matched frames share identical 141-channel 0.1-5.0 m band
+membership) and class5_20 (1,240/1,240 matched pairs, all 1,240 identical across
+all 141 channels). They report initially withheld 0.1-10.0 m replay episodes
+(53 and 13, none <=5.0 m) and raw 0.1-5.0 m replay excursions whose replayed
+filtered output stayed >5.0 m throughout (102 and 24 episodes, zero episodes
+remaining nonfinite throughout [track_withheld=0], 100% EMA inertia on >5.0 m
+tracks; the 13 two-frame cases come from 10 unique acquisition timestamps and
+include human RGB visual inspection labels). ros_scan_index (140 - lut_channel),
+pub_onset_m, pub_second_m, pub_min_m, and pub_in_5m_band cross-check the
+published LaserScan.ranges at identical acq_stamp_ns and bearing, showing 4/10
+bridge two-frame episodes (m05, m28, m37, m91; including both wheeled_blue_bin_base
+returns) and 0/3 corridor two-frame episodes entered 0.1-5.0 m in the published
+scan. Summarized into recomputed_active_goal_filter_audit.csv by
+recompute_numeric_supplement.py; see also audit_withheld_channel_rgb.py.
 """
 
 

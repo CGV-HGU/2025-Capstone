@@ -1,12 +1,12 @@
 # JINT 원고 · 팀 공유 현황
 
-**12월 11일(금) JINT 투고를 목표로 초안 1을 수정한다.** 기준 브랜치는 `paper/jint-2026-12`다. [교수님 직접 코멘트와 항목별 반영 상태](planning/submission/2026-12-02_professor_feedback.md) · [현재 원고 PDF](V-lidar초안_1.pdf) · [제출 파일과 재빌드 방법](planning/submission/2026-12-01_handoff.md#제출-파일과-재빌드)
+**12월 11일(금) JINT 투고를 목표로 초안 4(`V-lidar초안_4.pdf`, 21쪽)까지 반영했다.** 기준 브랜치는 `paper/jint-2026-12`다. [교수님 직접 코멘트와 항목별 반영 상태](planning/submission/2026-12-02_professor_feedback.md) · [현재 원고 PDF](V-lidar초안_4.pdf) · [공동저자 검토본(22쪽)](planning/submission/JINT_author_review.pdf) · [제출 파일과 재빌드 방법](planning/submission/2026-12-01_handoff.md#제출-파일과-재빌드)
 
-다음 담당자는 [12월 수정 계획 및 에이전트 지시문](planning/2026-12-02_revision_plan.md)에서 교수님 요청 네 건, 정지 표적 15배치의 측정·분석 방법, 실측 확보 여부에 따른 마감 절차를 확인한다.
+다음 담당자·팀원은 [12월 수정 계획 및 정지 실험 프로토콜](planning/2026-12-02_revision_plan.md)과 [정지 15배치 기록표](planning/field/screening_ab/static_log.csv)에서 교수님 요청 반영 내역, 정지 표적 15배치 측정·분석 방법, 실측 확보 여부에 따른 마감 절차를 확인한다.
 
-**11월 30일 팔각정 현장 실험을 마치고 원고에 반영했다.** 정식 보관한 11/29 주행, 11/30 정지 네 배치와 실제 출발 두 건을 구분한다. 두 현장 주행 모두 강대상을 통과했고 Nav2는 한 번 완료했다. [일자별 결과·검증·남은 작업](planning/2026-11-30_plan.md#철수-후-원고-반영)
+**11월 30일 팔각정 현장 실험을 마치고 원고에 반영했다.** 정식 보관한 11/29 주행, 11/30 정지 네 배치와 실제 출발 두 건을 구분한다. 두 현장 주행 모두 강대상을 통과했고 01번만 Nav2를 완료했다(02번은 접촉 여부 미상·우측 이탈 후 개입 취소). [일자별 결과·검증·남은 작업](planning/2026-11-30_plan.md#철수-후-원고-반영)
 
-초안 1은 참고문헌·선언 포함 26쪽, 공동저자 검토본은 27쪽이다. 표 6은 관측 지속 길이에 따른 필터 출력 차이, 표 7은 네 정지 배치의 거리 중앙값과 IQR, 표 8은 보관된 60개 bag의 스캔 집계를 보여준다. [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
+초안 4는 참고문헌·선언 포함 21쪽(`JINT_author_review.pdf` 22쪽)이며, 이전 판본(`V-lidar초안_1..3.pdf`)은 [수정 내역 아카이브](이전버전/논문수정내역/)에 보관한다. [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
 
 ## 팀 작업 순서
 
@@ -40,7 +40,7 @@
 | 11/27 5열람실 | 90초 제한 1/8, 제한 해제 8/9 | 시작 때 의자가 보인 보존 17회다. 두 구간의 종료 규칙이 다르다. [회차별 근거](analysis/evidence/class5_session_2026-11-27.csv) |
 | 11/28–29 구름다리 · 본문 | 15/20 | 보관본 20회의 실험자 판정은 통과 17회, 접촉 2회, 통과 전 유턴 1회다. 통과 뒤 취소가 2회였다. 18–20번을 제외하면 통과 15/17·Nav2 완료 13/17, 기존 모델 디렉터리만 보면 13/15·11/15다. 18–20번의 47장은 주행 종료 후 내보낸 햇빛 모델 v2의 학습·검증에 쓰였다. 분모는 보관본이다. [시간순서와 영상 대조](planning/field/2026-11-28_29_c_bridge_adjudication_notes.md#후속-학습에-사용된-영상과-시각) [회차별 판정](analysis/evidence/c_bridge_2026-11-28_29_field_adjudication.csv) |
 | 11/29 팔각정 주간 강대상 | 기존 모델 20/20, 햇빛 모델 1/1 | 정식 보관본에서 120초 제한 10 m Nav2 목표를 완료한 수다. 기존 모델의 수락~결과 중앙값은 33.8초다. [목표별 시간·상태](analysis/evidence/lectern_goals.csv) |
-| 11/30 팔각정 강대상 | 1/2 | 두 번 모두 현장 통과. 01번은 34.3초에 Nav2 완료, 02번은 129.6초에 취소. 정지 거리 네 배치는 별도 표에 들어갔다. [결과 5.9절](V-lidar초안_1.pdf) · [정지 집계](analysis/evidence/lectern_ranges.csv) |
+| 11/30 팔각정 강대상 | 1/2 | 두 번 모두 현장 통과. 01번은 34.3초에 Nav2 완료, 02번은 접촉 여부 미상·우측 이탈 후 개입 취소. 정지 거리 네 배치는 별도 표에 들어갔다. [결과 5.4절](V-lidar초안_4.pdf) · [정지 집계](analysis/evidence/lectern_ranges.csv) |
 
 11/27 구름다리 그림을 다시 뽑을 때에는 원본의 RGB 시각이 [11/27 판독표](analysis/evidence/bridge_session_2026-11-27_audit.csv)의 해당 회차와 맞는지 확인한다. 현재 같은 이름의 bag은 11/28–29 기록이라 파일명만으로 재생하면 다른 주행이 나온다.
 

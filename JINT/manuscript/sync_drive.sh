@@ -6,6 +6,7 @@ export PATH="$HOME/.local/bin:$PATH"
 remote="${DRIVE_REMOTE:-msg}"
 folder="${DRIVE_FOLDER:-JINT_V-LiDAR}"
 with_zips="${DRIVE_WITH_ZIPS:-0}"
+with_team="${DRIVE_WITH_TEAM:-0}"
 dry_run=0
 
 while (($# > 0)); do
@@ -22,15 +23,20 @@ while (($# > 0)); do
       with_zips=1
       shift
       ;;
+    --with-team)
+      with_team=1
+      shift
+      ;;
     --dry-run)
       dry_run=1
       shift
       ;;
     --help|-h)
       cat <<'EOF'
-Usage: sync_drive.sh [--remote NAME] [--folder DIR] [--with-zips] [--dry-run]
+Usage: sync_drive.sh [--remote NAME] [--folder DIR] [--with-zips] [--with-team] [--dry-run]
 
 Uploads the latest V-lidar초안_<N>.pdf, main.tex, and diff.txt to Google Drive via rclone.
+Optional: --with-zips (source/ESM archives), --with-team (author review PDF, 13-tile sheet, Phase B plan & static_log.csv).
 Defaults: remote=msg (DRIVE_REMOTE), folder=JINT_V-LiDAR (DRIVE_FOLDER).
 EOF
       exit 0
@@ -108,13 +114,21 @@ if [[ "$with_zips" == "1" ]]; then
   [[ -f "$jint_dir/planning/submission/JINT_author_review.pdf" ]] && cp "$jint_dir/planning/submission/JINT_author_review.pdf" "$staging/"
 fi
 
+if [[ "$with_team" == "1" ]]; then
+  [[ -f "$jint_dir/planning/submission/JINT_author_review.pdf" ]] && cp "$jint_dir/planning/submission/JINT_author_review.pdf" "$staging/"
+  [[ -f "$jint_dir/analysis/evidence/marking_band_2plus_contact_sheet.png" ]] && cp "$jint_dir/analysis/evidence/marking_band_2plus_contact_sheet.png" "$staging/"
+  [[ -f "$jint_dir/planning/2026-12-02_revision_plan.md" ]] && cp "$jint_dir/planning/2026-12-02_revision_plan.md" "$staging/"
+  [[ -f "$jint_dir/planning/field/screening_ab/static_log.csv" ]] && cp "$jint_dir/planning/field/screening_ab/static_log.csv" "$staging/"
+fi
+
 dest="${remote}:${folder}"
 rclone_flags=(--stats-one-line -v)
 if [[ "$dry_run" == "1" ]]; then
   rclone_flags+=(--dry-run)
+  echo "[dry-run] Skipping remote mkdir $dest"
+else
+  rclone mkdir "$dest" "${rclone_flags[@]}"
 fi
-
-rclone mkdir "$dest"
 rclone copy "$staging/" "$dest/" "${rclone_flags[@]}"
 echo "Synced to Google Drive ($dest):"
 ls -lh "$staging"
