@@ -42,7 +42,7 @@
 \affil[1]{\orgdiv{School of Artificial Intelligence, Computer and Electrical Engineering},
 \orgname{Handong Global University}, \orgaddress{\city{Pohang}, \postcode{37554}, \country{Republic of Korea}}}
 
-\abstract{Monocular floor segmentation with inverse perspective mapping can supply planar obstacle scans for Navigation2 (Nav2), but pose sensitivity, temporal filter lag, open-loop odometry, and near-field blind zones separate floor cues from reliable navigation. We evaluate V-LiDAR, which projects YOLO11n-seg floor masks through a calibrated $320\times256$ lookup table with two-frame confirmation and exponential moving average (EMA) filtering, alongside pre-filter $0.1$--$10\m$ screening. On two moving bridge replays, filtering lowered mean frame-to-frame range steps by 26\% and 23\% at median confirmation delays of 136 and 100~ms (95th percentile 368~ms). Pre-filter screening eliminated an above-range EMA carryover delay (368 to 100~ms) and advanced 74/1,168 and 13/613 common $0.1$--$5\m$ episodes with zero delayed common onsets. Across 60 follow-up bags, unclipped returns above $10\m$ appeared in 48.39\% of frames (7.78\% of finite returns) and 43.50\% exceeded the 5~m Nav2 marking bound. On an onboard CPU under matched OpenVINO FP16 and 141-channel scan projection, V-LiDAR averaged 14.22~ms end-to-end versus 25.51~ms for MiDaS v2.1 Small and 474.24--478.08~ms for Depth Anything V2 Small (relative and metric). Four stationary lectern placements stayed 100\% valid (IQR 0.06--3.30~cm), while 20 bridge runs showed 17 passages and 15 Nav2 completions; in the two runs with operator-reported contact, the bin left the horizontal FOV or reached the bottom image row before cancellation.\JINTPairedAbstract}
+\abstract{Monocular floor segmentation with inverse perspective mapping can supply planar obstacle scans for Navigation2 (Nav2), but pose sensitivity, temporal filter lag, odometry errors, and near-field blind zones separate floor cues from reliable navigation. We investigate V-LiDAR, which projects YOLO11n-seg floor masks onto a calibrated ground plane with two-frame confirmation and exponential moving average (EMA) filtering, across deployed navigation logs, paired replays, and stationary checks. Temporal filtering lowered frame-to-frame jitter by roughly one-quarter at median delays near 0.1~s, whereas unclipped far-field returns ($>10\m$) corrupted EMA memory and stretched obstacle marking into the 5~m Nav2 band. Screening inputs to $0.1$--$10\m$ before filtering eliminated that carryover lag (368 to 100~ms) without delaying valid onsets. Under matched OpenVINO FP16 and 141-channel scan projection on an onboard CPU, V-LiDAR averaged 14.22~ms versus 25.51~ms for MiDaS v2.1 Small and 474--478~ms for Depth Anything V2 Small. Separated evaluation further shows that strong obstacle passage and stationary precision can coexist with lower software completion and pre-cancellation contacts in the 2.18~m blind zone, motivating range-gated filtering paired with a short-range proximity safety fallback.\JINTPairedAbstract}
 
 \keywords{Monocular vision, Virtual scan, Floor segmentation, Mobile robot, Obstacle avoidance, ROS 2}
 \pacs[MSC Classification]{68T40, 68T45}
@@ -88,11 +88,11 @@ A mobile robot navigating indoors around stationary obstacles requires timely es
 
 Prior monocular virtual-scan and traversable-boundary studies have demonstrated semantic road or corridor boundary following and heuristic obstacle avoidance \cite{miyamoto2020virtual,dang2023irdc,dang2024hybrid,aulia2025navigation,dhushanthan2026monocular}, while our earlier ICCAS extended abstract \cite{lee2026iccas} introduced a preliminary floor-to-scan pipeline with monocular SLAM in a single corridor (39 completed runs of 50 single-box attempts and static errors up to $0.261\m$). Neither those prior systems nor our conference abstract examined how temporal filtering and unclipped far-field inputs alter Nav2 obstacle-marking latency, how projected floor pixels populate local costmaps across real navigation runs, or why operator-observed obstacle passage diverges from Nav2 goal completion and physical arrival.
 
-This article expands upon \cite{lee2026iccas} with a full system characterization and retrospective forensic audit across deployed ROS~2/Nav2 recordings, structured around three specific contributions:
+This paper expands upon \cite{lee2026iccas} with a full system characterization and retrospective forensic audit across deployed ROS~2/Nav2 recordings, structured around three specific contributions:
 \begin{enumerate}
 \item \textbf{Calibrated planar geometry, pose sensitivity, and near-field stopping analysis:} We verify byte-identical $320\times256$ lookup-table projection over a $2.18$--$5.00\m$ centerline band ($\pm31.5^\circ$), bound separable versus joint 3D ray-intersection discrepancy ($<0.012\m$, $<0.414^\circ$), and quantify estimation errors under mounting height ($\Delta h$) and pitch ($\Delta\gamma$) perturbations alongside nominal DWB controller stopping margins and complementary near-field sensing options.
 \item \textbf{Paired filter replay, pre-filter screening, and 60-bag range audit:} Using identical projected inputs, we quantify the stability--latency tradeoff of two-frame EMA filtering ($26\%$ and $23\%$ step reductions; 136 and 100~ms median delays), check full-goal $0.1$--$5\m$ marking-band behavior alongside synchronized published scans, and show that gating unclipped $>10\m$ returns before the EMA eliminates carryover lags (368 to 100~ms) without delaying common $0.1$--$5\m$ marking onsets, addressing an artifact present in all 60 retained follow-up bags ($48.39\%$ of frames $>10\m$).
-\item \textbf{Costmap linkage, contact forensics, and separated outcome scoring:} We trace deployed class-0 floor projections into recorded Nav2 local costmaps and recovery clears across 57 archived navigation runs, 20 reviewed bridge runs, and 23 lectern runs (RGB is absent in the 20 September hall runs), identify lateral view exit and bottom-row saturation prior to cancellation in two bridge contacts, and isolate software completion from physical endpoint verification.
+\item \textbf{Costmap linkage, contact forensics, and separated outcome scoring:} We trace deployed class-0 floor projections into recorded Nav2 local costmaps and recovery clears across 57 archived navigation runs, 20 reviewed bridge runs, and 23 lectern runs (RGB is absent in \texttt{DS-H1}), identify lateral view exit and bottom-row saturation prior to cancellation in two bridge contacts, and isolate software completion from physical endpoint verification.
 \end{enumerate}
 
 \pending{R7}{Confirm the specific ICCAS proceedings entry before finalizing the cover letter.}
@@ -117,7 +117,7 @@ The OMO-R1 mobile base carries a fixed forward RGB camera and an onboard NUC14RV
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.92\linewidth]{pipeline.pdf}
-  \caption{V-LiDAR in bridge run 14 on November~29. (a) Matched crops of recorded RGB and replayed binary floor mask with scan-band start (dashed) and boundary pixel (ring). (b) Vertical slice yielding $2.89\m$ raw range at $+6.5^\circ$ versus $2.98\m$ filtered scan return at identical acquisition time. (c) Return overlaid on nearest local costmap (free 0, graded 1--98, inscribed 99, lethal 100) and path; inset shows the base on November~30}
+  \caption{V-LiDAR in \texttt{DS-B2} bridge run 14. (a) Matched crops of recorded RGB and replayed binary floor mask with scan-band start (dashed) and boundary pixel (ring). (b) Vertical slice yielding $2.89\m$ raw range at $+6.5^\circ$ versus $2.98\m$ filtered scan return at identical acquisition time. (c) Return overlaid on nearest local costmap (free 0, graded 1--98, inscribed 99, lethal 100) and path; inset shows the base during \texttt{DS-H3}}
   \label{fig:pipeline}
 \end{figure}
 
@@ -171,37 +171,33 @@ $\Delta\gamma=+2.0^\circ$ & $+0.267$ & $+0.373$ & $+0.656$ & $+1.041$ & $+0.353$
 
 Before publishing \texttt{/scan}, each angular bin applies a temporal persistence and EMA filter ($\alpha=0.6$): two consecutive finite inputs confirm a track, and two consecutive nonfinite inputs clear it. Crucially, the deployed filter checks finiteness rather than \texttt{LaserScan} bounds ($0.1$--$10\m$) and publishes unclipped filtered values, allowing far-field ground returns $>10\m$ to seed the EMA state. In nine pilot and benchmark recordings, software frames \texttt{lidar\_link} and \texttt{camera\_link} sat at $(-0.55,0,0)\m$ and $(-0.50,0,0.20)\m$ relative to \texttt{base\_link}, while the lookup table sets height ($1.05\m$) independently; physical axle-to-lens offsets were not surveyed.
 
-Nav2 runs NavFn A* with a Rotation Shim and DWB local controller (a ROS~2 variant of the Dynamic Window Approach \cite{fox1997dynamic}) over a $7\times7\m$ rolling local costmap ($0.10\m$/cell), marking obstacles up to $5.0\m$ and ray-clearing between $2.18$ and $6.0\m$ (inflation radius $0.75\m$ in revision \texttt{e002382} versus $0.65\m$ in the November~28 preparation config). A frame bridge publishes identity \texttt{map}-to-\texttt{odom} transforms when visual SLAM is absent (all 12,268 pilot transforms were identity), and the motor driver halts wheel integration $0.25\text{ s}$ after velocity feedback becomes stale unless repeated nonzero packets refresh timestamps separately from encoder counts.
+Nav2 runs NavFn A* with a Rotation Shim and DWB local controller (a ROS~2 variant of the Dynamic Window Approach \cite{fox1997dynamic}) over a $7\times7\m$ rolling local costmap ($0.10\m$/cell), marking obstacles up to $5.0\m$ and ray-clearing between $2.18$ and $6.0\m$ (inflation radius $0.75\m$ in revision \texttt{e002382} versus $0.65\m$ in the \texttt{DS-B2} preparation config). A frame bridge publishes identity \texttt{map}-to-\texttt{odom} transforms when visual SLAM is absent (all 12,268 pilot transforms were identity), and the motor driver halts wheel integration $0.25\text{ s}$ after velocity feedback becomes stale unless repeated nonzero packets refresh timestamps separately from encoder counts.
 
 With \texttt{obstacle\_max\_range}$=5.00\m$ and centerline bottom-row cutoff $2.18\m$, the forward lens-visibility span is $2.82\m$ ($2.44\m$ at $\pm31.5^\circ$ edges, where $r_{\min}=2.56\m$). This optical span is not physical bumper clearance because axle-to-lens offset and real-world closed-loop deceleration were unmeasured. Under the configured DWB limits (\texttt{omo\_r1.yaml}: $v_{\max}=0.30\m/\text{s}$, $|a_{\text{decel}}|=0.20\m/\text{s}^2$), idealized constant deceleration requires $d_{\text{brake}}=0.225\m$ over $1.50\text{ s}$; adding travel during single-channel confirmation or $5\m$ entry lags ($0.030$--$0.140\m$ across $100$--$468\text{ ms}$) gives $0.255$--$0.365\m$ nominal stopping travel, leaving $2.455$--$2.565\m$ of the centerline marking band ($2.075$--$2.185\m$ at outer edges; \texttt{kinematic\_braking\_margins.csv} in Online Resource~2). In Nav2, static obstacles already marked within $2.18$--$5.0\m$ remain stored below $2.18\m$ because \texttt{raytrace\_min\_range}$=2.18\m$ prevents clearing until footprint clearing or recovery runs. Conversely, newly appearing or fast-moving obstacles inside $<2.18\m$ (or targets clipped below row $255$) cannot be seen via ground projection; while tilting downward contracts upper field-of-view headroom for tall structures, field deployment can pair a low-cost ultrasonic or proximity sensor strictly as a short-range emergency-stop fallback (hardware mounting and testing are outside this study).
-
-\subsection{Language model assistance}
-
-AI assistance was used for editing text, developing archival analysis scripts, cross-checking numerical tables, and inspecting sampled frames. The operator supplied the retrospective bridge passage labels and November~30 field notes; Online Resource~2 archives these records and frame identifiers.
 
 \section{Experimental setup and evaluation metrics}\label{sec:evaluation}
 
 \subsection{Session cohorts and separated outcome definitions}\label{sec:cohorts}
 
-To eliminate denominator ambiguity across archived field logs, Table~\ref{tab:cohort-overview} summarizes every cohort analyzed in this paper and its overlap structure. Fifty-seven formal navigation runs span September~21 (hall) and November~27 (bridge and Fifth Reading Room corridor), while the 60 follow-up bags audited for range distributions (Nov.~27--30) share the 17 November~27 corridor bags alongside 20 later November~28--29 bridge bags, 21 November~29 daylight hall bags, and two November~30 observed hall starts (Fig.~\ref{fig:site-views}). Dedicated pilot, setup, box-approach, and four stationary lectern bags support cadence, filter replay, CPU comparison, and precision checks under separate protocols.
+To eliminate denominator ambiguity across archived field logs, Table~\ref{tab:cohort-overview} assigns compact dataset IDs, preserves capture dates, and summarizes the overlap structure across every cohort analyzed in this paper. Fifty-seven formal navigation runs span \texttt{DS-H1} (hall), \texttt{DS-B1} (bridge), and \texttt{DS-C1} (Fifth Reading Room corridor), while the 60 follow-up bags audited for range distributions share \texttt{DS-C1} alongside \texttt{DS-B2} (reviewed bridge), \texttt{DS-H2} (daylight hall), and the two active runs in \texttt{DS-H3} (Fig.~\ref{fig:site-views}). Dedicated pilot/setup (\texttt{DS-P1}), box-approach (\texttt{DS-M1}), bridge precheck (\texttt{DS-P0}), and the four stationary lectern bags in \texttt{DS-H3} support cadence, filter replay, CPU comparison, and precision checks under separate protocols. Throughout the remainder of this paper, datasets are cited by cohort ID.
 
 \begin{table}[htbp]
-\caption{Overview of all evaluated datasets, overlap across cohorts, recorded signals, and evaluation roles. The 57-run archived summary and the 60-bag range audit share the 17 November~27 corridor recordings.}\label{tab:cohort-overview}
+\caption{Overview of evaluated dataset cohorts, capture dates, audit-set overlap, recorded signals, and primary roles. The 57-run archived summary and 60-bag range audit share the 17 \texttt{DS-C1} corridor recordings.}\label{tab:cohort-overview}
 \centering\scriptsize
 \setlength{\tabcolsep}{1.8pt}
-\begin{tabular}{@{}llrl p{.19\linewidth} p{.20\linewidth}@{}}
+\begin{tabular}{@{}llrl p{.19\linewidth} p{.21\linewidth}@{}}
 \toprule
-Cohort / ID & Dates & Bags & Audit set & Signals recorded & Primary role \\
+Cohort ID & Dates & Bags & Audit set & Signals recorded & Primary role \\
 \midrule
-Hall archive & Sep.~21 & 20 & 57-run & \texttt{/scan}, \texttt{/odom} & Path shape, 60~s Nav2 \\
-Bridge expl. & Nov.~27 & 20 & 57-run & RGB, \texttt{/scan}, \texttt{/odom}, map & Cart/bin passage, odom \\
-Corridor & Nov.~27 & 17 & 57 \& 60 & RGB, \texttt{/scan}, \texttt{/odom}, map & Clears, progress failures \\
-Bridge rev. & Nov.~28--29 & 20 & 60-bag & RGB, \texttt{/scan}, \texttt{/odom}, map & Passage, 2 contacts \\
-Hall day & Nov.~29 & 21 & 60-bag & RGB, \texttt{/scan}, \texttt{/odom}, map & Wide-corridor ranges \\
-Hall obs. & Nov.~30 & 2+4 & 60 + stat. & RGB, \texttt{/scan}, \texttt{/odom}, tape & Lectern IQR \& 2 starts \\
-Pilots/setup & Nov.~26 & 5+2 & Cad./filt. & RGB, \texttt{/scan}, \texttt{/odom} & Cadence, replay, 5~m gate \\
-Box approach & Oct.~2 & 2 & MDE/CPU & RGB, \texttt{/odom} & CPU timing, box cue \\
-Bridge precheck & Nov.~26 & 1 & Precheck & RGB, \texttt{/scan} & Static filter bypass check \\
+\texttt{DS-H1} & Sep.~21 & 20 & 57-run & \texttt{/scan}, \texttt{/odom} & Hall paths, 60~s Nav2 \\
+\texttt{DS-B1} & Nov.~27 & 20 & 57-run & RGB, \texttt{/scan}, \texttt{/odom}, map & Cart/bin passage, odom \\
+\texttt{DS-C1} & Nov.~27 & 17 & 57 \& 60 & RGB, \texttt{/scan}, \texttt{/odom}, map & Corridor clears, stalls \\
+\texttt{DS-B2} & Nov.~28--29 & 20 & 60-bag & RGB, \texttt{/scan}, \texttt{/odom}, map & Bridge passage, 2 contacts \\
+\texttt{DS-H2} & Nov.~29 & 21 & 60-bag & RGB, \texttt{/scan}, \texttt{/odom}, map & Daylight hall ranges \\
+\texttt{DS-H3} & Nov.~30 & 2+4 & 60 + stat. & RGB, \texttt{/scan}, \texttt{/odom}, tape & Lectern IQR \& 2 starts \\
+\texttt{DS-P1} & Nov.~26 & 5+2 & Cad./filt. & RGB, \texttt{/scan}, \texttt{/odom} & Cadence, replay, 5~m gate \\
+\texttt{DS-M1} & Oct.~2 & 2 & MDE/CPU & RGB, \texttt{/odom} & CPU timing, box cue \\
+\texttt{DS-P0} & Nov.~26 & 1 & Precheck & RGB, \texttt{/scan} & Static filter bypass check \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -209,7 +205,7 @@ Bridge precheck & Nov.~26 & 1 & Precheck & RGB, \texttt{/scan} & Static filter b
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.92\linewidth]{site_views_archive.pdf}
-  \caption{Forward-camera views across field sites: (a) wheeled lectern in Palgakjeong Hall (Nov.~29, run~01), (b) bin on bridge (Nov.~29, run~14), and (c) chair in Fifth Reading Room corridor (Nov.~27, run~20). September hall bags lack RGB}
+  \caption{Forward-camera views across field sites: (a) wheeled lectern in Palgakjeong Hall (\texttt{DS-H2}, run~01), (b) bin on bridge (\texttt{DS-B2}, run~14), and (c) chair in Fifth Reading Room corridor (\texttt{DS-C1}, run~20). Cohort \texttt{DS-H1} lacks RGB}
   \label{fig:site-views}
 \end{figure}
 
@@ -218,13 +214,16 @@ Following embodied navigation recommendations \cite{anderson2018evaluation}, we 
 \subsection{Perception, filter replay, range-audit, and forensics protocols}
 
 \paragraph{Scan cadence and offline MDE comparison.}
-Across the seven November~26 pilots, RGB and \texttt{/scan} update rates and recorder arrival deltas were measured on acquisition-timestamp pairs. Separately, V-LiDAR ($256\times320$), MiDaS v2.1 Small ($192\times256$), and Depth Anything V2 Small (DA-V2; relative and Metric Indoor, $518\times686$) were benchmarked under PyTorch and OpenVINO FP16 on 198 post-warmup RGB frames across two stationary-box approaches on an Intel Core Ultra 7 155H CPU (PyTorch 4 threads, interop 1; OpenCV 4 threads), timed both for inference and end-to-end (E2E) with 141-channel \texttt{LaserScan} projection. Ordinal monotonic agreement with annotated box width (margin $>4\text{ px}$ across 10 and 17 nominal-window frames) tested relative cue ordering without scale fitting.
+Across the seven \texttt{DS-P1} pilot/setup clips, RGB and \texttt{/scan} update rates and recorder arrival deltas were measured on acquisition-timestamp pairs. Separately, V-LiDAR ($256\times320$), MiDaS v2.1 Small ($192\times256$), and Depth Anything V2 Small (DA-V2; relative and Metric Indoor, $518\times686$) were benchmarked under PyTorch and OpenVINO FP16 on 198 post-warmup RGB frames across the two \texttt{DS-M1} stationary-box approaches on an Intel Core Ultra 7 155H CPU (PyTorch 4 threads, interop 1; OpenCV 4 threads), timed both for inference and end-to-end (E2E) with 141-channel \texttt{LaserScan} projection. Ordinal monotonic agreement with annotated box width (margin $>4\text{ px}$ across 10 and 17 nominal-window frames) tested relative cue ordering without scale fitting.
 
 \paragraph{Temporal filter ablation and input screening.}
-Using paired projections from a bridge precheck, a reflective-hall clip ($100\text{ ms}$ sampling, 110 post-init frames), and two moving bridge pilots (518 and 350 post-init frames matched by acquisition time), we compared bypass versus deployed filtering ($\alpha=0.6$, two-frame confirm/clear) and varied confirmation ($1$--$3$) $\times \alpha \in \{0.3, 0.6, 0.8, 1.0\}$ over all 712 and 380 complete raw $0.1$--$10\m$ channel episodes. To test pre-filter range gating, out-of-range inputs ($<0.1\m$ or $>10\m$) were masked prior to filtering on identical arrays and re-evaluated over both $0.1$--$10\m$ and $0.1$--$5\m$ marking episodes (1,176 and 617 complete multi-frame episodes). To check whether unconfirmed detections or EMA carryover withheld near-field obstacles during complete navigation goals, we additionally audited all initially withheld $0.1$--$10\m$ episodes and all missed $0.1$--$5.0\m$ marking-band excursions (after a $1\text{ s}$ post-acceptance warm-up, excluding right-censored ends) on acquisition-matched RGB--scan pairs across full active-goal intervals of \texttt{c\_bridge\_14} (171 matched pairs out of 235 unique post-1~s published \texttt{/scan} timestamps) and \texttt{class5\_20} (1,240 of 1,240 matched pairs). We cross-checked all two-frame missed excursions against the published \texttt{LaserScan} arrays at identical acquisition timestamps and ROS channels (\texttt{140 - lut\_channel}), and authors visually inspected the corresponding projected RGB crops across their 10 unique frames without inferring causal false-positive mechanisms.
+Using paired projections from \texttt{DS-P0}, a reflective-hall clip ($100\text{ ms}$ sampling, 110 post-init frames), and the two moving bridge pilots in \texttt{DS-P1} (518 and 350 post-init frames matched by acquisition time), we compared bypass versus deployed filtering ($\alpha=0.6$, two-frame confirm/clear) and varied confirmation ($1$--$3$) $\times \alpha \in \{0.3, 0.6, 0.8, 1.0\}$ over all 712 and 380 complete raw $0.1$--$10\m$ channel episodes. To test pre-filter range gating, out-of-range inputs ($<0.1\m$ or $>10\m$) were masked prior to filtering on identical arrays and re-evaluated over both $0.1$--$10\m$ and $0.1$--$5\m$ marking episodes (1,176 and 617 complete multi-frame episodes). To check whether unconfirmed detections or EMA carryover withheld near-field obstacles during complete navigation goals, we additionally audited all initially withheld $0.1$--$10\m$ episodes and all missed $0.1$--$5.0\m$ marking-band excursions (after a $1\text{ s}$ post-acceptance warm-up, excluding right-censored ends) on acquisition-matched RGB--scan pairs across full active-goal intervals of \texttt{c\_bridge\_14} (171 matched pairs out of 235 unique post-1~s published \texttt{/scan} timestamps) and \texttt{class5\_20} (1,240 of 1,240 matched pairs). We cross-checked all two-frame missed excursions against the published \texttt{LaserScan} arrays at identical acquisition timestamps and ROS channels (\texttt{140 - lut\_channel}), and authors visually inspected the corresponding projected RGB crops across their 10 unique frames without inferring causal false-positive mechanisms.
 
 \paragraph{60-bag range distribution, costmap linkage, and contact forensics.}
-Across all 60 retained follow-up bags (Table~\ref{tab:cohort-overview}), we audited every published \texttt{/scan} message for finite return fractions inside $\le 5.0\m$, $(5.0, 10.0]\m$, and $>10.0\m$, \texttt{map}-to-\texttt{odom} TF identity, and continuous $\ge 1.0\text{ s}$ zero-command stationary drift ($\ge 0.05\m$ or $\ge 3^\circ$). For November~27 corridor progress failures, local costmap clear requests within $1.0\text{ s}$ and velocity recovery within $2.0\text{ s}$ were extracted, along with high-cost cell counts ($\ge 99$) around the goal disk. For optical disagreement cases, bidirectional Lucas--Kanade feature tracking \cite{lucas1981iterative} (round-trip error $<1\text{ px}$, max 250 corners) was compared against wheel-odometry increments. Finally, for the two bridge contact cancellations (\texttt{c\_bridge\_04} and \texttt{c\_bridge\_19}), we audited strictly pre-cancellation windows ($[-8.0, 0.0]\text{ s}$ scan saturation and $[-10.0, 0.0]\text{ s}$ $>10\m \to \le 5\m$ transitions), final approach window odometry, per-frame minimum channel ranges relative to $y=255$ Eq.~\eqref{eq:ground-range} bounds, and last pre-cancellation costmap cell counts.
+Across all 60 retained follow-up bags (\texttt{DS-C1}, \texttt{DS-B2}, \texttt{DS-H2}, and \texttt{DS-H3}; Table~\ref{tab:cohort-overview}), we audited every published \texttt{/scan} message for finite return fractions inside $\le 5.0\m$, $(5.0, 10.0]\m$, and $>10.0\m$, \texttt{map}-to-\texttt{odom} TF identity, and continuous $\ge 1.0\text{ s}$ zero-command stationary drift ($\ge 0.05\m$ or $\ge 3^\circ$). For \texttt{DS-C1} corridor progress failures, local costmap clear requests within $1.0\text{ s}$ and velocity recovery within $2.0\text{ s}$ were extracted, along with high-cost cell counts ($\ge 99$) around the goal disk. For optical disagreement cases, bidirectional Lucas--Kanade feature tracking \cite{lucas1981iterative} (round-trip error $<1\text{ px}$, max 250 corners) was compared against wheel-odometry increments. Finally, for the two \texttt{DS-B2} bridge contact cancellations (\texttt{c\_bridge\_04} and \texttt{c\_bridge\_19}), we audited strictly pre-cancellation windows ($[-8.0, 0.0]\text{ s}$ scan saturation and $[-10.0, 0.0]\text{ s}$ $>10\m \to \le 5\m$ transitions), final approach window odometry, per-frame minimum channel ranges relative to $y=255$ Eq.~\eqref{eq:ground-range} bounds, and last pre-cancellation costmap cell counts.
+
+\paragraph{Analysis workflow and operator annotations.}
+AI assistance was used for editing text, developing archival analysis scripts, cross-checking numerical tables, and inspecting sampled frames. The operator supplied the retrospective bridge passage labels for \texttt{DS-B2} and field notes for \texttt{DS-H3}; Online Resource~2 archives these records and frame identifiers.
 
 \section{Results}\label{sec:results}
 
@@ -233,10 +232,10 @@ Across all 60 retained follow-up bags (Table~\ref{tab:cohort-overview}), we audi
 
 \subsection{Projection stability and stationary lectern ranging}\label{sec:lectern}
 
-Across the four stationary wheeled-lectern placements on November~30 (sampled over $2\le t < 12\text{ s}$ at the target-bearing channel), all 340 scan timestamps returned finite in-range values paired to RGB frames (Table~\ref{tab:lectern-ranges}). Temporal interquartile range increased monotonically along the frontal centerline ($0.54$, $1.89$, and $3.30\text{ cm}$ at $2.50$, $3.00$, and $4.00\m$), matching the increase in modeled vertical pixel spacing ($2.26$, $3.19$, and $5.72\text{ cm/px}$ from Sect.~\ref{sec:projection}). Because wheels elevated the lectern front panel above the floor, physical correspondence between the segmented boundary and the reported tape mark was unverified; Table~\ref{tab:lectern-ranges} therefore establishes fixed-placement precision rather than surveyed ground-truth range accuracy. Across the frontal placements and $2.95\m$ ($+20^\circ$) placement, median differences versus reported tape ranged from $-5.0$ to $+1.7\text{ cm}$.
+Across the four stationary wheeled-lectern placements in \texttt{DS-H3} (sampled over $2\le t < 12\text{ s}$ at the target-bearing channel), all 340 scan timestamps returned finite in-range values paired to RGB frames (Table~\ref{tab:lectern-ranges}). Temporal interquartile range increased monotonically along the frontal centerline ($0.54$, $1.89$, and $3.30\text{ cm}$ at $2.50$, $3.00$, and $4.00\m$), matching the increase in modeled vertical pixel spacing ($2.26$, $3.19$, and $5.72\text{ cm/px}$ from Sect.~\ref{sec:projection}). Because wheels elevated the lectern front panel above the floor, physical correspondence between the segmented boundary and the reported tape mark was unverified; Table~\ref{tab:lectern-ranges} therefore establishes fixed-placement precision rather than surveyed ground-truth range accuracy. Across the frontal placements and $2.95\m$ ($+20^\circ$) placement, median differences versus reported tape ranged from $-5.0$ to $+1.7\text{ cm}$.
 
 \begin{table}[htbp]
-\caption{Stationary wheeled-lectern placements on November~30 (positive bearing is left). Each row summarizes one fixed placement; IQR measures temporal spread over $2\le t < 12\text{ s}$. Elevated panel geometry left physical contact alignment unverified.}\label{tab:lectern-ranges}
+\caption{Stationary wheeled-lectern placements in \texttt{DS-H3} (positive bearing is left). Each row summarizes one fixed placement; IQR measures temporal spread over $2\le t < 12\text{ s}$. Elevated panel geometry left physical contact alignment unverified.}\label{tab:lectern-ranges}
 \centering\small
 \input{lectern_range_rows.tex}
 \end{table}
@@ -279,10 +278,10 @@ DA-V2 Metric Ind.\ ($518\times686$) & OV FP16 & 0.0195\% & 475.11 & 489.30 & 478
 
 \subsection{Scan cadence, temporal filtering, pre-filter screening, and 60-bag range audit}\label{sec:filter-results}\label{sec:bag-range-audit}
 
-Across the seven November~26 pilots, RGB acquisition ran at $18.16$--$30.00\text{ Hz}$ and \texttt{/scan} updates at $6.72$--$8.50\text{ Hz}$ (4,832/5,048 matched timestamps, median gap $\approx 132\text{ ms}$, p95 $136\text{ ms}$ in six bags and $300\text{ ms}$ in Bridge~03; Table~\ref{tab:recorder-timing}). In the five nonnegative-delta runs, median scan-minus-RGB recorder deltas were $19.25$--$19.95\text{ ms}$ (p95 $22.84$--$24.06\text{ ms}$).
+Across the seven \texttt{DS-P1} pilots, RGB acquisition ran at $18.16$--$30.00\text{ Hz}$ and \texttt{/scan} updates at $6.72$--$8.50\text{ Hz}$ (4,832/5,048 matched timestamps, median gap $\approx 132\text{ ms}$, p95 $136\text{ ms}$ in six bags and $300\text{ ms}$ in Bridge~03; Table~\ref{tab:recorder-timing}). In the five nonnegative-delta runs, median scan-minus-RGB recorder deltas were $19.25$--$19.95\text{ ms}$ (p95 $22.84$--$24.06\text{ ms}$).
 
 \begin{table}[htbp]
-\caption{Virtual scan cadence and acquisition-stamp matches across November~26 pilots. Scan-first pairs reflect recorder arrival order differences.}\label{tab:recorder-timing}
+\caption{Virtual scan cadence and acquisition-stamp matches across \texttt{DS-P1} pilots. Scan-first pairs reflect recorder arrival order differences.}\label{tab:recorder-timing}
 \centering
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -361,19 +360,19 @@ Full-goal replays on acquisition-matched pairs of \texttt{c\_bridge\_14} (171 of
 Across all 60 retained follow-up bags (27,155 scans; 3,437,381 finite returns; Table~\ref{tab:bag-range-audit}), unclipped returns $>10.0\m$ appeared in every bag, spanning $48.39\%$ of all frames (13,140/27,155) and $7.78\%$ of finite returns (maximum $321.23\m$). Another $35.72\%$ lay in $(5.0, 10.0]\m$ (up to $57.21\%$ on the wide Palgakjeong Hall corridor), leaving $56.50\%$ within the $\le 5.0\m$ marking band (minimum observed $2.1777\m$ [$2.17769\m$], matching the $2.1777\m$ centerline lookup bound). Every bag published strictly identity \texttt{map}-to-\texttt{odom} transforms, and across 26 continuous zero-command intervals $\ge 1.0\text{ s}$ maximum stationary drift was $0.0018\m$ and $0.84^\circ$ (corridor run~19 alone showed stale nonzero-twist integration over a $0.95\text{ s}$ pause and post-cancel log).
 
 \begin{table}[htbp]
-\caption{Published scan distribution across all 60 retained November~27--30 navigation bags (3,437,381 finite returns in 27,155 scans). Every bag contained returns $>10.0\m$, observed global finite minimum $2.1777\m$ ($2.17769\m$), and published identity \texttt{map}-to-\texttt{odom} transforms.}\label{tab:bag-range-audit}
+\caption{Published scan distribution across all 60 retained follow-up bags (\texttt{DS-C1}, \texttt{DS-B2}, \texttt{DS-H2}, and \texttt{DS-H3}; 3,437,381 finite returns in 27,155 scans). Every bag contained returns $>10.0\m$, observed global finite minimum $2.1777\m$ ($2.17769\m$), and published identity \texttt{map}-to-\texttt{odom} transforms.}\label{tab:bag-range-audit}
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 & & & \multicolumn{3}{c}{Finite returns (\%)} \\
 \cmidrule(lr){4-6}
-Session & Bags & Frames w/ $>10\m$ (\%) & $\le 5.0\m$ & $(5,10]\m$ & $>10\m$ \\
+Cohort ID & Bags & Frames w/ $>10\m$ (\%) & $\le 5.0\m$ & $(5,10]\m$ & $>10\m$ \\
 \midrule
-Corridor (Nov.~27) & 17 & 36.70 & 68.40 & 27.15 & 4.45 \\
-Bridge (Nov.~28--29) & 20 & 63.18 & 63.68 & 27.97 & 8.35 \\
-Hall (Nov.~29) & 21 & 44.96 & 30.04 & 57.21 & 12.75 \\
-Hall (Nov.~30) & 2 & 50.69 & 36.43 & 56.75 & 6.82 \\
+\texttt{DS-C1} (Corridor) & 17 & 36.70 & 68.40 & 27.15 & 4.45 \\
+\texttt{DS-B2} (Bridge) & 20 & 63.18 & 63.68 & 27.97 & 8.35 \\
+\texttt{DS-H2} (Hall) & 21 & 44.96 & 30.04 & 57.21 & 12.75 \\
+\texttt{DS-H3} (Hall obs.) & 2 & 50.69 & 36.43 & 56.75 & 6.82 \\
 \midrule
 All retained & 60 & 48.39 & 56.50 & 35.72 & 7.78 \\
 \bottomrule
@@ -382,28 +381,28 @@ All retained & 60 & 48.39 & 56.50 & 35.72 & 7.78 \\
 
 \subsection{Real-world navigation, costmap linkage, and contact forensics}\label{sec:archived-hall}\label{sec:class5-pilot}
 
-Table~\ref{tab:session-outcomes} summarizes Nav2 outcomes across the 57 archived runs: $18/20$ hall completions (60~s limit; median $43.2\text{ s}$, two timeouts at $x=3.70$ and $2.91\m$, median peak lateral excursion $0.99\m$; per-run paths in Online Resource~1, Fig.~S10), $7/20$ bridge completions (90~s limit; $1/3$ cart, $6/16$ bin, $0/1$ chair), and $1/8$ (90~s) rising to $8/9$ (no deadline) corridor completions. Comparing client status against final wheel-odometry proximity shows threshold dependence: two interrupted bridge runs ($0.294, 0.4997\m$) and one timed-out corridor run ($0.331\m$) lay within $0.50\m$ in odometry, whereas a completed corridor run ended at $0.355\m$ ($>0.25\m$).
+Table~\ref{tab:session-outcomes} summarizes Nav2 outcomes across the 57 archived runs (\texttt{DS-H1}, \texttt{DS-B1}, and \texttt{DS-C1}): $18/20$ \texttt{DS-H1} completions (60~s limit; median $43.2\text{ s}$, two timeouts at $x=3.70$ and $2.91\m$, median peak lateral excursion $0.99\m$; per-run paths in Online Resource~1, Fig.~S10), $7/20$ \texttt{DS-B1} completions (90~s limit; $1/3$ cart, $6/16$ bin, $0/1$ chair), and $1/8$ (90~s) rising to $8/9$ (no deadline) \texttt{DS-C1} completions. Comparing client status against final wheel-odometry proximity shows threshold dependence: two interrupted \texttt{DS-B1} runs ($0.294, 0.4997\m$) and one timed-out \texttt{DS-C1} run ($0.331\m$) lay within $0.50\m$ in odometry, whereas a completed \texttt{DS-C1} run ended at $0.355\m$ ($>0.25\m$).
 
 \begin{table}[htbp]
-\caption{Logged client outcomes for the 57 archived runs. Time is median goal acceptance to success.}\label{tab:session-outcomes}
+\caption{Logged client outcomes for the 57 archived runs (\texttt{DS-H1}, \texttt{DS-B1}, and \texttt{DS-C1}). Time is median goal acceptance to success.}\label{tab:session-outcomes}
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
-Session & Deadline & Runs & Completed & Timeout & Interrupted & Time (s) \\
+Cohort ID & Deadline & Runs & Completed & Timeout & Interrupted & Time (s) \\
 \midrule
-Hall (Sep.~21) & 60~s & 20 & 18 & 2 & 0 & 43.2 \\
-Bridge (Nov.~27) & 90~s & 20 & 7 & 3 & 10 & 41.1 \\
-Corridor (Nov.~27) & 90~s & 8 & 1 & 7 & 0 & 48.9 \\
-Corridor (Nov.~27) & None & 9 & 8 & 0 & 1 & 90.5 \\
+\texttt{DS-H1} (Hall) & 60~s & 20 & 18 & 2 & 0 & 43.2 \\
+\texttt{DS-B1} (Bridge) & 90~s & 20 & 7 & 3 & 10 & 41.1 \\
+\texttt{DS-C1} (Corridor) & 90~s & 8 & 1 & 7 & 0 & 48.9 \\
+\texttt{DS-C1} (Corridor) & None & 9 & 8 & 0 & 1 & 90.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In the retrospectively labeled November~28--29 bridge set (Table~\ref{tab:bridge-subsets}), the operator reported bin passage in $17/20$ retained runs while Nav2 returned completion in $15/20$; excluding three runs whose frames overlap the subsequent sunlight model export gives $15/17$ passages and $13/17$ completions ($13/15$ and $11/15$ for the original model directory alone). On Palgakjeong Hall (Nov.~29--30), Nav2 completed $20/20$ original-model runs (median $33.8\text{ s}$) and $1/1$ sunlight-model run; in two live observed November~30 runs, the robot passed the wheeled lectern in both runs---without contact or intervention in run~01 (Nav2 succeeded in $34.3\text{ s}$, unassessable for physical arrival without an endpoint survey) and with unverified contact status followed by a right veer and operator interruption in run~02 ($129.6\text{ s}$, $8.51\m$ odom, composite failure; neither endpoint surveyed; Online Resource~1, Fig.~S11).
+In the retrospectively labeled \texttt{DS-B2} bridge set (Table~\ref{tab:bridge-subsets}), the operator reported bin passage in $17/20$ retained runs while Nav2 returned completion in $15/20$; excluding three runs whose frames overlap the subsequent sunlight model export gives $15/17$ passages and $13/17$ completions ($13/15$ and $11/15$ for the original model directory alone). Across Palgakjeong Hall (\texttt{DS-H2} and \texttt{DS-H3}), Nav2 completed $20/20$ original-model runs (median $33.8\text{ s}$) and $1/1$ sunlight-model run in \texttt{DS-H2}; in the two live observed \texttt{DS-H3} runs, the robot passed the wheeled lectern in both runs---without contact or intervention in run~01 (Nav2 succeeded in $34.3\text{ s}$, unassessable for physical arrival without an endpoint survey) and with unverified contact status followed by a right veer and operator interruption in run~02 ($129.6\text{ s}$, $8.51\m$ odom, composite failure; neither endpoint surveyed; Online Resource~1, Fig.~S11).
 
 \begin{table}[htbp]
-\caption{Operator-reported bin passage versus Nav2 completion on retained November~28--29 bridge runs.}\label{tab:bridge-subsets}
+\caption{Operator-reported bin passage versus Nav2 completion on retained \texttt{DS-B2} bridge runs.}\label{tab:bridge-subsets}
 \centering\small
 \begin{tabular}{@{}lrr@{}}
 \toprule
@@ -416,12 +415,12 @@ Original model directory only & 13/15 (86.7\%) & 11/15 (73.3\%) \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:pilot} and Fig.~\ref{fig:chair-scan} link floor-boundary detections directly to recorded Nav2 costmaps and paths: in bridge cart run~02 ($9.923\text{ s}$ and $12.865\text{ s}$, recorded ranges $3.25$--$3.28\m$ and $2.42$--$2.48\m$) and corridor chair run~20 ($13.509\text{ s}$ and $16.208\text{ s}$, $3.33$--$3.79\m$ and $2.79$--$3.01\m$), all 20/20 cart cells and 17/20, 19/19 chair cells within $0.25\m$ of projected returns held inscribed or lethal cost. Across the 17 corridor runs, eight of nine progress failures across five runs triggered a local-costmap clear within $10$--$19\text{ ms}$ followed by resumed forward commands within $40$--$188\text{ ms}$ (e.g., run~20 in Fig.~\ref{fig:class5-recovery}, reducing goal-disk high-cost cells in five of six fully covered clear pairs). In four November~27 bridge runs (01, 03, 06, 07) and corridor run~19 post-cancel diagnostics, wheel odometry integrated nonzero motion ($2.49\m$ over $9.99\text{ s}$ against $0.14\text{ px}$ image motion in bridge~01; $1.75\m, 21.4^\circ$ across 218 constant joint samples in corridor~19), exposing occasional stale-twist odometry faults without ground truth.
+Figure~\ref{fig:pilot} and Fig.~\ref{fig:chair-scan} link floor-boundary detections directly to recorded Nav2 costmaps and paths: in \texttt{DS-B1} cart run~02 ($9.923\text{ s}$ and $12.865\text{ s}$, recorded ranges $3.25$--$3.28\m$ and $2.42$--$2.48\m$) and \texttt{DS-C1} chair run~20 ($13.509\text{ s}$ and $16.208\text{ s}$, $3.33$--$3.79\m$ and $2.79$--$3.01\m$), all 20/20 cart cells and 17/20, 19/19 chair cells within $0.25\m$ of projected returns held inscribed or lethal cost. Across the 17 \texttt{DS-C1} corridor runs, eight of nine progress failures across five runs triggered a local-costmap clear within $10$--$19\text{ ms}$ followed by resumed forward commands within $40$--$188\text{ ms}$ (e.g., run~20 in Fig.~\ref{fig:class5-recovery}, reducing goal-disk high-cost cells in five of six fully covered clear pairs). In four \texttt{DS-B1} bridge runs (01, 03, 06, 07) and \texttt{DS-C1} corridor run~19 post-cancel diagnostics, wheel odometry integrated nonzero motion ($2.49\m$ over $9.99\text{ s}$ against $0.14\text{ px}$ image motion in \texttt{DS-B1} run~01; $1.75\m, 21.4^\circ$ across 218 constant joint samples in \texttt{DS-C1} run~19), exposing occasional stale-twist odometry faults without ground truth.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.84\linewidth]{bridge_session_examples.pdf}
-  \caption{Completed November~27 bridge runs: (a--c) open-frame cart (run~02, 38.86~s completion) and (d--f) bin (run~08, 47.16~s completion) in relative wheel odometry}
+  \caption{Completed \texttt{DS-B1} bridge runs: (a--c) open-frame cart (run~02, 38.86~s completion) and (d--f) bin (run~08, 47.16~s completion) in relative wheel odometry}
   \label{fig:pilot}
 \end{figure}
 
@@ -440,7 +439,7 @@ Figure~\ref{fig:pilot} and Fig.~\ref{fig:chair-scan} link floor-boundary detecti
 \end{figure}
 
 \paragraph{Pre-cancellation forensics in the two bridge contact runs.}
-In both November~28--29 bridge contacts, the bin had exited live near-field V-LiDAR geometry before intervention while final motion relied on retained costmaps and wheel odometry. In \texttt{c\_bridge\_04} ($40.02\text{ s}$), the bin completely exited the $\pm31.5^\circ$ camera FOV $4.51\text{ s}$ prior to cancellation while odometry integrated $+1.28\m$ under forward commands; $66$ of $68$ scans in the strictly pre-cancellation $[-8.0, 0.0]\text{ s}$ window carried background $>10\m$ returns with zero direct $>10\m \to \le5\m$ jumps in $[-10.0, 0.0]\text{ s}$, yet the costmap $18\text{ ms}$ before cancellation retained 1,263 inscribed and 193 lethal cells. In \texttt{c\_bridge\_19} ($25.75\text{ s}$), the bin's bottom edge clipped beneath row $255$ as the robot approached $+0.25\m$ over the final $3.37\text{ s}$; per-frame minimum valid ranges (within $+6.5^\circ$ to $+16.5^\circ$) remained pinned at $2.19$--$2.27\m$ (matching the Eq.~\eqref{eq:ground-range} $y=255$ lower bounds of $2.191$--$2.274\m$) instead of shrinking, while the costmap $39\text{ ms}$ before intervention still held 1,531 inscribed and 280 lethal cells.
+In both \texttt{DS-B2} bridge contacts, the bin had exited live near-field V-LiDAR geometry before intervention while final motion relied on retained costmaps and wheel odometry. In \texttt{c\_bridge\_04} ($40.02\text{ s}$), the bin completely exited the $\pm31.5^\circ$ camera FOV $4.51\text{ s}$ prior to cancellation while odometry integrated $+1.28\m$ under forward commands; $66$ of $68$ scans in the strictly pre-cancellation $[-8.0, 0.0]\text{ s}$ window carried background $>10\m$ returns with zero direct $>10\m \to \le5\m$ jumps in $[-10.0, 0.0]\text{ s}$, yet the costmap $18\text{ ms}$ before cancellation retained 1,263 inscribed and 193 lethal cells. In \texttt{c\_bridge\_19} ($25.75\text{ s}$), the bin's bottom edge clipped beneath row $255$ as the robot approached $+0.25\m$ over the final $3.37\text{ s}$; per-frame minimum valid ranges (within $+6.5^\circ$ to $+16.5^\circ$) remained pinned at $2.19$--$2.27\m$ (matching the Eq.~\eqref{eq:ground-range} $y=255$ lower bounds of $2.191$--$2.274\m$) instead of shrinking, while the costmap $39\text{ ms}$ before intervention still held 1,531 inscribed and 280 lethal cells.
 
 \FloatBarrier
 \section{Discussion}\label{sec:discussion}
@@ -460,7 +459,7 @@ Switching the nominal origin between \texttt{base\_link} and logged \texttt{lida
 V-LiDAR translates monocular floor segmentation into planar virtual scans ($14.22\text{ ms}$ mean OpenVINO FP16 E2E CPU latency, $13.73\text{ ms}$ inference) that populate recorded Nav2 local costmaps and co-occur with logged avoidance paths and recovery clears across corridors, bridges, and halls. Replay and 60-bag audits show pre-filter $0.1$--$10\m$ gating removes far-field EMA carryover lags in the $2.82\m$ band, while in the two runs with operator-reported contact the bin left the horizontal FOV or reached the bottom image row ($2.18\m$) before cancellation. While calibrated flat-target accuracy across baselines and closed-loop A/B arrival rates remain outside the archived dataset, pairing pre-filter range screening with a short-range proximity fallback targets the observed carryover-lag and near-field blind-zone failure modes.
 
 \bmhead{Supplementary information}
-Online Resource~1 (\texttt{ESM\_1.pdf}) provides archived scenes, CPU CDFs, September hall trajectories (Figs.~S3 and S10), pilot odometry and clear diagnostics (Figs.~S4--S9), and Palgakjeong Hall runs (Fig.~S11). Online Resource~2 (\texttt{ESM\_2.zip}) bundles timing (\texttt{bench\_\allowbreak jint\_\allowbreak cpu\_\allowbreak openvino\_\allowbreak e2e.csv} and \texttt{bench\_\allowbreak jint\_\allowbreak cpu\_\allowbreak openvino\_\allowbreak e2e\_\allowbreak frames.csv}), paired filter arrays, active-goal filter and published-scan audits (\texttt{active\_\allowbreak goal\_\allowbreak withheld\_\allowbreak episodes.csv}, \texttt{active\_\allowbreak goal\_\allowbreak marking\_\allowbreak band\_\allowbreak missed.csv}), box annotations, bridge and corridor logs, 60-bag scan audits (\texttt{retained\_\allowbreak field\_\allowbreak scan\_\allowbreak ranges.csv}), contact forensics (\texttt{bridge\_\allowbreak failure\_\allowbreak forensics.csv}), pose sensitivity and nominal stopping tables (\texttt{projection\_\allowbreak pose\_\allowbreak sensitivity.csv}, \texttt{projection\_\allowbreak pitch\_\allowbreak tradeoff.csv}, \texttt{kinematic\_\allowbreak braking\_\allowbreak margins.csv}), and reproduction scripts (\texttt{recompute\_\allowbreak numeric\_\allowbreak supplement.py}, \texttt{audit\_\allowbreak projection\_\allowbreak sensitivity.py}).
+Online Resource~1 (\texttt{ESM\_1.pdf}) provides archived scenes, CPU CDFs, \texttt{DS-H1} hall trajectories (Figs.~S3 and S10), pilot odometry and clear diagnostics (Figs.~S4--S9), and \texttt{DS-H3} Palgakjeong Hall runs (Fig.~S11). Online Resource~2 (\texttt{ESM\_2.zip}) bundles timing (\texttt{bench\_\allowbreak jint\_\allowbreak cpu\_\allowbreak openvino\_\allowbreak e2e.csv} and \texttt{bench\_\allowbreak jint\_\allowbreak cpu\_\allowbreak openvino\_\allowbreak e2e\_\allowbreak frames.csv}), paired filter arrays, active-goal filter and published-scan audits (\texttt{active\_\allowbreak goal\_\allowbreak withheld\_\allowbreak episodes.csv}, \texttt{active\_\allowbreak goal\_\allowbreak marking\_\allowbreak band\_\allowbreak missed.csv}), box annotations, bridge and corridor logs, 60-bag scan audits (\texttt{retained\_\allowbreak field\_\allowbreak scan\_\allowbreak ranges.csv}), contact forensics (\texttt{bridge\_\allowbreak failure\_\allowbreak forensics.csv}), pose sensitivity and nominal stopping tables (\texttt{projection\_\allowbreak pose\_\allowbreak sensitivity.csv}, \texttt{projection\_\allowbreak pitch\_\allowbreak tradeoff.csv}, \texttt{kinematic\_\allowbreak braking\_\allowbreak margins.csv}), and reproduction scripts (\texttt{recompute\_\allowbreak numeric\_\allowbreak supplement.py}, \texttt{audit\_\allowbreak projection\_\allowbreak sensitivity.py}).
 
 \bibliography{references}
 
@@ -472,7 +471,7 @@ Online Resource~1 (\texttt{ESM\_1.pdf}) provides archived scenes, CPU CDFs, Sept
 \noindent\textbf{Competing interests.} The authors have no relevant financial or non-financial interests to disclose.
 \pending{R5}{Confirm the competing interests statement with the coauthors.}
 
-\noindent\textbf{Data availability.} Online Resource~2 provides the derived datasets and scripts, including the 60-bag audit, contact forensics, and LUT sensitivity tables. \ifdefined\JINTPairedPairs The editable source archive includes \texttt{paired\_trials.csv}. \fi Retained raw rosbags are available from the corresponding author on request. Original bags are absent for the five November~26 bridge pilots (timestamps, transforms, paired filter arrays, and class-replay counts retained) and for 19 of the 20 November~27 bridge runs (audit, cart-scan, and frame CSVs retained).
+\noindent\textbf{Data availability.} Online Resource~2 provides the derived datasets and scripts, including the 60-bag audit, contact forensics, and LUT sensitivity tables. \ifdefined\JINTPairedPairs The editable source archive includes \texttt{paired\_trials.csv}. \fi Retained raw rosbags are available from the corresponding author on request. Original bags are absent for the five bridge pilots in \texttt{DS-P1} (timestamps, transforms, paired filter arrays, and class-replay counts retained) and for 19 of the 20 runs in \texttt{DS-B1} (audit, cart-scan, and frame CSVs retained).
 \pending{R6}{Confirm the corresponding-author access terms for the underlying recordings before submission.}
 
 \noindent\textbf{Author contributions.} All authors contributed equally to this work.
