@@ -48,6 +48,7 @@ TRIAL_CSVS = (
     "retained_field_scan_ranges.csv", "bridge_failure_forensics.csv",
     "projection_pose_sensitivity.csv", "projection_pitch_tradeoff.csv", "kinematic_braking_margins.csv",
     "active_goal_withheld_episodes.csv", "active_goal_marking_band_missed.csv",
+    "bench_jint_cpu_openvino_e2e.csv", "bench_jint_cpu_openvino_e2e_frames.csv",
 )
 
 
@@ -454,6 +455,13 @@ bridge two-frame episodes (m05, m28, m37, m91; including both wheeled_blue_bin_b
 returns) and 0/3 corridor two-frame episodes entered 0.1-5.0 m in the published
 scan. Summarized into recomputed_active_goal_filter_audit.csv by
 recompute_numeric_supplement.py; see also audit_withheld_channel_rgb.py.
+
+bench_jint_cpu_openvino_e2e_frames.csv and bench_jint_cpu_openvino_e2e.csv record
+and summarize the 198-frame matched CPU benchmark (PyTorch vs. OpenVINO FP16,
+including pure inference and end-to-end 141-channel LaserScan projection across
+V-LiDAR, MiDaS v2.1 Small, Depth Anything V2 Small relative, and Depth Anything
+V2 Metric Indoor Small under PyTorch 4 / interop 1 / OpenCV 4 threads; rendered
+in Online Resource 1 Fig. S2 and recomputed into recomputed_cpu_openvino_e2e.csv).
 """
 
 

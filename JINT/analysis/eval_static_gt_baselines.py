@@ -1188,6 +1188,9 @@ def export_midas_to_openvino(output_dir: Path, input_hw: tuple[int, int] = (192,
     model = torch.hub.load("intel-isl/MiDaS", "MiDaS_small", trust_repo=True).to("cpu")
     model.eval()
     dummy = torch.randn(1, 3, input_hw[0], input_hw[1], dtype=torch.float32)
+    with torch.no_grad():
+        # Warm up Conv2dSame lazy padding initialization once before TorchScript tracing.
+        _ = model(dummy)
     ov_model = ov.convert_model(model, example_input=dummy)
     xml_path = output_dir / "midas_small.xml"
     ov.save_model(ov_model, str(xml_path), compress_to_fp16=True)

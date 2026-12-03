@@ -195,6 +195,57 @@ def bridge_feedback_figure(bag):
     return figure
 
 
+def cpu_cdf_figure(out_pdf: Path | None = None):
+    """Render Fig. S2 empirical CDF for the 198-frame PyTorch vs OpenVINO FP16 E2E 141ch benchmark."""
+    figure, axis = plt.subplots(figsize=(7.1, 4.9))
+    figure.subplots_adjust(top=.78, bottom=.15, left=.15, right=.94)
+    figure.suptitle("S2. CPU end-to-end processing time across 198 input frames", y=.97, fontsize=14)
+    figure.text(.5, .865, "Two recordings, 198 steady frames per implementation (PyTorch 4, interop 1, OpenCV 4 threads).\n"
+                "End-to-end includes RGB decoding/inference and 141-channel LaserScan projection (log scale).",
+                ha="center", fontsize=9.5)
+    frames_csv = EVIDENCE / "bench_jint_cpu_openvino_e2e_frames.csv"
+    with frames_csv.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    series = (
+        ("V-LiDAR (YOLO11n-seg + 2D LUT)", "OpenVINO FP16", "V-LiDAR (OV FP16 E2E)", BLUE, "-"),
+        ("V-LiDAR (YOLO11n-seg + 2D LUT)", "PyTorch (cpu)", "V-LiDAR (PyTorch E2E)", BLUE, "--"),
+        ("MiDaS v2.1 Small", "OpenVINO FP16", "MiDaS v2.1 Small (OV FP16 E2E)", ORANGE, "-"),
+        ("MiDaS v2.1 Small", "PyTorch (cpu)", "MiDaS v2.1 Small (PyTorch E2E)", ORANGE, "--"),
+        ("Depth Anything V2 Small (relative)", "OpenVINO FP16", "DA-V2 Small rel. (OV FP16 E2E)", "#2a9d8f", "-"),
+        ("Depth Anything V2 Small (relative)", "PyTorch (cpu)", "DA-V2 Small rel. (PyTorch E2E)", "#2a9d8f", "--"),
+        ("Depth Anything V2 Metric Indoor Small", "OpenVINO FP16", "DA-V2 Metric Indoor Small (OV FP16 E2E)", "#6c5ce7", "-"),
+        ("Depth Anything V2 Metric Indoor Small", "PyTorch (cpu)", "DA-V2 Metric Indoor Small (PyTorch E2E)", "#6c5ce7", "--"),
+    )
+    for model_name, backend, label, color, style in series:
+        values = np.sort([float(r["e2e_141ch_ms"]) for r in rows if r["model"] == model_name and r["backend"] == backend])
+        assert len(values) == 198 and np.all(np.isfinite(values) & (values > 0)), (model_name, backend, len(values))
+        axis.step(values, np.arange(1, len(values) + 1) / len(values), where="post", label=label, color=color, ls=style, lw=1.4)
+    axis.set(xscale="log", ylim=(0, 1.05), xlabel="End-to-end 141-ch processing time per RGB frame (ms)",
+             ylabel="Fraction of frames at or below time")
+    axis.grid(color=".90")
+    axis.legend(loc="lower right", fontsize=7.5, framealpha=0.92)
+    if out_pdf is not None:
+        figure.savefig(out_pdf)
+        plt.close(figure)
+        return None
+    return figure
+
+
+def refresh_cpu_page(supplement: Path):
+    """Replace only Page 2 (S2 CPU CDF) in an existing ESM_1.pdf cleanly."""
+    import pymupdf
+
+    with TemporaryDirectory(dir=supplement.parent) as tmp:
+        s2_pdf = Path(tmp) / "s2.pdf"
+        out_pdf = Path(tmp) / "esm1_updated.pdf"
+        cpu_cdf_figure(s2_pdf)
+        with pymupdf.open(supplement) as doc, pymupdf.open(s2_pdf) as s2_doc:
+            doc.delete_page(1)
+            doc.insert_pdf(s2_doc, from_page=0, to_page=0, start_at=1)
+            doc.save(out_pdf, garbage=3, deflate=True)
+        out_pdf.replace(supplement)
+
+
 def supplementary_pages(archive, bags, destination):
     metadata = {**PDF_METADATA, "Title": " ".join(SUPPLEMENT_TITLE.splitlines()),
                 "Author": SUPPLEMENT_AUTHORS, "Subject": f"{SUPPLEMENT_JOURNAL} — Online Resource 1"}
@@ -222,29 +273,7 @@ def supplementary_pages(archive, bags, destination):
         pdf.savefig(figure, dpi=300)
         plt.close(figure)
 
-        figure, axis = plt.subplots(figsize=(7.1, 4.9))
-        figure.subplots_adjust(top=.78, bottom=.15, left=.15, right=.94)
-        figure.suptitle("S2. CPU processing time across archived input frames", y=.97, fontsize=14)
-        figure.text(.5, .865, "Two recordings, 198 frames per implementation after warm-up.\n"
-                    "The horizontal scale is logarithmic. Frame measurements within a recording are correlated.",
-                    ha="center", fontsize=10)
-        runs = []
-        for path in sorted(EVIDENCE.glob("pytorch_comparison_run*.csv")):
-            with path.open(newline="") as stream:
-                runs.extend(list(csv.DictReader(stream))[1:])
-        for column, label, style in (
-            ("vl_openvino_latency_ms", "V-LiDAR (OpenVINO FP16)", "-"),
-            ("vl_latency_ms", "V-LiDAR (PyTorch)", "--"),
-            ("midas_latency_ms", "MiDaS v2.1 Small", "-."),
-            ("da_latency_ms", "Depth Anything V2 Small", ":"),
-        ):
-            values = np.sort([float(row[column]) for row in runs])
-            assert len(values) == 198 and np.all(np.isfinite(values) & (values > 0))
-            axis.step(values, np.arange(1, len(values) + 1) / len(values), where="post", label=label, ls=style)
-        axis.set(xscale="log", ylim=(0, 1.05), xlabel="Processing time per RGB frame (ms)",
-                 ylabel="Fraction of frames at or below time")
-        axis.grid(color=".90")
-        axis.legend(loc="lower right", fontsize=9)
+        figure = cpu_cdf_figure()
         pdf.savefig(figure)
         plt.close(figure)
 
@@ -326,9 +355,14 @@ def main():
     parser.add_argument("--bags", type=Path, default=Path.home() / "data/bags")
     parser.add_argument("--archive", type=Path, default=Path.home() / ".local/share/Trash/files")
     parser.add_argument("--refresh-navigation-pages", action="store_true",
-                        help="preserve archived pages S1-S7 and replace S8-S9 from the figure PDFs")
+                        help="preserve archived pages S1-S7 and replace S8-S11 from the figure PDFs")
+    parser.add_argument("--refresh-cpu-page", action="store_true",
+                        help="preserve all other ESM_1 pages and replace S2 CPU CDF from bench_jint_cpu_openvino_e2e_frames.csv")
     args = parser.parse_args()
     supplement = EVIDENCE / "ESM_1.pdf"
+    if args.refresh_cpu_page:
+        refresh_cpu_page(supplement)
+        return
     with TemporaryDirectory(dir=EVIDENCE) as temporary:
         base = supplement
         if not args.refresh_navigation_pages:

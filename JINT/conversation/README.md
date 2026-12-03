@@ -29,3 +29,4 @@
 | 2026-12-02 | [2026-12-02_codex_checkpoint_handoff.md](2026-12-02_codex_checkpoint_handoff.md) | **Codex 중간 점검 인계 요약**: `408fcf1` 계획 대비 Phase A·§2.4 완료, Phase B 대기(A안), Drive 연동(`1231b05`), 산출물 수치·미결 `R3–R7` 및 검증 명령 정리 |
 | 2026-12-02 | [2026-12-02_codex_independent_review.md](2026-12-02_codex_independent_review.md) | **Codex 초안 3 독립 점검 (`7ff1c51`)**: `c_bridge_14` 발행 `/scan` `4/10` 진입·팔각정 02(`unknown`)·Table 1/2·`§3.1`·`§7`·`sync_drive.sh --dry-run` 정정 지시 |
 | 2026-12-02 | [2026-12-02_v4_section5_resolution.md](2026-12-02_v4_section5_resolution.md) | **초안 4 (`V-lidar초안_4.pdf`) 교정 및 확정 보고**: 5절 1–4번 전수 반영, `ESM_2.zip` 재계산, Drive(`--with-team`)·Git 원격 업로드 완료 |
+| 2026-12-03 | [2026-12-03_v5_openvino_table4_sync.md](2026-12-03_v5_openvino_table4_sync.md) | **초안 5 (`V-lidar초안_5.pdf`) Table 4/E2E 동기화 및 조판 교정 완료**: `031b4a2` NUC 검증·198프레임 PyTorch vs OpenVINO FP16 141ch E2E 벤치마크·`ESM_1` Fig. S2/`ESM_2` 갱신·21쪽 빌드·로컬 커밋 및 Drive 업로드 (`git push` 보류) |

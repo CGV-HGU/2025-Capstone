@@ -35,6 +35,36 @@ def cpu_timing(path):
              "frames_over_100_ms": sum(ms > 100 for ms in samples)} for method, samples in values.items()]
 
 
+def cpu_openvino_e2e(path):
+    """Aggregate matched PyTorch vs OpenVINO FP16 + 141-ch LaserScan E2E benchmark frames."""
+    grouped = defaultdict(lambda: {"infer": [], "e2e": []})
+    for row in csv_rows(path):
+        key = (row["model"], row["backend"], row["input_hw"])
+        grouped[key]["infer"].append(float(row["infer_ms"]))
+        grouped[key]["e2e"].append(float(row["e2e_141ch_ms"]))
+    results = []
+    for (model, backend, input_hw), data in grouped.items():
+        infer = np.asarray(data["infer"], dtype=np.float64)
+        e2e = np.asarray(data["e2e"], dtype=np.float64)
+        results.append({
+            "model": model,
+            "backend": backend,
+            "input_hw": input_hw,
+            "n_steady_frames": len(infer),
+            "infer_mean_ms": round(float(np.mean(infer)), 2),
+            "infer_std_ms": round(float(np.std(infer)), 2),
+            "infer_p50_ms": round(float(np.percentile(infer, 50)), 2),
+            "infer_p95_ms": round(float(np.percentile(infer, 95)), 2),
+            "infer_gt_100ms_frames": int(np.sum(infer > 100.0)),
+            "e2e_141ch_mean_ms": round(float(np.mean(e2e)), 2),
+            "e2e_141ch_std_ms": round(float(np.std(e2e)), 2),
+            "e2e_141ch_p50_ms": round(float(np.percentile(e2e, 50)), 2),
+            "e2e_141ch_p95_ms": round(float(np.percentile(e2e, 95)), 2),
+            "e2e_gt_100ms_frames": int(np.sum(e2e > 100.0)),
+        })
+    return results
+
+
 def scan_timing(path):
     data = defaultdict(lambda: {IMAGE: [], SCAN: []})
     for row in csv_rows(path):
@@ -200,6 +230,8 @@ def main():
     write_rows(directory / "recomputed_bridge_subsets.csv", bridge_subset_counts(directory))
     write_rows(directory / "recomputed_box_approach.csv", box_approach_order(directory / "box_approach_cues.csv"))
     write_rows(directory / "recomputed_cpu_timing.csv", cpu_timing(directory / "cpu_frames.csv"))
+    write_rows(directory / "recomputed_cpu_openvino_e2e.csv",
+               cpu_openvino_e2e(directory / "bench_jint_cpu_openvino_e2e_frames.csv"))
     write_rows(directory / "recomputed_scan_timing.csv", scan_timing(directory / "scan_messages.csv"))
     write_rows(directory / "recomputed_filter_timing.csv", filter_timing(directory))
     write_rows(directory / "recomputed_screening_duration.csv",
