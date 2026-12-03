@@ -31,5 +31,10 @@
 - `ESM_1.pdf`: `render_evidence_figures.py --refresh-cpu-page`로 Page 2 (`Fig. S2`)를 8곡선 E2E 141ch 실측 CDF로 교체 (11쪽 유지).
 - `ESM_2.zip`: `bench_jint_cpu_openvino_e2e.csv`, `bench_jint_cpu_openvino_e2e_frames.csv`, `recomputed_cpu_openvino_e2e.csv` (`recompute_numeric_supplement.py`) 추가 후 `--from-archive` 기반 무결성 재빌드 및 `12`종 `recomputed_*.csv` 전수 일치 검증 완료.
 - `main.tex` / `references.bib`: Abstract, Sect. 2, Sect. 4.2, Sect. 5.2 및 Table 4 (8행), Discussion, Conclusion (`targets the observed carryover-lag and near-field blind-zone failure modes`), Supplementary information 전수 동기화 + `c7420ce` 조판 7건(`\pacsbullet`, `[13] J. Braz.`, 수식 콤마 제거, `140 - lut_channel`, Table 8 그룹 헤더 등) 적용 완료.
-- 빌드 검증: `V-lidar초안_5.pdf` **21쪽**, `Overfull \hbox = 0`, 미해결 참조/인용 `0`, 구버전 수치(`13.49`, `20.18`, `37.32`, `561.39`, `effective 1 thread`) `0`건, 한글 `0`자, `JINT_draft_source.zip` (18개 파일) 및 `JINT_author_review.pdf` (23쪽) 생성 완료.
-- 금지 항목(`cover_letter_draft.md`, `Author contributions`, 신규 참고문헌 편수 추가, `Fig. 1, 8, 9, S11`) 미수정.
+- 빌드 검증: `V-lidar초안_5.pdf` **22쪽** (`[22]` Lucas & Kanade + `Statements and Declarations` 균형 배치), `Overfull \hbox = 0`, 미해결 참조/인용 `0`, 구버전 수치(`13.49`, `20.18`, `37.32`, `561.39`, `effective 1 thread`) `0`건, 한글 `0`자, `JINT_draft_source.zip` (18개 파일) 및 `JINT_author_review.pdf` (23쪽) 생성 완료.
+- 발송 전 최종 보완(7건 일괄 반영, 버전 `_5.pdf` 유지):
+  - `references.bib` + 본문 인용 3건 추가 (`fox1997dynamic` DWA/DWB §3.3 `[20]`, `lucas1981iterative` Lucas–Kanade §4.2 `[22]`, `zhang2023litemono` Lite-Mono §2 `[12]`; 기존 IPM `[17]` Mallot 1991 유지).
+  - §6 Discussion TCO 2문장 추가(물리 2D LiDAR 대비 데이터 구축·재학습·캘리브레이션 유지 비용 트레이드오프).
+  - Table 5 Setup 1 `1066 / 1066` → `1,066 / 1,066` 교정, Table 4 캡션 `mean relative error (%)` 정정, Supplementary `bench_jint_cpu_openvino_e2e_frames.csv` 정식 표기.
+  - `cover_letter_draft.md`: lectern run 02 `unverified contact status` 부기 및 `onsets---directly` 엠대시 수정.
+- 금지 항목(`Author contributions`, `Fig. 1, 8, 9, S11`) 미수정.

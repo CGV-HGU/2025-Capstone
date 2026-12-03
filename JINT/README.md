@@ -1,12 +1,12 @@
 # JINT 원고 · 팀 공유 현황
 
-**12월 11일(금) JINT 투고를 목표로 초안 5(`V-lidar초안_5.pdf`, 21쪽)까지 반영했다.** 기준 브랜치는 `paper/jint-2026-12`다. [교수님 직접 코멘트와 항목별 반영 상태](planning/submission/2026-12-02_professor_feedback.md) · [현재 원고 PDF](V-lidar초안_5.pdf) · [공동저자 검토본(23쪽)](planning/submission/JINT_author_review.pdf) · [제출 파일과 재빌드 방법](planning/submission/2026-12-01_handoff.md#제출-파일과-재빌드)
+**12월 11일(금) JINT 투고를 목표로 초안 5(`V-lidar초안_5.pdf`, 22쪽)까지 반영했다.** 기준 브랜치는 `paper/jint-2026-12`다. [교수님 직접 코멘트와 항목별 반영 상태](planning/submission/2026-12-02_professor_feedback.md) · [현재 원고 PDF](V-lidar초안_5.pdf) · [공동저자 검토본(23쪽)](planning/submission/JINT_author_review.pdf) · [제출 파일과 재빌드 방법](planning/submission/2026-12-01_handoff.md#제출-파일과-재빌드)
 
 다음 담당자·팀원은 [12월 수정 계획 및 정지 실험 프로토콜](planning/2026-12-02_revision_plan.md)과 [정지 15배치 기록표](planning/field/screening_ab/static_log.csv)에서 교수님 요청 반영 내역, 정지 표적 15배치 측정·분석 방법, 실측 확보 여부에 따른 마감 절차를 확인한다.
 
 **11월 30일 팔각정 현장 실험을 마치고 원고에 반영했다.** 정식 보관한 11/29 주행, 11/30 정지 네 배치와 실제 출발 두 건을 구분한다. 두 현장 주행 모두 강대상을 통과했고 01번만 Nav2를 완료했다(02번은 접촉 여부 미상·우측 이탈 후 개입 취소). [일자별 결과·검증·남은 작업](planning/2026-11-30_plan.md#철수-후-원고-반영)
 
-초안 5는 참고문헌·선언 포함 21쪽(`JINT_author_review.pdf` 23쪽)이며, 198프레임 PyTorch/OpenVINO FP16 및 E2E 141채널 통합 벤치마크(Table 4, Fig. S2, `bench_jint_cpu_openvino_e2e.csv`)와 조판 교정을 반영했다. 이전 판본(`V-lidar초안_1..4.pdf`)은 [수정 내역 아카이브](이전버전/논문수정내역/)에 보관한다. [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
+초안 5는 참고문헌·선언 포함 22쪽(`JINT_author_review.pdf` 23쪽)이며, 198프레임 PyTorch/OpenVINO FP16 및 E2E 141채널 통합 벤치마크(Table 4, Fig. S2, `bench_jint_cpu_openvino_e2e.csv`), TCO 논의, DWA·Lucas–Kanade·Lite-Mono 참고문헌 3편(`22`편)과 조판 교정을 반영했다. 이전 판본(`V-lidar초안_1..4.pdf`)은 [수정 내역 아카이브](이전버전/논문수정내역/)에 보관한다. [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
 
 ## 팀 작업 순서
 
