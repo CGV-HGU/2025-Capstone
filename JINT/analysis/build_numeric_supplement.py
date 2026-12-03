@@ -49,7 +49,8 @@ TRIAL_CSVS = (
     "projection_pose_sensitivity.csv", "projection_pitch_tradeoff.csv", "kinematic_braking_margins.csv",
     "active_goal_withheld_episodes.csv", "active_goal_marking_band_missed.csv",
     "bench_jint_cpu_openvino_e2e.csv", "bench_jint_cpu_openvino_e2e_frames.csv",
-    "floor_class_cohort_check.csv",
+    "floor_class_cohort_check.csv", "bench_jint_cpu_openvino_resources.csv",
+    "floor_segmentation_gt_frames.csv", "floor_segmentation_gt_summary.csv",
 )
 
 
@@ -469,6 +470,16 @@ across 300 sampled frames spanning all six retained RGB cohorts (DS-C1, DS-B2,
 DS-H2, DS-H3, DS-P1, DS-M1; produced by audit_floor_class_cohorts.py for both
 PyTorch best.pt and OpenVINO FP16 best_openvino_model), confirming 300/300 frames
 with class-0 floor detections and 0/300 on class 1.
+
+bench_jint_cpu_openvino_resources.csv records OpenVINO FP16 IR sizes (.xml+.bin),
+isolated subprocess Peak RSS (VmHWM), and 198-frame CPU compute under matched
+4-thread passive OpenMP waiting across V-LiDAR, MiDaS v2.1 Small, DA-V2 Small
+(relative), and DA-V2 Metric Indoor Small.
+
+floor_segmentation_gt_frames.csv and floor_segmentation_gt_summary.csv record
+per-frame and per-cohort IoU, Precision, Recall, and F1 across 36 human-verified
+frames (6 per RGB cohort; ADE20K Mask2Former initial drafts reviewed and refined
+by an author) for both full-frame raw masks and deployed y>=120 scan-band masks.
 """
 
 

@@ -1,0 +1,4268 @@
+{
+  "schema": "vlidar_floor_gt_v2_hitl",
+  "target_grid": [
+    320,
+    256
+  ],
+  "scan_band_y_min_320x256": 120,
+  "prefill_model": "facebook/mask2former-swin-base-IN21k-ade-semantic",
+  "exported_at_iso": "2026-12-03T12:55:37.756Z",
+  "frames": [
+    {
+      "sample_id": "01_DS-C1_nav_class5_01_f0411",
+      "cohort_id": "DS-C1",
+      "bag_name": "nav_class5_01",
+      "frame_index": 411,
+      "file": "images/01_DS-C1_nav_class5_01_f0411.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            594,
+            477
+          ],
+          [
+            580,
+            470
+          ],
+          [
+            544,
+            479
+          ]
+        ],
+        [
+          [
+            30,
+            353
+          ],
+          [
+            95,
+            347
+          ],
+          [
+            100,
+            351
+          ],
+          [
+            113,
+            431
+          ],
+          [
+            113,
+            458
+          ],
+          [
+            101,
+            479
+          ],
+          [
+            121,
+            479
+          ],
+          [
+            122,
+            462
+          ],
+          [
+            125,
+            479
+          ],
+          [
+            504,
+            479
+          ],
+          [
+            501,
+            473
+          ],
+          [
+            389,
+            396
+          ],
+          [
+            374,
+            397
+          ],
+          [
+            354,
+            386
+          ],
+          [
+            346,
+            376
+          ],
+          [
+            343,
+            353
+          ],
+          [
+            323,
+            351
+          ],
+          [
+            277,
+            320
+          ],
+          [
+            262,
+            314
+          ],
+          [
+            243,
+            300
+          ],
+          [
+            237,
+            290
+          ],
+          [
+            205,
+            287
+          ],
+          [
+            185,
+            291
+          ],
+          [
+            147,
+            290
+          ],
+          [
+            143,
+            295
+          ],
+          [
+            111,
+            294
+          ],
+          [
+            95,
+            306
+          ],
+          [
+            61,
+            309
+          ],
+          [
+            63,
+            327
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false,
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "02_DS-C1_nav_class5_01_f1233",
+      "cohort_id": "DS-C1",
+      "bag_name": "nav_class5_01",
+      "frame_index": 1233,
+      "file": "images/02_DS-C1_nav_class5_01_f1233.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            347
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            261,
+            479
+          ],
+          [
+            157,
+            367
+          ],
+          [
+            153,
+            341
+          ],
+          [
+            76.2,
+            338.8
+          ],
+          [
+            61,
+            343
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": true,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "03_DS-C1_nav_class5_10_f0369",
+      "cohort_id": "DS-C1",
+      "bag_name": "nav_class5_10",
+      "frame_index": 369,
+      "file": "images/03_DS-C1_nav_class5_10_f0369.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            60,
+            360
+          ],
+          [
+            39,
+            370
+          ],
+          [
+            0,
+            372
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            47,
+            479
+          ],
+          [
+            49,
+            444
+          ],
+          [
+            55,
+            423
+          ],
+          [
+            51,
+            413
+          ],
+          [
+            65,
+            393
+          ]
+        ],
+        [
+          [
+            54,
+            465
+          ],
+          [
+            54,
+            479
+          ],
+          [
+            182,
+            479
+          ],
+          [
+            179,
+            440
+          ],
+          [
+            185,
+            437
+          ],
+          [
+            185,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            463
+          ],
+          [
+            625,
+            460
+          ],
+          [
+            550,
+            424
+          ],
+          [
+            510,
+            430
+          ],
+          [
+            490,
+            429
+          ],
+          [
+            413,
+            382
+          ],
+          [
+            372,
+            370
+          ],
+          [
+            359,
+            358
+          ],
+          [
+            356,
+            341
+          ],
+          [
+            336,
+            338
+          ],
+          [
+            277,
+            306
+          ],
+          [
+            255,
+            288
+          ],
+          [
+            231,
+            285
+          ],
+          [
+            229,
+            288
+          ],
+          [
+            233,
+            312
+          ],
+          [
+            231,
+            331
+          ],
+          [
+            222,
+            334
+          ],
+          [
+            215,
+            330
+          ],
+          [
+            205,
+            342
+          ],
+          [
+            199,
+            339
+          ],
+          [
+            193,
+            327
+          ],
+          [
+            191,
+            288
+          ],
+          [
+            135,
+            291
+          ],
+          [
+            123,
+            301
+          ],
+          [
+            96,
+            303
+          ],
+          [
+            94,
+            315
+          ],
+          [
+            121,
+            318
+          ],
+          [
+            165,
+            315
+          ],
+          [
+            170,
+            319
+          ],
+          [
+            185,
+            406
+          ],
+          [
+            180,
+            407
+          ],
+          [
+            177,
+            402
+          ],
+          [
+            175,
+            406
+          ],
+          [
+            142,
+            414
+          ],
+          [
+            67,
+            423
+          ],
+          [
+            64,
+            426
+          ],
+          [
+            63,
+            474
+          ],
+          [
+            57,
+            460
+          ]
+        ],
+        [
+          [
+            188,
+            408
+          ],
+          [
+            192,
+            415
+          ],
+          [
+            189,
+            436
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false,
+        false,
+        true
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "04_DS-C1_nav_class5_10_f1107",
+      "cohort_id": "DS-C1",
+      "bag_name": "nav_class5_10",
+      "frame_index": 1107,
+      "file": "images/04_DS-C1_nav_class5_10_f1107.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            460
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            130,
+            479
+          ],
+          [
+            102,
+            470
+          ]
+        ],
+        [
+          [
+            147,
+            477
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            429
+          ],
+          [
+            602,
+            419
+          ],
+          [
+            576,
+            387
+          ],
+          [
+            571,
+            361
+          ],
+          [
+            571,
+            334
+          ],
+          [
+            558,
+            307
+          ],
+          [
+            539,
+            315
+          ],
+          [
+            535,
+            358
+          ],
+          [
+            538,
+            378
+          ],
+          [
+            526,
+            381
+          ],
+          [
+            517,
+            377
+          ],
+          [
+            510,
+            367
+          ],
+          [
+            502,
+            368
+          ],
+          [
+            495,
+            362
+          ],
+          [
+            485,
+            296
+          ],
+          [
+            421,
+            294
+          ],
+          [
+            411,
+            342
+          ],
+          [
+            400,
+            345
+          ],
+          [
+            396,
+            342
+          ],
+          [
+            388,
+            293
+          ],
+          [
+            383,
+            293
+          ],
+          [
+            370,
+            310
+          ],
+          [
+            359,
+            314
+          ],
+          [
+            346,
+            329
+          ],
+          [
+            297,
+            363
+          ],
+          [
+            289,
+            365
+          ],
+          [
+            274,
+            387
+          ],
+          [
+            194,
+            448
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false,
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "05_DS-C1_nav_class5_20_f1135",
+      "cohort_id": "DS-C1",
+      "bag_name": "nav_class5_20",
+      "frame_index": 1135,
+      "file": "images/05_DS-C1_nav_class5_20_f1135.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            464,
+            476
+          ],
+          [
+            439,
+            448
+          ],
+          [
+            434,
+            422
+          ],
+          [
+            322,
+            326
+          ],
+          [
+            316,
+            309
+          ],
+          [
+            282.9,
+            304.3
+          ],
+          [
+            261,
+            306
+          ],
+          [
+            212,
+            312
+          ],
+          [
+            155,
+            311
+          ],
+          [
+            152,
+            316
+          ],
+          [
+            160,
+            322
+          ],
+          [
+            145,
+            328
+          ],
+          [
+            133,
+            326
+          ],
+          [
+            129,
+            319
+          ],
+          [
+            97,
+            318
+          ],
+          [
+            85,
+            338
+          ],
+          [
+            22,
+            373
+          ],
+          [
+            0,
+            374
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            468.2,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": true,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "06_DS-C1_nav_class5_20_f3405",
+      "cohort_id": "DS-C1",
+      "bag_name": "nav_class5_20",
+      "frame_index": 3405,
+      "file": "images/06_DS-C1_nav_class5_20_f3405.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            377
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            120,
+            479
+          ],
+          [
+            113,
+            469
+          ],
+          [
+            52,
+            421
+          ],
+          [
+            11,
+            381
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "07_DS-B2_nav_c_bridge_04_f0329",
+      "cohort_id": "DS-B2",
+      "bag_name": "nav_c_bridge_04",
+      "frame_index": 329,
+      "file": "images/07_DS-B2_nav_c_bridge_04_f0329.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            639,
+            396
+          ],
+          [
+            590,
+            370
+          ],
+          [
+            582,
+            369
+          ],
+          [
+            567,
+            355
+          ],
+          [
+            538,
+            338
+          ],
+          [
+            521,
+            333
+          ],
+          [
+            503,
+            319
+          ],
+          [
+            480,
+            311
+          ],
+          [
+            466,
+            296
+          ],
+          [
+            447,
+            290
+          ],
+          [
+            425,
+            290
+          ],
+          [
+            419,
+            365
+          ],
+          [
+            416,
+            376.2
+          ],
+          [
+            366,
+            376
+          ],
+          [
+            360,
+            362
+          ],
+          [
+            357,
+            307
+          ],
+          [
+            353,
+            295
+          ],
+          [
+            325,
+            297
+          ],
+          [
+            306,
+            307
+          ],
+          [
+            283,
+            313
+          ],
+          [
+            267,
+            326
+          ],
+          [
+            140,
+            397
+          ],
+          [
+            126,
+            419
+          ],
+          [
+            96,
+            423
+          ],
+          [
+            0,
+            475
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": true,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "08_DS-B2_nav_c_bridge_04_f0989",
+      "cohort_id": "DS-B2",
+      "bag_name": "nav_c_bridge_04",
+      "frame_index": 989,
+      "file": "images/08_DS-B2_nav_c_bridge_04_f0989.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            639,
+            342
+          ],
+          [
+            630,
+            333
+          ],
+          [
+            590,
+            311
+          ],
+          [
+            513,
+            311
+          ],
+          [
+            510,
+            337
+          ],
+          [
+            505,
+            333
+          ],
+          [
+            501,
+            311
+          ],
+          [
+            398,
+            318
+          ],
+          [
+            382,
+            334
+          ],
+          [
+            350,
+            341
+          ],
+          [
+            327,
+            357
+          ],
+          [
+            316,
+            374
+          ],
+          [
+            297,
+            381
+          ],
+          [
+            242,
+            417
+          ],
+          [
+            160,
+            479
+          ],
+          [
+            502,
+            479
+          ],
+          [
+            495,
+            390
+          ],
+          [
+            482,
+            359
+          ],
+          [
+            484,
+            350
+          ],
+          [
+            507,
+            338
+          ],
+          [
+            590,
+            338
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "09_DS-B2_nav_c_bridge_14_f0183",
+      "cohort_id": "DS-B2",
+      "bag_name": "nav_c_bridge_14",
+      "frame_index": 183,
+      "file": "images/09_DS-B2_nav_c_bridge_14_f0183.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            639,
+            411
+          ],
+          [
+            617,
+            403
+          ],
+          [
+            532,
+            352
+          ],
+          [
+            511,
+            347
+          ],
+          [
+            478,
+            322
+          ],
+          [
+            456,
+            317
+          ],
+          [
+            429,
+            292
+          ],
+          [
+            426,
+            273
+          ],
+          [
+            409,
+            270
+          ],
+          [
+            392,
+            280
+          ],
+          [
+            385,
+            289
+          ],
+          [
+            390,
+            300
+          ],
+          [
+            385,
+            332
+          ],
+          [
+            384,
+            392
+          ],
+          [
+            371,
+            414
+          ],
+          [
+            356,
+            405
+          ],
+          [
+            322,
+            403
+          ],
+          [
+            314,
+            407
+          ],
+          [
+            309,
+            398
+          ],
+          [
+            311,
+            375
+          ],
+          [
+            304,
+            306
+          ],
+          [
+            301,
+            299
+          ],
+          [
+            277,
+            302
+          ],
+          [
+            248,
+            319
+          ],
+          [
+            230,
+            324
+          ],
+          [
+            197,
+            350
+          ],
+          [
+            136,
+            381
+          ],
+          [
+            28,
+            451
+          ],
+          [
+            0,
+            465
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "10_DS-B2_nav_c_bridge_14_f0549",
+      "cohort_id": "DS-B2",
+      "bag_name": "nav_c_bridge_14",
+      "frame_index": 549,
+      "file": "images/10_DS-B2_nav_c_bridge_14_f0549.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            583,
+            477
+          ],
+          [
+            572,
+            472
+          ],
+          [
+            536,
+            469
+          ],
+          [
+            530,
+            458
+          ],
+          [
+            520,
+            451
+          ],
+          [
+            515,
+            403
+          ],
+          [
+            501,
+            390
+          ],
+          [
+            484,
+            388
+          ],
+          [
+            478,
+            376
+          ],
+          [
+            456,
+            355
+          ],
+          [
+            452,
+            343
+          ],
+          [
+            449,
+            298
+          ],
+          [
+            446,
+            291
+          ],
+          [
+            438,
+            286
+          ],
+          [
+            409,
+            287
+          ],
+          [
+            400,
+            284
+          ],
+          [
+            339,
+            286
+          ],
+          [
+            323,
+            291
+          ],
+          [
+            288,
+            289
+          ],
+          [
+            224,
+            323
+          ],
+          [
+            219,
+            330
+          ],
+          [
+            217,
+            354
+          ],
+          [
+            192,
+            369
+          ],
+          [
+            134,
+            372
+          ],
+          [
+            76,
+            381
+          ],
+          [
+            0,
+            412
+          ],
+          [
+            0,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "11_DS-B2_nav_c_bridge_19_f0145",
+      "cohort_id": "DS-B2",
+      "bag_name": "nav_c_bridge_19",
+      "frame_index": 145,
+      "file": "images/11_DS-B2_nav_c_bridge_19_f0145.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            639,
+            420
+          ],
+          [
+            603,
+            421
+          ],
+          [
+            588,
+            402
+          ],
+          [
+            514,
+            367
+          ],
+          [
+            502,
+            358
+          ],
+          [
+            445,
+            330
+          ],
+          [
+            428,
+            326
+          ],
+          [
+            404,
+            310
+          ],
+          [
+            381,
+            305
+          ],
+          [
+            361,
+            295
+          ],
+          [
+            349,
+            296
+          ],
+          [
+            342,
+            289
+          ],
+          [
+            335,
+            363
+          ],
+          [
+            328,
+            372
+          ],
+          [
+            303,
+            368
+          ],
+          [
+            289,
+            374
+          ],
+          [
+            282,
+            358
+          ],
+          [
+            277,
+            290
+          ],
+          [
+            223,
+            298
+          ],
+          [
+            196,
+            313
+          ],
+          [
+            181,
+            329
+          ],
+          [
+            165,
+            337
+          ],
+          [
+            75,
+            415
+          ],
+          [
+            64,
+            435
+          ],
+          [
+            50,
+            444
+          ],
+          [
+            23,
+            450
+          ],
+          [
+            8,
+            467
+          ],
+          [
+            0,
+            470
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "12_DS-B2_nav_c_bridge_19_f0435",
+      "cohort_id": "DS-B2",
+      "bag_name": "nav_c_bridge_19",
+      "frame_index": 435,
+      "file": "images/12_DS-B2_nav_c_bridge_19_f0435.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            51,
+            339
+          ],
+          [
+            25,
+            348
+          ],
+          [
+            20,
+            362
+          ],
+          [
+            51,
+            362
+          ]
+        ],
+        [
+          [
+            78,
+            296
+          ],
+          [
+            77,
+            317
+          ],
+          [
+            66,
+            327
+          ],
+          [
+            63,
+            366
+          ],
+          [
+            78,
+            375
+          ],
+          [
+            81,
+            386
+          ],
+          [
+            71,
+            413
+          ],
+          [
+            73,
+            432
+          ],
+          [
+            68,
+            441
+          ],
+          [
+            66,
+            479
+          ],
+          [
+            490,
+            479
+          ],
+          [
+            478,
+            467
+          ],
+          [
+            455,
+            458
+          ],
+          [
+            370,
+            396
+          ],
+          [
+            347,
+            390
+          ],
+          [
+            338,
+            375
+          ],
+          [
+            303,
+            346
+          ],
+          [
+            269,
+            338
+          ],
+          [
+            260,
+            322
+          ],
+          [
+            242,
+            307
+          ],
+          [
+            240,
+            292
+          ],
+          [
+            231,
+            282
+          ],
+          [
+            222,
+            279
+          ],
+          [
+            208,
+            283
+          ],
+          [
+            190,
+            277
+          ],
+          [
+            111,
+            280
+          ],
+          [
+            89,
+            287
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false,
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "13_DS-H2_nav_day_light_01_f0268",
+      "cohort_id": "DS-H2",
+      "bag_name": "nav_day_light_01",
+      "frame_index": 268,
+      "file": "images/13_DS-H2_nav_day_light_01_f0268.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            400
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            295
+          ],
+          [
+            487,
+            292
+          ],
+          [
+            484,
+            296
+          ],
+          [
+            487,
+            397
+          ],
+          [
+            484,
+            400
+          ],
+          [
+            475,
+            389
+          ],
+          [
+            434,
+            385
+          ],
+          [
+            424,
+            380
+          ],
+          [
+            423,
+            393
+          ],
+          [
+            418,
+            396
+          ],
+          [
+            412,
+            393
+          ],
+          [
+            407,
+            370
+          ],
+          [
+            407,
+            335
+          ],
+          [
+            411,
+            322
+          ],
+          [
+            409,
+            292
+          ],
+          [
+            312,
+            291
+          ],
+          [
+            269,
+            286
+          ],
+          [
+            265,
+            290
+          ],
+          [
+            265,
+            316
+          ],
+          [
+            258,
+            325
+          ],
+          [
+            206,
+            325
+          ],
+          [
+            179,
+            334
+          ],
+          [
+            168,
+            343
+          ],
+          [
+            112,
+            362
+          ],
+          [
+            103,
+            369
+          ],
+          [
+            14,
+            399
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "14_DS-H2_nav_day_light_01_f0804",
+      "cohort_id": "DS-H2",
+      "bag_name": "nav_day_light_01",
+      "frame_index": 804,
+      "file": "images/14_DS-H2_nav_day_light_01_f0804.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            326
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            333
+          ],
+          [
+            228,
+            328
+          ],
+          [
+            215,
+            324
+          ],
+          [
+            77,
+            320
+          ],
+          [
+            22,
+            329
+          ],
+          [
+            14,
+            325
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "15_DS-H2_nav_day_light_10_f0229",
+      "cohort_id": "DS-H2",
+      "bag_name": "nav_day_light_10",
+      "frame_index": 229,
+      "file": "images/15_DS-H2_nav_day_light_10_f0229.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            388
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            324
+          ],
+          [
+            602,
+            320
+          ],
+          [
+            598,
+            316
+          ],
+          [
+            594,
+            293
+          ],
+          [
+            583,
+            289
+          ],
+          [
+            435,
+            290
+          ],
+          [
+            434,
+            326
+          ],
+          [
+            430,
+            335
+          ],
+          [
+            424,
+            328
+          ],
+          [
+            379,
+            328
+          ],
+          [
+            380,
+            365
+          ],
+          [
+            377,
+            374
+          ],
+          [
+            372,
+            362
+          ],
+          [
+            373,
+            336
+          ],
+          [
+            369,
+            329
+          ],
+          [
+            375,
+            314
+          ],
+          [
+            372,
+            290
+          ],
+          [
+            240,
+            285
+          ],
+          [
+            237,
+            312
+          ],
+          [
+            230,
+            320
+          ],
+          [
+            190,
+            320
+          ],
+          [
+            154,
+            331
+          ],
+          [
+            88,
+            361
+          ],
+          [
+            67,
+            364
+          ],
+          [
+            16,
+            385
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "16_DS-H2_nav_day_light_10_f0687",
+      "cohort_id": "DS-H2",
+      "bag_name": "nav_day_light_10",
+      "frame_index": 687,
+      "file": "images/16_DS-H2_nav_day_light_10_f0687.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            335
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            367
+          ],
+          [
+            472,
+            356
+          ],
+          [
+            420,
+            349
+          ],
+          [
+            418,
+            371
+          ],
+          [
+            412,
+            381
+          ],
+          [
+            398,
+            385
+          ],
+          [
+            354,
+            385
+          ],
+          [
+            339,
+            382
+          ],
+          [
+            331,
+            376
+          ],
+          [
+            325,
+            342
+          ],
+          [
+            90,
+            325
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "17_DS-H2_nav_day_light_21_f0288",
+      "cohort_id": "DS-H2",
+      "bag_name": "nav_day_light_21",
+      "frame_index": 288,
+      "file": "images/17_DS-H2_nav_day_light_21_f0288.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            409
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            293
+          ],
+          [
+            503,
+            292
+          ],
+          [
+            500,
+            301
+          ],
+          [
+            500,
+            319
+          ],
+          [
+            453,
+            322
+          ],
+          [
+            446,
+            326
+          ],
+          [
+            444,
+            333
+          ],
+          [
+            441,
+            328
+          ],
+          [
+            444,
+            297
+          ],
+          [
+            439,
+            290
+          ],
+          [
+            334,
+            289
+          ],
+          [
+            292,
+            285
+          ],
+          [
+            289,
+            310
+          ],
+          [
+            282,
+            319
+          ],
+          [
+            246,
+            318
+          ],
+          [
+            161,
+            358
+          ],
+          [
+            149,
+            360
+          ],
+          [
+            88,
+            388
+          ],
+          [
+            44,
+            392
+          ],
+          [
+            14,
+            400
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "18_DS-H2_nav_day_light_21_f0864",
+      "cohort_id": "DS-H2",
+      "bag_name": "nav_day_light_21",
+      "frame_index": 864,
+      "file": "images/18_DS-H2_nav_day_light_21_f0864.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            639,
+            346
+          ],
+          [
+            571,
+            335
+          ],
+          [
+            497,
+            316
+          ],
+          [
+            413,
+            325
+          ],
+          [
+            233,
+            328
+          ],
+          [
+            0,
+            339
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "19_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0076",
+      "cohort_id": "DS-H3",
+      "bag_name": "vlidar_hall_range_01_check_20261130_164635",
+      "frame_index": 76,
+      "file": "images/19_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0076.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            404
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            305
+          ],
+          [
+            630,
+            306
+          ],
+          [
+            616,
+            319
+          ],
+          [
+            571,
+            317
+          ],
+          [
+            564,
+            301
+          ],
+          [
+            551,
+            292
+          ],
+          [
+            512,
+            288
+          ],
+          [
+            390,
+            288
+          ],
+          [
+            388,
+            363
+          ],
+          [
+            396,
+            377
+          ],
+          [
+            391,
+            382
+          ],
+          [
+            389,
+            394
+          ],
+          [
+            391,
+            438
+          ],
+          [
+            398,
+            451
+          ],
+          [
+            396,
+            459
+          ],
+          [
+            389,
+            459
+          ],
+          [
+            385,
+            446
+          ],
+          [
+            379,
+            444
+          ],
+          [
+            313,
+            445
+          ],
+          [
+            305,
+            449
+          ],
+          [
+            302,
+            457
+          ],
+          [
+            296,
+            456
+          ],
+          [
+            296,
+            429
+          ],
+          [
+            291,
+            421
+          ],
+          [
+            293,
+            405
+          ],
+          [
+            288,
+            373
+          ],
+          [
+            296,
+            365
+          ],
+          [
+            293,
+            290
+          ],
+          [
+            242,
+            288
+          ],
+          [
+            240,
+            311
+          ],
+          [
+            232,
+            319
+          ],
+          [
+            192,
+            321
+          ],
+          [
+            137,
+            351
+          ],
+          [
+            126,
+            361
+          ],
+          [
+            111,
+            365
+          ],
+          [
+            73,
+            385
+          ],
+          [
+            61,
+            397
+          ],
+          [
+            41,
+            396
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "20_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0230",
+      "cohort_id": "DS-H3",
+      "bag_name": "vlidar_hall_range_01_check_20261130_164635",
+      "frame_index": 230,
+      "file": "images/20_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0230.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            404
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            306
+          ],
+          [
+            631,
+            306
+          ],
+          [
+            623,
+            316
+          ],
+          [
+            614,
+            320
+          ],
+          [
+            572,
+            317
+          ],
+          [
+            567,
+            312
+          ],
+          [
+            565,
+            301
+          ],
+          [
+            551,
+            292
+          ],
+          [
+            516,
+            288
+          ],
+          [
+            391,
+            288
+          ],
+          [
+            390,
+            365
+          ],
+          [
+            399,
+            373
+          ],
+          [
+            390,
+            390
+          ],
+          [
+            392,
+            438
+          ],
+          [
+            398,
+            450
+          ],
+          [
+            398,
+            458
+          ],
+          [
+            391,
+            461
+          ],
+          [
+            380,
+            445
+          ],
+          [
+            308,
+            447
+          ],
+          [
+            302,
+            459
+          ],
+          [
+            295,
+            457
+          ],
+          [
+            295,
+            429
+          ],
+          [
+            290,
+            422
+          ],
+          [
+            292,
+            403
+          ],
+          [
+            287,
+            373
+          ],
+          [
+            295,
+            365
+          ],
+          [
+            293,
+            289
+          ],
+          [
+            243,
+            288
+          ],
+          [
+            241,
+            312
+          ],
+          [
+            235,
+            318
+          ],
+          [
+            191,
+            321
+          ],
+          [
+            165,
+            338
+          ],
+          [
+            137,
+            350
+          ],
+          [
+            123,
+            363
+          ],
+          [
+            114,
+            364
+          ],
+          [
+            73,
+            385
+          ],
+          [
+            62,
+            397
+          ],
+          [
+            38,
+            397
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "21_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0384",
+      "cohort_id": "DS-H3",
+      "bag_name": "vlidar_hall_range_01_check_20261130_164635",
+      "frame_index": 384,
+      "file": "images/21_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0384.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            404
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            305
+          ],
+          [
+            630,
+            305
+          ],
+          [
+            615,
+            319
+          ],
+          [
+            581,
+            319
+          ],
+          [
+            568,
+            312
+          ],
+          [
+            561,
+            297
+          ],
+          [
+            546,
+            291
+          ],
+          [
+            391,
+            288
+          ],
+          [
+            390,
+            362
+          ],
+          [
+            399,
+            372
+          ],
+          [
+            390,
+            387
+          ],
+          [
+            392,
+            438
+          ],
+          [
+            398,
+            450
+          ],
+          [
+            395,
+            461
+          ],
+          [
+            386,
+            457
+          ],
+          [
+            384,
+            447
+          ],
+          [
+            380,
+            445
+          ],
+          [
+            311,
+            446
+          ],
+          [
+            302,
+            459
+          ],
+          [
+            294,
+            457
+          ],
+          [
+            295,
+            431
+          ],
+          [
+            289,
+            422
+          ],
+          [
+            291,
+            399
+          ],
+          [
+            287,
+            372
+          ],
+          [
+            295,
+            363
+          ],
+          [
+            293,
+            289
+          ],
+          [
+            243,
+            287
+          ],
+          [
+            232,
+            316
+          ],
+          [
+            233,
+            328
+          ],
+          [
+            217,
+            348
+          ],
+          [
+            209,
+            344
+          ],
+          [
+            206,
+            322
+          ],
+          [
+            190,
+            323
+          ],
+          [
+            136,
+            351
+          ],
+          [
+            125,
+            361
+          ],
+          [
+            112,
+            364
+          ],
+          [
+            73,
+            385
+          ],
+          [
+            60,
+            397
+          ],
+          [
+            39,
+            396
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "22_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0083",
+      "cohort_id": "DS-H3",
+      "bag_name": "vlidar_hall_range_04_check_20261130_165344",
+      "frame_index": 83,
+      "file": "images/22_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0083.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            403
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            307
+          ],
+          [
+            619,
+            306
+          ],
+          [
+            617,
+            313
+          ],
+          [
+            610,
+            318
+          ],
+          [
+            576,
+            318
+          ],
+          [
+            564,
+            313
+          ],
+          [
+            560,
+            295
+          ],
+          [
+            533,
+            290
+          ],
+          [
+            265,
+            291
+          ],
+          [
+            247,
+            287
+          ],
+          [
+            244,
+            292
+          ],
+          [
+            245,
+            309
+          ],
+          [
+            240,
+            317
+          ],
+          [
+            209,
+            319
+          ],
+          [
+            201,
+            327
+          ],
+          [
+            203,
+            353
+          ],
+          [
+            211,
+            373
+          ],
+          [
+            201,
+            391
+          ],
+          [
+            199,
+            424
+          ],
+          [
+            202,
+            432
+          ],
+          [
+            196,
+            440
+          ],
+          [
+            189,
+            438
+          ],
+          [
+            184,
+            431
+          ],
+          [
+            127,
+            429
+          ],
+          [
+            115,
+            438
+          ],
+          [
+            112,
+            376
+          ],
+          [
+            109,
+            372
+          ],
+          [
+            83,
+            387
+          ],
+          [
+            23,
+            394
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "23_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0251",
+      "cohort_id": "DS-H3",
+      "bag_name": "vlidar_hall_range_04_check_20261130_165344",
+      "frame_index": 251,
+      "file": "images/23_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0251.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            399
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            308
+          ],
+          [
+            622,
+            305
+          ],
+          [
+            608,
+            319
+          ],
+          [
+            576,
+            318
+          ],
+          [
+            563,
+            312
+          ],
+          [
+            560,
+            295
+          ],
+          [
+            528,
+            289
+          ],
+          [
+            267,
+            291
+          ],
+          [
+            246,
+            286
+          ],
+          [
+            245,
+            310
+          ],
+          [
+            240,
+            318
+          ],
+          [
+            209,
+            319
+          ],
+          [
+            202,
+            324
+          ],
+          [
+            203,
+            353
+          ],
+          [
+            210,
+            374
+          ],
+          [
+            201,
+            391
+          ],
+          [
+            199,
+            425
+          ],
+          [
+            202,
+            433
+          ],
+          [
+            197,
+            440
+          ],
+          [
+            190,
+            438
+          ],
+          [
+            184,
+            430
+          ],
+          [
+            127,
+            429
+          ],
+          [
+            115,
+            438
+          ],
+          [
+            112,
+            433
+          ],
+          [
+            110,
+            373
+          ],
+          [
+            83,
+            387
+          ],
+          [
+            64,
+            387
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "24_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0419",
+      "cohort_id": "DS-H3",
+      "bag_name": "vlidar_hall_range_04_check_20261130_165344",
+      "frame_index": 419,
+      "file": "images/24_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0419.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            639,
+            307
+          ],
+          [
+            620,
+            305
+          ],
+          [
+            610,
+            318
+          ],
+          [
+            580,
+            318
+          ],
+          [
+            563,
+            311
+          ],
+          [
+            561,
+            295
+          ],
+          [
+            525,
+            289
+          ],
+          [
+            255,
+            290
+          ],
+          [
+            249,
+            293
+          ],
+          [
+            245,
+            311
+          ],
+          [
+            239,
+            317
+          ],
+          [
+            211,
+            319
+          ],
+          [
+            203,
+            323
+          ],
+          [
+            203,
+            352
+          ],
+          [
+            210,
+            376
+          ],
+          [
+            203,
+            382
+          ],
+          [
+            201,
+            436
+          ],
+          [
+            197,
+            440
+          ],
+          [
+            181,
+            429
+          ],
+          [
+            128,
+            429
+          ],
+          [
+            115,
+            439
+          ],
+          [
+            112,
+            436
+          ],
+          [
+            113,
+            383
+          ],
+          [
+            111,
+            374
+          ],
+          [
+            107,
+            372
+          ],
+          [
+            81,
+            388
+          ],
+          [
+            60,
+            388
+          ],
+          [
+            0,
+            399
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "25_DS-P1_nav_test_11_26_f0629",
+      "cohort_id": "DS-P1",
+      "bag_name": "nav_test_11_26",
+      "frame_index": 629,
+      "file": "images/25_DS-P1_nav_test_11_26_f0629.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            639,
+            408
+          ],
+          [
+            581,
+            383
+          ],
+          [
+            535,
+            369
+          ],
+          [
+            526,
+            359
+          ],
+          [
+            492,
+            357
+          ],
+          [
+            453,
+            335
+          ],
+          [
+            445.1,
+            338.4
+          ],
+          [
+            430,
+            328
+          ],
+          [
+            424,
+            318
+          ],
+          [
+            391,
+            299
+          ],
+          [
+            376,
+            295
+          ],
+          [
+            362,
+            282
+          ],
+          [
+            276,
+            285
+          ],
+          [
+            252,
+            292
+          ],
+          [
+            246,
+            306
+          ],
+          [
+            224,
+            324
+          ],
+          [
+            204.8,
+            323.3
+          ],
+          [
+            202.5,
+            304.8
+          ],
+          [
+            186.2,
+            303.7
+          ],
+          [
+            185,
+            329
+          ],
+          [
+            183,
+            350
+          ],
+          [
+            178,
+            357
+          ],
+          [
+            121,
+            394
+          ],
+          [
+            6,
+            479
+          ],
+          [
+            639,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": true,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "26_DS-P1_nav_test_11_26_f1887",
+      "cohort_id": "DS-P1",
+      "bag_name": "nav_test_11_26",
+      "frame_index": 1887,
+      "file": "images/26_DS-P1_nav_test_11_26_f1887.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            31,
+            350
+          ],
+          [
+            39,
+            399
+          ],
+          [
+            57,
+            466
+          ],
+          [
+            57,
+            479
+          ],
+          [
+            535,
+            479
+          ],
+          [
+            534,
+            443
+          ],
+          [
+            530,
+            435
+          ],
+          [
+            506,
+            419
+          ],
+          [
+            445,
+            420
+          ],
+          [
+            363,
+            357
+          ],
+          [
+            330,
+            335
+          ],
+          [
+            321,
+            334
+          ],
+          [
+            310,
+            315
+          ],
+          [
+            287,
+            302
+          ],
+          [
+            278,
+            289
+          ],
+          [
+            244,
+            285
+          ],
+          [
+            175,
+            289
+          ],
+          [
+            150,
+            295
+          ],
+          [
+            131,
+            295
+          ],
+          [
+            103,
+            310
+          ],
+          [
+            50,
+            307
+          ],
+          [
+            45,
+            314
+          ],
+          [
+            43,
+            340
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "27_DS-P1_nav_test_11_26_f3145",
+      "cohort_id": "DS-P1",
+      "bag_name": "nav_test_11_26",
+      "frame_index": 3145,
+      "file": "images/27_DS-P1_nav_test_11_26_f3145.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            639,
+            446
+          ],
+          [
+            566,
+            382
+          ],
+          [
+            541,
+            374
+          ],
+          [
+            523,
+            340
+          ],
+          [
+            497,
+            321
+          ],
+          [
+            482,
+            305
+          ],
+          [
+            479,
+            296
+          ],
+          [
+            361,
+            296
+          ],
+          [
+            344,
+            301
+          ],
+          [
+            319,
+            299
+          ],
+          [
+            284,
+            318
+          ],
+          [
+            249,
+            318
+          ],
+          [
+            234,
+            310
+          ],
+          [
+            216,
+            312
+          ],
+          [
+            212,
+            330
+          ],
+          [
+            216,
+            344
+          ],
+          [
+            223,
+            351
+          ],
+          [
+            219,
+            358
+          ],
+          [
+            94,
+            413
+          ],
+          [
+            74,
+            427
+          ],
+          [
+            0,
+            458
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "28_DS-P1_nav_trail_1_26_f0458",
+      "cohort_id": "DS-P1",
+      "bag_name": "nav_trail_1_26",
+      "frame_index": 458,
+      "file": "images/28_DS-P1_nav_trail_1_26_f0458.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            521,
+            476
+          ],
+          [
+            499.8,
+            444.7
+          ],
+          [
+            489,
+            442
+          ],
+          [
+            476,
+            448
+          ],
+          [
+            461,
+            436
+          ],
+          [
+            449,
+            409
+          ],
+          [
+            436,
+            392
+          ],
+          [
+            428,
+            367
+          ],
+          [
+            350,
+            280
+          ],
+          [
+            336,
+            268
+          ],
+          [
+            321,
+            264
+          ],
+          [
+            296,
+            266
+          ],
+          [
+            285,
+            279
+          ],
+          [
+            263,
+            291
+          ],
+          [
+            249,
+            308
+          ],
+          [
+            235,
+            310
+          ],
+          [
+            229,
+            321
+          ],
+          [
+            237,
+            357
+          ],
+          [
+            231,
+            401
+          ],
+          [
+            221,
+            410
+          ],
+          [
+            212,
+            393
+          ],
+          [
+            202,
+            387
+          ],
+          [
+            196,
+            423
+          ],
+          [
+            187,
+            440
+          ],
+          [
+            168,
+            450
+          ],
+          [
+            154,
+            448
+          ],
+          [
+            154,
+            433
+          ],
+          [
+            147,
+            419
+          ],
+          [
+            138.8,
+            376
+          ],
+          [
+            150.3,
+            370.8
+          ],
+          [
+            103,
+            446
+          ],
+          [
+            93,
+            447
+          ],
+          [
+            86,
+            430
+          ],
+          [
+            73,
+            429
+          ],
+          [
+            42,
+            452
+          ],
+          [
+            0,
+            472
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            521,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": true,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "29_DS-P1_nav_trail_1_26_f1375",
+      "cohort_id": "DS-P1",
+      "bag_name": "nav_trail_1_26",
+      "frame_index": 1375,
+      "file": "images/29_DS-P1_nav_trail_1_26_f1375.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            522,
+            330
+          ],
+          [
+            514,
+            336
+          ],
+          [
+            517.3,
+            375.7
+          ],
+          [
+            505.8,
+            381.8
+          ],
+          [
+            485.9,
+            385.6
+          ],
+          [
+            466.8,
+            394.1
+          ],
+          [
+            531.1,
+            466
+          ],
+          [
+            532,
+            378
+          ],
+          [
+            532,
+            337
+          ]
+        ],
+        [
+          [
+            526,
+            458
+          ],
+          [
+            531,
+            443
+          ],
+          [
+            528,
+            424
+          ],
+          [
+            522,
+            419
+          ],
+          [
+            510,
+            438
+          ],
+          [
+            481,
+            413
+          ],
+          [
+            471,
+            397
+          ],
+          [
+            476,
+            389
+          ],
+          [
+            486,
+            387
+          ],
+          [
+            445,
+            378
+          ],
+          [
+            441.5,
+            361.9
+          ],
+          [
+            443,
+            335.1
+          ],
+          [
+            403.2,
+            332
+          ],
+          [
+            360,
+            291
+          ],
+          [
+            344,
+            281
+          ],
+          [
+            335,
+            281
+          ],
+          [
+            330,
+            267
+          ],
+          [
+            291,
+            270
+          ],
+          [
+            278,
+            275
+          ],
+          [
+            109,
+            409
+          ],
+          [
+            96,
+            423
+          ],
+          [
+            98,
+            427
+          ],
+          [
+            90,
+            441
+          ],
+          [
+            92,
+            465
+          ],
+          [
+            89,
+            479
+          ],
+          [
+            536,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false,
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": true,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "30_DS-P1_nav_trail_1_26_f2292",
+      "cohort_id": "DS-P1",
+      "bag_name": "nav_trail_1_26",
+      "frame_index": 2292,
+      "file": "images/30_DS-P1_nav_trail_1_26_f2292.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            286
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            421,
+            479
+          ],
+          [
+            421,
+            404
+          ],
+          [
+            415,
+            396
+          ],
+          [
+            169,
+            441
+          ],
+          [
+            153,
+            427
+          ],
+          [
+            76,
+            328
+          ],
+          [
+            65,
+            321
+          ],
+          [
+            30,
+            282
+          ],
+          [
+            22,
+            280
+          ],
+          [
+            16,
+            289
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "31_DS-M1_vlidar_run01_f0339",
+      "cohort_id": "DS-M1",
+      "bag_name": "vlidar_run01",
+      "frame_index": 339,
+      "file": "images/31_DS-M1_vlidar_run01_f0339.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            367
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            321
+          ],
+          [
+            539,
+            302
+          ],
+          [
+            532,
+            303
+          ],
+          [
+            524,
+            311
+          ],
+          [
+            487,
+            310
+          ],
+          [
+            478,
+            301
+          ],
+          [
+            477,
+            285
+          ],
+          [
+            214,
+            287
+          ],
+          [
+            200,
+            279
+          ],
+          [
+            189,
+            278
+          ],
+          [
+            184,
+            282
+          ],
+          [
+            183,
+            306
+          ],
+          [
+            177,
+            311
+          ],
+          [
+            126,
+            316
+          ],
+          [
+            74,
+            342
+          ]
+        ],
+        [
+          [
+            310,
+            307
+          ],
+          [
+            338,
+            306
+          ],
+          [
+            348,
+            315
+          ],
+          [
+            348,
+            353
+          ],
+          [
+            343,
+            357
+          ],
+          [
+            310,
+            358
+          ],
+          [
+            304,
+            352
+          ],
+          [
+            305,
+            315
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false,
+        true
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "32_DS-M1_vlidar_run01_f1017",
+      "cohort_id": "DS-M1",
+      "bag_name": "vlidar_run01",
+      "frame_index": 1017,
+      "file": "images/32_DS-M1_vlidar_run01_f1017.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            639,
+            379
+          ],
+          [
+            525,
+            348
+          ],
+          [
+            520,
+            383
+          ],
+          [
+            513,
+            390
+          ],
+          [
+            470,
+            393
+          ],
+          [
+            444,
+            388
+          ],
+          [
+            424,
+            377
+          ],
+          [
+            418,
+            320
+          ],
+          [
+            375,
+            306
+          ],
+          [
+            0,
+            319
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "33_DS-M1_vlidar_run01_f1695",
+      "cohort_id": "DS-M1",
+      "bag_name": "vlidar_run01",
+      "frame_index": 1695,
+      "file": "images/33_DS-M1_vlidar_run01_f1695.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            358
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            375
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "34_DS-M1_vlidar_run02_f0258",
+      "cohort_id": "DS-M1",
+      "bag_name": "vlidar_run02",
+      "frame_index": 258,
+      "file": "images/34_DS-M1_vlidar_run02_f0258.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            324
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            351
+          ],
+          [
+            595,
+            344
+          ],
+          [
+            467,
+            311
+          ],
+          [
+            368,
+            311
+          ],
+          [
+            358,
+            304
+          ],
+          [
+            357,
+            287
+          ],
+          [
+            73,
+            291
+          ],
+          [
+            64,
+            285
+          ],
+          [
+            30,
+            284
+          ],
+          [
+            26,
+            286
+          ],
+          [
+            24,
+            319
+          ],
+          [
+            19,
+            323
+          ]
+        ],
+        [
+          [
+            195,
+            316
+          ],
+          [
+            198,
+            320
+          ],
+          [
+            197,
+            373
+          ],
+          [
+            147,
+            378
+          ],
+          [
+            143,
+            373
+          ],
+          [
+            142,
+            327
+          ],
+          [
+            154,
+            316
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false,
+        true
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "35_DS-M1_vlidar_run02_f0776",
+      "cohort_id": "DS-M1",
+      "bag_name": "vlidar_run02",
+      "frame_index": 776,
+      "file": "images/35_DS-M1_vlidar_run02_f0776.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            0,
+            312
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ],
+          [
+            639,
+            331
+          ],
+          [
+            581,
+            319
+          ],
+          [
+            154,
+            313
+          ],
+          [
+            135,
+            297
+          ],
+          [
+            60,
+            297
+          ],
+          [
+            50,
+            307
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    },
+    {
+      "sample_id": "36_DS-M1_vlidar_run02_f1293",
+      "cohort_id": "DS-M1",
+      "bag_name": "vlidar_run02",
+      "frame_index": 1293,
+      "file": "images/36_DS-M1_vlidar_run02_f1293.png",
+      "orig_width": 640,
+      "orig_height": 480,
+      "polygons": [
+        [
+          [
+            639,
+            340
+          ],
+          [
+            627,
+            339
+          ],
+          [
+            619,
+            344
+          ],
+          [
+            598,
+            346
+          ],
+          [
+            577,
+            339
+          ],
+          [
+            0,
+            346
+          ],
+          [
+            0,
+            479
+          ],
+          [
+            639,
+            479
+          ]
+        ]
+      ],
+      "hole_flags": [
+        false
+      ],
+      "annotated": true,
+      "edited_by_human": false,
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+    }
+  ]
+}

@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>V-LiDAR Floor GT Inspector &amp; Editor (36 Frames)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --draft: #eab308;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  aside {
+    width: 320px;
+    min-width: 280px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-header h1 {
+    font-size: 15px;
+    margin: 0 0 4px 0;
+  }
+  .sidebar-header p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0;
+  }
+  .progress-bar {
+    height: 6px;
+    background: #0f172a;
+    border-radius: 3px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--ok);
+    width: 0%;
+    transition: width 0.2s;
+  }
+  .frame-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .frame-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 9px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    border: 1px solid transparent;
+    background: rgba(15, 23, 42, 0.45);
+  }
+  .frame-item:hover { border-color: var(--accent); }
+  .frame-item.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent);
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .badge.done { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+  .badge.draft { background: rgba(234, 179, 8, 0.22); color: #fde047; }
+  .badge.todo { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+  .badge.empty { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .toolbar {
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  button, label.btn {
+    background: #334155;
+    color: var(--text);
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  button:hover, label.btn:hover { background: #475569; }
+  button.primary { background: #0284c7; border-color: #0ea5e9; }
+  button.primary:hover { background: #0369a1; }
+  button.ok { background: #15803d; border-color: #22c55e; }
+  button.ok:hover { background: #166534; }
+  button.warn { background: #b45309; border-color: #f59e0b; }
+  button.danger { background: #991b1b; border-color: #ef4444; }
+  button.mode-active { background: #7c3aed; border-color: #a78bfa; }
+  .spacer { flex: 1; }
+  .status-strip {
+    padding: 6px 12px;
+    background: #0b1120;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .status-strip strong { color: var(--text); }
+
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #020617;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage {
+    position: relative;
+    transform-origin: 0 0;
+  }
+  .stage img {
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+  .stage canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .help-footer {
+    padding: 6px 12px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="sidebar-header">
+    <h1>Floor GT Inspector &amp; Editor</h1>
+    <p id="progressText">0 / 36 human-verified</p>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+  <div class="frame-list" id="frameList"></div>
+</aside>
+
+<main>
+  <div class="toolbar">
+    <button id="prevBtn">&larr; Prev (A)</button>
+    <button id="nextBtn">Next (D) &rarr;</button>
+    <button id="modeEditBtn" class="mode-active">Edit/Drag (E)</button>
+    <button id="modeDrawBtn">Draw New Poly (N)</button>
+    <button id="closePolyBtn" class="primary">Close New Poly (Enter)</button>
+    <button id="undoPtBtn">Undo Pt (Z)</button>
+    <button id="delPolyBtn" class="danger">Delete Poly</button>
+    <button id="resetDraftBtn">Reset AI Draft</button>
+    <button id="markEmptyBtn" class="warn">No-Floor</button>
+    <button id="confirmBtn" class="ok">Confirm &amp; Next (Space)</button>
+    <button id="toggleY120Btn">y=120: ON</button>
+    <button id="zoomInBtn">+</button>
+    <button id="zoomOutBtn">-</button>
+    <button id="zoomResetBtn">Fit (R)</button>
+    <div class="spacer"></div>
+    <label class="btn">Import JSON<input type="file" id="importInput" accept=".json" hidden /></label>
+    <button id="exportBtn" class="ok">Export JSON</button>
+  </div>
+  <div class="status-strip">
+    <span>Sample: <strong id="lblSample">-</strong></span>
+    <span>Cohort: <strong id="lblCohort">-</strong></span>
+    <span>Status: <strong id="lblStatus">DRAFT</strong></span>
+    <span>Polys: <strong id="lblPolys">0</strong></span>
+    <span>Zoom: <strong id="lblZoom">100%</strong></span>
+  </div>
+  <div class="canvas-wrap" id="canvasWrap">
+    <div class="stage" id="stage">
+      <img id="frameImg" alt="Frame" />
+      <canvas id="overlay"></canvas>
+    </div>
+  </div>
+  <div class="help-footer">
+    <strong>Human-in-the-Loop Guide:</strong> Yellow outlines are unverified AI drafts (<code>Mask2Former-ADE20K</code>); green outlines are human-verified.
+    In <strong>Edit/Drag (E)</strong>: drag any vertex to move it, click an edge to add a vertex, right-click a vertex to delete it.
+    Press <strong>Space</strong> to mark verified &amp; jump to next frame. Switch to <strong>Draw New Poly (N)</strong> + <strong>Enter</strong> to add missing floor regions.
+    Zoom with mouse wheel or +/-; Shift+Drag pans. Auto-saved to browser <code>localStorage</code>.
+  </div>
+</main>
+
+<script>
+const FRAMES = [
+  {
+    "sample_num": 1,
+    "sample_id": "01_DS-C1_nav_class5_01_f0411",
+    "cohort_id": "DS-C1",
+    "bag_name": "nav_class5_01",
+    "bag_total_frames": 1645,
+    "frame_index": 411,
+    "timestamp_ns": 1795762182134869296,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/01_DS-C1_nav_class5_01_f0411.png"
+  },
+  {
+    "sample_num": 2,
+    "sample_id": "02_DS-C1_nav_class5_01_f1233",
+    "cohort_id": "DS-C1",
+    "bag_name": "nav_class5_01",
+    "bag_total_frames": 1645,
+    "frame_index": 1233,
+    "timestamp_ns": 1795762230132684849,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/02_DS-C1_nav_class5_01_f1233.png"
+  },
+  {
+    "sample_num": 3,
+    "sample_id": "03_DS-C1_nav_class5_10_f0369",
+    "cohort_id": "DS-C1",
+    "bag_name": "nav_class5_10",
+    "bag_total_frames": 1477,
+    "frame_index": 369,
+    "timestamp_ns": 1795763758579077268,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/03_DS-C1_nav_class5_10_f0369.png"
+  },
+  {
+    "sample_num": 4,
+    "sample_id": "04_DS-C1_nav_class5_10_f1107",
+    "cohort_id": "DS-C1",
+    "bag_name": "nav_class5_10",
+    "bag_total_frames": 1477,
+    "frame_index": 1107,
+    "timestamp_ns": 1795763803703371145,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/04_DS-C1_nav_class5_10_f1107.png"
+  },
+  {
+    "sample_num": 5,
+    "sample_id": "05_DS-C1_nav_class5_20_f1135",
+    "cohort_id": "DS-C1",
+    "bag_name": "nav_class5_20",
+    "bag_total_frames": 4540,
+    "frame_index": 1135,
+    "timestamp_ns": 1795766786231870489,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/05_DS-C1_nav_class5_20_f1135.png"
+  },
+  {
+    "sample_num": 6,
+    "sample_id": "06_DS-C1_nav_class5_20_f3405",
+    "cohort_id": "DS-C1",
+    "bag_name": "nav_class5_20",
+    "bag_total_frames": 4540,
+    "frame_index": 3405,
+    "timestamp_ns": 1795766861903392103,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/06_DS-C1_nav_class5_20_f3405.png"
+  },
+  {
+    "sample_num": 7,
+    "sample_id": "07_DS-B2_nav_c_bridge_04_f0329",
+    "cohort_id": "DS-B2",
+    "bag_name": "nav_c_bridge_04",
+    "bag_total_frames": 1319,
+    "frame_index": 329,
+    "timestamp_ns": 1795849332724593397,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/07_DS-B2_nav_c_bridge_04_f0329.png"
+  },
+  {
+    "sample_num": 8,
+    "sample_id": "08_DS-B2_nav_c_bridge_04_f0989",
+    "cohort_id": "DS-B2",
+    "bag_name": "nav_c_bridge_04",
+    "bag_total_frames": 1319,
+    "frame_index": 989,
+    "timestamp_ns": 1795849354720747609,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/08_DS-B2_nav_c_bridge_04_f0989.png"
+  },
+  {
+    "sample_num": 9,
+    "sample_id": "09_DS-B2_nav_c_bridge_14_f0183",
+    "cohort_id": "DS-B2",
+    "bag_name": "nav_c_bridge_14",
+    "bag_total_frames": 733,
+    "frame_index": 183,
+    "timestamp_ns": 1795930565478127068,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/09_DS-B2_nav_c_bridge_14_f0183.png"
+  },
+  {
+    "sample_num": 10,
+    "sample_id": "10_DS-B2_nav_c_bridge_14_f0549",
+    "cohort_id": "DS-B2",
+    "bag_name": "nav_c_bridge_14",
+    "bag_total_frames": 733,
+    "frame_index": 549,
+    "timestamp_ns": 1795930583142856800,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/10_DS-B2_nav_c_bridge_14_f0549.png"
+  },
+  {
+    "sample_num": 11,
+    "sample_id": "11_DS-B2_nav_c_bridge_19_f0145",
+    "cohort_id": "DS-B2",
+    "bag_name": "nav_c_bridge_19",
+    "bag_total_frames": 580,
+    "frame_index": 145,
+    "timestamp_ns": 1795935185715776497,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/11_DS-B2_nav_c_bridge_19_f0145.png"
+  },
+  {
+    "sample_num": 12,
+    "sample_id": "12_DS-B2_nav_c_bridge_19_f0435",
+    "cohort_id": "DS-B2",
+    "bag_name": "nav_c_bridge_19",
+    "bag_total_frames": 580,
+    "frame_index": 435,
+    "timestamp_ns": 1795935200548859964,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/12_DS-B2_nav_c_bridge_19_f0435.png"
+  },
+  {
+    "sample_num": 13,
+    "sample_id": "13_DS-H2_nav_day_light_01_f0268",
+    "cohort_id": "DS-H2",
+    "bag_name": "nav_day_light_01",
+    "bag_total_frames": 1072,
+    "frame_index": 268,
+    "timestamp_ns": 1795932298925444143,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/13_DS-H2_nav_day_light_01_f0268.png"
+  },
+  {
+    "sample_num": 14,
+    "sample_id": "14_DS-H2_nav_day_light_01_f0804",
+    "cohort_id": "DS-H2",
+    "bag_name": "nav_day_light_01",
+    "bag_total_frames": 1072,
+    "frame_index": 804,
+    "timestamp_ns": 1795932316801284089,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/14_DS-H2_nav_day_light_01_f0804.png"
+  },
+  {
+    "sample_num": 15,
+    "sample_id": "15_DS-H2_nav_day_light_10_f0229",
+    "cohort_id": "DS-H2",
+    "bag_name": "nav_day_light_10",
+    "bag_total_frames": 917,
+    "frame_index": 229,
+    "timestamp_ns": 1795933068507202273,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/15_DS-H2_nav_day_light_10_f0229.png"
+  },
+  {
+    "sample_num": 16,
+    "sample_id": "16_DS-H2_nav_day_light_10_f0687",
+    "cohort_id": "DS-H2",
+    "bag_name": "nav_day_light_10",
+    "bag_total_frames": 917,
+    "frame_index": 687,
+    "timestamp_ns": 1795933090079591016,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/16_DS-H2_nav_day_light_10_f0687.png"
+  },
+  {
+    "sample_num": 17,
+    "sample_id": "17_DS-H2_nav_day_light_21_f0288",
+    "cohort_id": "DS-H2",
+    "bag_name": "nav_day_light_21",
+    "bag_total_frames": 1153,
+    "frame_index": 288,
+    "timestamp_ns": 1795934244902274021,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/17_DS-H2_nav_day_light_21_f0288.png"
+  },
+  {
+    "sample_num": 18,
+    "sample_id": "18_DS-H2_nav_day_light_21_f0864",
+    "cohort_id": "DS-H2",
+    "bag_name": "nav_day_light_21",
+    "bag_total_frames": 1153,
+    "frame_index": 864,
+    "timestamp_ns": 1795934264112393607,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/18_DS-H2_nav_day_light_21_f0864.png"
+  },
+  {
+    "sample_num": 19,
+    "sample_id": "19_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0076",
+    "cohort_id": "DS-H3",
+    "bag_name": "vlidar_hall_range_01_check_20261130_164635",
+    "bag_total_frames": 461,
+    "frame_index": 76,
+    "timestamp_ns": 1796024802425642363,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/19_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0076.png"
+  },
+  {
+    "sample_num": 20,
+    "sample_id": "20_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0230",
+    "cohort_id": "DS-H3",
+    "bag_name": "vlidar_hall_range_01_check_20261130_164635",
+    "bag_total_frames": 461,
+    "frame_index": 230,
+    "timestamp_ns": 1796024807557461659,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/20_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0230.png"
+  },
+  {
+    "sample_num": 21,
+    "sample_id": "21_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0384",
+    "cohort_id": "DS-H3",
+    "bag_name": "vlidar_hall_range_01_check_20261130_164635",
+    "bag_total_frames": 461,
+    "frame_index": 384,
+    "timestamp_ns": 1796024812689174860,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/21_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0384.png"
+  },
+  {
+    "sample_num": 22,
+    "sample_id": "22_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0083",
+    "cohort_id": "DS-H3",
+    "bag_name": "vlidar_hall_range_04_check_20261130_165344",
+    "bag_total_frames": 503,
+    "frame_index": 83,
+    "timestamp_ns": 1796025230013439246,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/22_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0083.png"
+  },
+  {
+    "sample_num": 23,
+    "sample_id": "23_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0251",
+    "cohort_id": "DS-H3",
+    "bag_name": "vlidar_hall_range_04_check_20261130_165344",
+    "bag_total_frames": 503,
+    "frame_index": 251,
+    "timestamp_ns": 1796025235613398632,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/23_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0251.png"
+  },
+  {
+    "sample_num": 24,
+    "sample_id": "24_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0419",
+    "cohort_id": "DS-H3",
+    "bag_name": "vlidar_hall_range_04_check_20261130_165344",
+    "bag_total_frames": 503,
+    "frame_index": 419,
+    "timestamp_ns": 1796025241203267150,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/24_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0419.png"
+  },
+  {
+    "sample_num": 25,
+    "sample_id": "25_DS-P1_nav_test_11_26_f0629",
+    "cohort_id": "DS-P1",
+    "bag_name": "nav_test_11_26",
+    "bag_total_frames": 3774,
+    "frame_index": 629,
+    "timestamp_ns": 1795668628780567454,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/25_DS-P1_nav_test_11_26_f0629.png"
+  },
+  {
+    "sample_num": 26,
+    "sample_id": "26_DS-P1_nav_test_11_26_f1887",
+    "cohort_id": "DS-P1",
+    "bag_name": "nav_test_11_26",
+    "bag_total_frames": 3774,
+    "frame_index": 1887,
+    "timestamp_ns": 1795668670714200033,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/26_DS-P1_nav_test_11_26_f1887.png"
+  },
+  {
+    "sample_num": 27,
+    "sample_id": "27_DS-P1_nav_test_11_26_f3145",
+    "cohort_id": "DS-P1",
+    "bag_name": "nav_test_11_26",
+    "bag_total_frames": 3774,
+    "frame_index": 3145,
+    "timestamp_ns": 1795668712655765606,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/27_DS-P1_nav_test_11_26_f3145.png"
+  },
+  {
+    "sample_num": 28,
+    "sample_id": "28_DS-P1_nav_trail_1_26_f0458",
+    "cohort_id": "DS-P1",
+    "bag_name": "nav_trail_1_26",
+    "bag_total_frames": 2751,
+    "frame_index": 458,
+    "timestamp_ns": 1795672514213825922,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/28_DS-P1_nav_trail_1_26_f0458.png"
+  },
+  {
+    "sample_num": 29,
+    "sample_id": "29_DS-P1_nav_trail_1_26_f1375",
+    "cohort_id": "DS-P1",
+    "bag_name": "nav_trail_1_26",
+    "bag_total_frames": 2751,
+    "frame_index": 1375,
+    "timestamp_ns": 1795672544777681379,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/29_DS-P1_nav_trail_1_26_f1375.png"
+  },
+  {
+    "sample_num": 30,
+    "sample_id": "30_DS-P1_nav_trail_1_26_f2292",
+    "cohort_id": "DS-P1",
+    "bag_name": "nav_trail_1_26",
+    "bag_total_frames": 2751,
+    "frame_index": 2292,
+    "timestamp_ns": 1795672575331210101,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/30_DS-P1_nav_trail_1_26_f2292.png"
+  },
+  {
+    "sample_num": 31,
+    "sample_id": "31_DS-M1_vlidar_run01_f0339",
+    "cohort_id": "DS-M1",
+    "bag_name": "vlidar_run01",
+    "bag_total_frames": 2034,
+    "frame_index": 339,
+    "timestamp_ns": 1790935428279290114,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/31_DS-M1_vlidar_run01_f0339.png"
+  },
+  {
+    "sample_num": 32,
+    "sample_id": "32_DS-M1_vlidar_run01_f1017",
+    "cohort_id": "DS-M1",
+    "bag_name": "vlidar_run01",
+    "bag_total_frames": 2034,
+    "frame_index": 1017,
+    "timestamp_ns": 1790935450878999386,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/32_DS-M1_vlidar_run01_f1017.png"
+  },
+  {
+    "sample_num": 33,
+    "sample_id": "33_DS-M1_vlidar_run01_f1695",
+    "cohort_id": "DS-M1",
+    "bag_name": "vlidar_run01",
+    "bag_total_frames": 2034,
+    "frame_index": 1695,
+    "timestamp_ns": 1790935473486218723,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/33_DS-M1_vlidar_run01_f1695.png"
+  },
+  {
+    "sample_num": 34,
+    "sample_id": "34_DS-M1_vlidar_run02_f0258",
+    "cohort_id": "DS-M1",
+    "bag_name": "vlidar_run02",
+    "bag_total_frames": 1552,
+    "frame_index": 258,
+    "timestamp_ns": 1790936471123716911,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/34_DS-M1_vlidar_run02_f0258.png"
+  },
+  {
+    "sample_num": 35,
+    "sample_id": "35_DS-M1_vlidar_run02_f0776",
+    "cohort_id": "DS-M1",
+    "bag_name": "vlidar_run02",
+    "bag_total_frames": 1552,
+    "frame_index": 776,
+    "timestamp_ns": 1790936488401286027,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/35_DS-M1_vlidar_run02_f0776.png"
+  },
+  {
+    "sample_num": 36,
+    "sample_id": "36_DS-M1_vlidar_run02_f1293",
+    "cohort_id": "DS-M1",
+    "bag_name": "vlidar_run02",
+    "bag_total_frames": 1552,
+    "frame_index": 1293,
+    "timestamp_ns": 1790936505633805828,
+    "orig_width": 640,
+    "orig_height": 480,
+    "y120_orig": 225.0,
+    "file": "images/36_DS-M1_vlidar_run02_f1293.png"
+  }
+];
+const PREFILL = {"01_DS-C1_nav_class5_01_f0411": {"polygons": [[[594.0, 477.0], [580.0, 470.0], [544.0, 479.0]], [[30.0, 353.0], [95.0, 347.0], [100.0, 351.0], [113.0, 431.0], [113.0, 458.0], [101.0, 479.0], [121.0, 479.0], [122.0, 462.0], [125.0, 479.0], [504.0, 479.0], [501.0, 473.0], [389.0, 396.0], [374.0, 397.0], [354.0, 386.0], [346.0, 376.0], [343.0, 353.0], [323.0, 351.0], [277.0, 320.0], [262.0, 314.0], [243.0, 300.0], [237.0, 290.0], [205.0, 287.0], [185.0, 291.0], [147.0, 290.0], [143.0, 295.0], [111.0, 294.0], [95.0, 306.0], [61.0, 309.0], [63.0, 327.0]]], "hole_flags": [false, false]}, "02_DS-C1_nav_class5_01_f1233": {"polygons": [[[0.0, 347.0], [0.0, 479.0], [261.0, 479.0], [157.0, 367.0], [153.0, 341.0], [72.0, 338.0], [61.0, 343.0]]], "hole_flags": [false]}, "03_DS-C1_nav_class5_10_f0369": {"polygons": [[[60.0, 360.0], [39.0, 370.0], [0.0, 372.0], [0.0, 479.0], [47.0, 479.0], [49.0, 444.0], [55.0, 423.0], [51.0, 413.0], [65.0, 393.0]], [[54.0, 465.0], [54.0, 479.0], [182.0, 479.0], [179.0, 440.0], [185.0, 437.0], [185.0, 479.0], [639.0, 479.0], [639.0, 463.0], [625.0, 460.0], [550.0, 424.0], [510.0, 430.0], [490.0, 429.0], [413.0, 382.0], [372.0, 370.0], [359.0, 358.0], [356.0, 341.0], [336.0, 338.0], [277.0, 306.0], [255.0, 288.0], [231.0, 285.0], [229.0, 288.0], [233.0, 312.0], [231.0, 331.0], [222.0, 334.0], [215.0, 330.0], [205.0, 342.0], [199.0, 339.0], [193.0, 327.0], [191.0, 288.0], [135.0, 291.0], [123.0, 301.0], [96.0, 303.0], [94.0, 315.0], [121.0, 318.0], [165.0, 315.0], [170.0, 319.0], [185.0, 406.0], [180.0, 407.0], [177.0, 402.0], [175.0, 406.0], [142.0, 414.0], [67.0, 423.0], [64.0, 426.0], [63.0, 474.0], [57.0, 460.0]], [[188.0, 408.0], [192.0, 415.0], [189.0, 436.0]]], "hole_flags": [false, false, true]}, "04_DS-C1_nav_class5_10_f1107": {"polygons": [[[0.0, 460.0], [0.0, 479.0], [130.0, 479.0], [102.0, 470.0]], [[147.0, 477.0], [639.0, 479.0], [639.0, 429.0], [602.0, 419.0], [576.0, 387.0], [571.0, 361.0], [571.0, 334.0], [558.0, 307.0], [539.0, 315.0], [535.0, 358.0], [538.0, 378.0], [526.0, 381.0], [517.0, 377.0], [510.0, 367.0], [502.0, 368.0], [495.0, 362.0], [485.0, 296.0], [421.0, 294.0], [411.0, 342.0], [400.0, 345.0], [396.0, 342.0], [388.0, 293.0], [383.0, 293.0], [370.0, 310.0], [359.0, 314.0], [346.0, 329.0], [297.0, 363.0], [289.0, 365.0], [274.0, 387.0], [194.0, 448.0]]], "hole_flags": [false, false]}, "05_DS-C1_nav_class5_20_f1135": {"polygons": [[[464.0, 476.0], [439.0, 448.0], [434.0, 422.0], [322.0, 326.0], [316.0, 309.0], [261.0, 306.0], [212.0, 312.0], [155.0, 311.0], [152.0, 316.0], [160.0, 322.0], [145.0, 328.0], [133.0, 326.0], [129.0, 319.0], [97.0, 318.0], [85.0, 338.0], [22.0, 373.0], [0.0, 374.0], [0.0, 479.0], [464.0, 479.0]]], "hole_flags": [false]}, "06_DS-C1_nav_class5_20_f3405": {"polygons": [[[0.0, 377.0], [0.0, 479.0], [120.0, 479.0], [113.0, 469.0], [52.0, 421.0], [11.0, 381.0]]], "hole_flags": [false]}, "07_DS-B2_nav_c_bridge_04_f0329": {"polygons": [[[639.0, 396.0], [590.0, 370.0], [582.0, 369.0], [567.0, 355.0], [538.0, 338.0], [521.0, 333.0], [503.0, 319.0], [480.0, 311.0], [466.0, 296.0], [447.0, 290.0], [425.0, 290.0], [419.0, 365.0], [411.0, 379.0], [366.0, 376.0], [360.0, 362.0], [357.0, 307.0], [353.0, 295.0], [325.0, 297.0], [306.0, 307.0], [283.0, 313.0], [267.0, 326.0], [140.0, 397.0], [126.0, 419.0], [96.0, 423.0], [0.0, 475.0], [0.0, 479.0], [639.0, 479.0]]], "hole_flags": [false]}, "08_DS-B2_nav_c_bridge_04_f0989": {"polygons": [[[639.0, 342.0], [630.0, 333.0], [590.0, 311.0], [513.0, 311.0], [510.0, 337.0], [505.0, 333.0], [501.0, 311.0], [398.0, 318.0], [382.0, 334.0], [350.0, 341.0], [327.0, 357.0], [316.0, 374.0], [297.0, 381.0], [242.0, 417.0], [160.0, 479.0], [502.0, 479.0], [495.0, 390.0], [482.0, 359.0], [484.0, 350.0], [507.0, 338.0], [590.0, 338.0]]], "hole_flags": [false]}, "09_DS-B2_nav_c_bridge_14_f0183": {"polygons": [[[639.0, 411.0], [617.0, 403.0], [532.0, 352.0], [511.0, 347.0], [478.0, 322.0], [456.0, 317.0], [429.0, 292.0], [426.0, 273.0], [409.0, 270.0], [392.0, 280.0], [385.0, 289.0], [390.0, 300.0], [385.0, 332.0], [384.0, 392.0], [371.0, 414.0], [356.0, 405.0], [322.0, 403.0], [314.0, 407.0], [309.0, 398.0], [311.0, 375.0], [304.0, 306.0], [301.0, 299.0], [277.0, 302.0], [248.0, 319.0], [230.0, 324.0], [197.0, 350.0], [136.0, 381.0], [28.0, 451.0], [0.0, 465.0], [0.0, 479.0], [639.0, 479.0]]], "hole_flags": [false]}, "10_DS-B2_nav_c_bridge_14_f0549": {"polygons": [[[583.0, 477.0], [572.0, 472.0], [536.0, 469.0], [530.0, 458.0], [520.0, 451.0], [515.0, 403.0], [501.0, 390.0], [484.0, 388.0], [478.0, 376.0], [456.0, 355.0], [452.0, 343.0], [449.0, 298.0], [446.0, 291.0], [438.0, 286.0], [409.0, 287.0], [400.0, 284.0], [339.0, 286.0], [323.0, 291.0], [288.0, 289.0], [224.0, 323.0], [219.0, 330.0], [217.0, 354.0], [192.0, 369.0], [134.0, 372.0], [76.0, 381.0], [0.0, 412.0], [0.0, 479.0]]], "hole_flags": [false]}, "11_DS-B2_nav_c_bridge_19_f0145": {"polygons": [[[639.0, 420.0], [603.0, 421.0], [588.0, 402.0], [514.0, 367.0], [502.0, 358.0], [445.0, 330.0], [428.0, 326.0], [404.0, 310.0], [381.0, 305.0], [361.0, 295.0], [349.0, 296.0], [342.0, 289.0], [335.0, 363.0], [328.0, 372.0], [303.0, 368.0], [289.0, 374.0], [282.0, 358.0], [277.0, 290.0], [223.0, 298.0], [196.0, 313.0], [181.0, 329.0], [165.0, 337.0], [75.0, 415.0], [64.0, 435.0], [50.0, 444.0], [23.0, 450.0], [8.0, 467.0], [0.0, 470.0], [0.0, 479.0], [639.0, 479.0]]], "hole_flags": [false]}, "12_DS-B2_nav_c_bridge_19_f0435": {"polygons": [[[51.0, 339.0], [25.0, 348.0], [20.0, 362.0], [51.0, 362.0]], [[78.0, 296.0], [77.0, 317.0], [66.0, 327.0], [63.0, 366.0], [78.0, 375.0], [81.0, 386.0], [71.0, 413.0], [73.0, 432.0], [68.0, 441.0], [66.0, 479.0], [490.0, 479.0], [478.0, 467.0], [455.0, 458.0], [370.0, 396.0], [347.0, 390.0], [338.0, 375.0], [303.0, 346.0], [269.0, 338.0], [260.0, 322.0], [242.0, 307.0], [240.0, 292.0], [231.0, 282.0], [222.0, 279.0], [208.0, 283.0], [190.0, 277.0], [111.0, 280.0], [89.0, 287.0]]], "hole_flags": [false, false]}, "13_DS-H2_nav_day_light_01_f0268": {"polygons": [[[0.0, 400.0], [0.0, 479.0], [639.0, 479.0], [639.0, 295.0], [487.0, 292.0], [484.0, 296.0], [487.0, 397.0], [484.0, 400.0], [475.0, 389.0], [434.0, 385.0], [424.0, 380.0], [423.0, 393.0], [418.0, 396.0], [412.0, 393.0], [407.0, 370.0], [407.0, 335.0], [411.0, 322.0], [409.0, 292.0], [312.0, 291.0], [269.0, 286.0], [265.0, 290.0], [265.0, 316.0], [258.0, 325.0], [206.0, 325.0], [179.0, 334.0], [168.0, 343.0], [112.0, 362.0], [103.0, 369.0], [14.0, 399.0]]], "hole_flags": [false]}, "14_DS-H2_nav_day_light_01_f0804": {"polygons": [[[0.0, 326.0], [0.0, 479.0], [639.0, 479.0], [639.0, 333.0], [228.0, 328.0], [215.0, 324.0], [77.0, 320.0], [22.0, 329.0], [14.0, 325.0]]], "hole_flags": [false]}, "15_DS-H2_nav_day_light_10_f0229": {"polygons": [[[0.0, 388.0], [0.0, 479.0], [639.0, 479.0], [639.0, 324.0], [602.0, 320.0], [598.0, 316.0], [594.0, 293.0], [583.0, 289.0], [435.0, 290.0], [434.0, 326.0], [430.0, 335.0], [424.0, 328.0], [379.0, 328.0], [380.0, 365.0], [377.0, 374.0], [372.0, 362.0], [373.0, 336.0], [369.0, 329.0], [375.0, 314.0], [372.0, 290.0], [240.0, 285.0], [237.0, 312.0], [230.0, 320.0], [190.0, 320.0], [154.0, 331.0], [88.0, 361.0], [67.0, 364.0], [16.0, 385.0]]], "hole_flags": [false]}, "16_DS-H2_nav_day_light_10_f0687": {"polygons": [[[0.0, 335.0], [0.0, 479.0], [639.0, 479.0], [639.0, 367.0], [472.0, 356.0], [420.0, 349.0], [418.0, 371.0], [412.0, 381.0], [398.0, 385.0], [354.0, 385.0], [339.0, 382.0], [331.0, 376.0], [325.0, 342.0], [90.0, 325.0]]], "hole_flags": [false]}, "17_DS-H2_nav_day_light_21_f0288": {"polygons": [[[0.0, 409.0], [0.0, 479.0], [639.0, 479.0], [639.0, 293.0], [503.0, 292.0], [500.0, 301.0], [500.0, 319.0], [453.0, 322.0], [446.0, 326.0], [444.0, 333.0], [441.0, 328.0], [444.0, 297.0], [439.0, 290.0], [334.0, 289.0], [292.0, 285.0], [289.0, 310.0], [282.0, 319.0], [246.0, 318.0], [161.0, 358.0], [149.0, 360.0], [88.0, 388.0], [44.0, 392.0], [14.0, 400.0]]], "hole_flags": [false]}, "18_DS-H2_nav_day_light_21_f0864": {"polygons": [[[639.0, 346.0], [571.0, 335.0], [497.0, 316.0], [413.0, 325.0], [233.0, 328.0], [0.0, 339.0], [0.0, 479.0], [639.0, 479.0]]], "hole_flags": [false]}, "19_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0076": {"polygons": [[[0.0, 404.0], [0.0, 479.0], [639.0, 479.0], [639.0, 305.0], [630.0, 306.0], [616.0, 319.0], [571.0, 317.0], [564.0, 301.0], [551.0, 292.0], [512.0, 288.0], [390.0, 288.0], [388.0, 363.0], [396.0, 377.0], [391.0, 382.0], [389.0, 394.0], [391.0, 438.0], [398.0, 451.0], [396.0, 459.0], [389.0, 459.0], [385.0, 446.0], [379.0, 444.0], [313.0, 445.0], [305.0, 449.0], [302.0, 457.0], [296.0, 456.0], [296.0, 429.0], [291.0, 421.0], [293.0, 405.0], [288.0, 373.0], [296.0, 365.0], [293.0, 290.0], [242.0, 288.0], [240.0, 311.0], [232.0, 319.0], [192.0, 321.0], [137.0, 351.0], [126.0, 361.0], [111.0, 365.0], [73.0, 385.0], [61.0, 397.0], [41.0, 396.0]]], "hole_flags": [false]}, "20_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0230": {"polygons": [[[0.0, 404.0], [0.0, 479.0], [639.0, 479.0], [639.0, 306.0], [631.0, 306.0], [623.0, 316.0], [614.0, 320.0], [572.0, 317.0], [567.0, 312.0], [565.0, 301.0], [551.0, 292.0], [516.0, 288.0], [391.0, 288.0], [390.0, 365.0], [399.0, 373.0], [390.0, 390.0], [392.0, 438.0], [398.0, 450.0], [398.0, 458.0], [391.0, 461.0], [380.0, 445.0], [308.0, 447.0], [302.0, 459.0], [295.0, 457.0], [295.0, 429.0], [290.0, 422.0], [292.0, 403.0], [287.0, 373.0], [295.0, 365.0], [293.0, 289.0], [243.0, 288.0], [241.0, 312.0], [235.0, 318.0], [191.0, 321.0], [165.0, 338.0], [137.0, 350.0], [123.0, 363.0], [114.0, 364.0], [73.0, 385.0], [62.0, 397.0], [38.0, 397.0]]], "hole_flags": [false]}, "21_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0384": {"polygons": [[[0.0, 404.0], [0.0, 479.0], [639.0, 479.0], [639.0, 305.0], [630.0, 305.0], [615.0, 319.0], [581.0, 319.0], [568.0, 312.0], [561.0, 297.0], [546.0, 291.0], [391.0, 288.0], [390.0, 362.0], [399.0, 372.0], [390.0, 387.0], [392.0, 438.0], [398.0, 450.0], [395.0, 461.0], [386.0, 457.0], [384.0, 447.0], [380.0, 445.0], [311.0, 446.0], [302.0, 459.0], [294.0, 457.0], [295.0, 431.0], [289.0, 422.0], [291.0, 399.0], [287.0, 372.0], [295.0, 363.0], [293.0, 289.0], [243.0, 287.0], [232.0, 316.0], [233.0, 328.0], [217.0, 348.0], [209.0, 344.0], [206.0, 322.0], [190.0, 323.0], [136.0, 351.0], [125.0, 361.0], [112.0, 364.0], [73.0, 385.0], [60.0, 397.0], [39.0, 396.0]]], "hole_flags": [false]}, "22_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0083": {"polygons": [[[0.0, 403.0], [0.0, 479.0], [639.0, 479.0], [639.0, 307.0], [619.0, 306.0], [617.0, 313.0], [610.0, 318.0], [576.0, 318.0], [564.0, 313.0], [560.0, 295.0], [533.0, 290.0], [265.0, 291.0], [247.0, 287.0], [244.0, 292.0], [245.0, 309.0], [240.0, 317.0], [209.0, 319.0], [201.0, 327.0], [203.0, 353.0], [211.0, 373.0], [201.0, 391.0], [199.0, 424.0], [202.0, 432.0], [196.0, 440.0], [189.0, 438.0], [184.0, 431.0], [127.0, 429.0], [115.0, 438.0], [112.0, 376.0], [109.0, 372.0], [83.0, 387.0], [23.0, 394.0]]], "hole_flags": [false]}, "23_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0251": {"polygons": [[[0.0, 399.0], [0.0, 479.0], [639.0, 479.0], [639.0, 308.0], [622.0, 305.0], [608.0, 319.0], [576.0, 318.0], [563.0, 312.0], [560.0, 295.0], [528.0, 289.0], [267.0, 291.0], [246.0, 286.0], [245.0, 310.0], [240.0, 318.0], [209.0, 319.0], [202.0, 324.0], [203.0, 353.0], [210.0, 374.0], [201.0, 391.0], [199.0, 425.0], [202.0, 433.0], [197.0, 440.0], [190.0, 438.0], [184.0, 430.0], [127.0, 429.0], [115.0, 438.0], [112.0, 433.0], [110.0, 373.0], [83.0, 387.0], [64.0, 387.0]]], "hole_flags": [false]}, "24_DS-H3_vlidar_hall_range_04_check_20261130_165344_f0419": {"polygons": [[[639.0, 307.0], [620.0, 305.0], [610.0, 318.0], [580.0, 318.0], [563.0, 311.0], [561.0, 295.0], [525.0, 289.0], [255.0, 290.0], [249.0, 293.0], [245.0, 311.0], [239.0, 317.0], [211.0, 319.0], [203.0, 323.0], [203.0, 352.0], [210.0, 376.0], [203.0, 382.0], [201.0, 436.0], [197.0, 440.0], [181.0, 429.0], [128.0, 429.0], [115.0, 439.0], [112.0, 436.0], [113.0, 383.0], [111.0, 374.0], [107.0, 372.0], [81.0, 388.0], [60.0, 388.0], [0.0, 399.0], [0.0, 479.0], [639.0, 479.0]]], "hole_flags": [false]}, "25_DS-P1_nav_test_11_26_f0629": {"polygons": [[[639.0, 408.0], [581.0, 383.0], [535.0, 369.0], [526.0, 359.0], [492.0, 357.0], [453.0, 335.0], [433.0, 336.0], [428.0, 332.0], [424.0, 318.0], [391.0, 299.0], [376.0, 295.0], [362.0, 282.0], [276.0, 285.0], [252.0, 292.0], [246.0, 306.0], [224.0, 324.0], [189.0, 324.0], [185.0, 329.0], [183.0, 350.0], [178.0, 357.0], [121.0, 394.0], [6.0, 479.0], [639.0, 479.0]]], "hole_flags": [false]}, "26_DS-P1_nav_test_11_26_f1887": {"polygons": [[[31.0, 350.0], [39.0, 399.0], [57.0, 466.0], [57.0, 479.0], [535.0, 479.0], [534.0, 443.0], [530.0, 435.0], [506.0, 419.0], [445.0, 420.0], [363.0, 357.0], [330.0, 335.0], [321.0, 334.0], [310.0, 315.0], [287.0, 302.0], [278.0, 289.0], [244.0, 285.0], [175.0, 289.0], [150.0, 295.0], [131.0, 295.0], [103.0, 310.0], [50.0, 307.0], [45.0, 314.0], [43.0, 340.0]]], "hole_flags": [false]}, "27_DS-P1_nav_test_11_26_f3145": {"polygons": [[[639.0, 446.0], [566.0, 382.0], [541.0, 374.0], [523.0, 340.0], [497.0, 321.0], [482.0, 305.0], [479.0, 296.0], [361.0, 296.0], [344.0, 301.0], [319.0, 299.0], [284.0, 318.0], [249.0, 318.0], [234.0, 310.0], [216.0, 312.0], [212.0, 330.0], [216.0, 344.0], [223.0, 351.0], [219.0, 358.0], [94.0, 413.0], [74.0, 427.0], [0.0, 458.0], [0.0, 479.0], [639.0, 479.0]]], "hole_flags": [false]}, "28_DS-P1_nav_trail_1_26_f0458": {"polygons": [[[521.0, 476.0], [496.0, 446.0], [489.0, 442.0], [476.0, 448.0], [461.0, 436.0], [449.0, 409.0], [436.0, 392.0], [428.0, 367.0], [350.0, 280.0], [336.0, 268.0], [321.0, 264.0], [296.0, 266.0], [285.0, 279.0], [263.0, 291.0], [249.0, 308.0], [235.0, 310.0], [229.0, 321.0], [237.0, 357.0], [231.0, 401.0], [221.0, 410.0], [212.0, 393.0], [202.0, 387.0], [196.0, 423.0], [187.0, 440.0], [168.0, 450.0], [154.0, 448.0], [154.0, 433.0], [147.0, 419.0], [145.0, 392.0], [141.0, 387.0], [103.0, 446.0], [93.0, 447.0], [86.0, 430.0], [73.0, 429.0], [42.0, 452.0], [0.0, 472.0], [0.0, 479.0], [521.0, 479.0]]], "hole_flags": [false]}, "29_DS-P1_nav_trail_1_26_f1375": {"polygons": [[[522.0, 330.0], [514.0, 336.0], [515.0, 375.0], [498.0, 387.0], [511.0, 390.0], [524.0, 401.0], [532.0, 378.0], [532.0, 337.0]], [[526.0, 458.0], [531.0, 443.0], [528.0, 424.0], [522.0, 419.0], [510.0, 438.0], [481.0, 413.0], [471.0, 397.0], [476.0, 389.0], [486.0, 387.0], [445.0, 378.0], [432.0, 362.0], [432.0, 337.0], [416.0, 344.0], [360.0, 291.0], [344.0, 281.0], [335.0, 281.0], [330.0, 267.0], [291.0, 270.0], [278.0, 275.0], [109.0, 409.0], [96.0, 423.0], [98.0, 427.0], [90.0, 441.0], [92.0, 465.0], [89.0, 479.0], [536.0, 479.0]]], "hole_flags": [false, false]}, "30_DS-P1_nav_trail_1_26_f2292": {"polygons": [[[0.0, 286.0], [0.0, 479.0], [421.0, 479.0], [421.0, 404.0], [415.0, 396.0], [169.0, 441.0], [153.0, 427.0], [76.0, 328.0], [65.0, 321.0], [30.0, 282.0], [22.0, 280.0], [16.0, 289.0]]], "hole_flags": [false]}, "31_DS-M1_vlidar_run01_f0339": {"polygons": [[[0.0, 367.0], [0.0, 479.0], [639.0, 479.0], [639.0, 321.0], [539.0, 302.0], [532.0, 303.0], [524.0, 311.0], [487.0, 310.0], [478.0, 301.0], [477.0, 285.0], [214.0, 287.0], [200.0, 279.0], [189.0, 278.0], [184.0, 282.0], [183.0, 306.0], [177.0, 311.0], [126.0, 316.0], [74.0, 342.0]], [[310.0, 307.0], [338.0, 306.0], [348.0, 315.0], [348.0, 353.0], [343.0, 357.0], [310.0, 358.0], [304.0, 352.0], [305.0, 315.0]]], "hole_flags": [false, true]}, "32_DS-M1_vlidar_run01_f1017": {"polygons": [[[639.0, 379.0], [525.0, 348.0], [520.0, 383.0], [513.0, 390.0], [470.0, 393.0], [444.0, 388.0], [424.0, 377.0], [418.0, 320.0], [375.0, 306.0], [0.0, 319.0], [0.0, 479.0], [639.0, 479.0]]], "hole_flags": [false]}, "33_DS-M1_vlidar_run01_f1695": {"polygons": [[[0.0, 358.0], [0.0, 479.0], [639.0, 479.0], [639.0, 375.0]]], "hole_flags": [false]}, "34_DS-M1_vlidar_run02_f0258": {"polygons": [[[0.0, 324.0], [0.0, 479.0], [639.0, 479.0], [639.0, 351.0], [595.0, 344.0], [467.0, 311.0], [368.0, 311.0], [358.0, 304.0], [357.0, 287.0], [73.0, 291.0], [64.0, 285.0], [30.0, 284.0], [26.0, 286.0], [24.0, 319.0], [19.0, 323.0]], [[195.0, 316.0], [198.0, 320.0], [197.0, 373.0], [147.0, 378.0], [143.0, 373.0], [142.0, 327.0], [154.0, 316.0]]], "hole_flags": [false, true]}, "35_DS-M1_vlidar_run02_f0776": {"polygons": [[[0.0, 312.0], [0.0, 479.0], [639.0, 479.0], [639.0, 331.0], [581.0, 319.0], [154.0, 313.0], [135.0, 297.0], [60.0, 297.0], [50.0, 307.0]]], "hole_flags": [false]}, "36_DS-M1_vlidar_run02_f1293": {"polygons": [[[639.0, 340.0], [627.0, 339.0], [619.0, 344.0], [598.0, 346.0], [577.0, 339.0], [0.0, 346.0], [0.0, 479.0], [639.0, 479.0]]], "hole_flags": [false]}};
+const STORAGE_KEY = "vlidar_hitl_floor_gt_v2";
+
+let annotations = {};
+let currentIdx = 0;
+let mode = "edit"; // "edit" or "draw"
+let activePoly = [];
+let selectedPolyIdx = 0;
+let dragging = null; // { polyIdx, ptIdx }
+let hoverVertex = null; // { polyIdx, ptIdx }
+let hoverEdge = null; // { polyIdx, insertIdx, pt }
+let showY120 = true;
+let scale = 1.0;
+let panX = 0.0;
+let panY = 0.0;
+let isPanning = false;
+let panStartX = 0.0;
+let panStartY = 0.0;
+
+const frameListEl = document.getElementById("frameList");
+const imgEl = document.getElementById("frameImg");
+const canvasEl = document.getElementById("overlay");
+const ctx = canvasEl.getContext("2d");
+const stageEl = document.getElementById("stage");
+const wrapEl = document.getElementById("canvasWrap");
+
+function clonePolys(polys) {
+  return (polys || []).map(p => p.map(([x, y]) => [x, y]));
+}
+
+function loadStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) annotations = JSON.parse(raw) || {};
+  } catch (e) { annotations = {}; }
+
+  for (const f of FRAMES) {
+    const draft = PREFILL[f.sample_id] || { polygons: [], hole_flags: [] };
+    const draftPolys = clonePolys(draft.polygons || []);
+    const draftHoles = (draft.hole_flags || []).slice();
+    if (!annotations[f.sample_id]) {
+      annotations[f.sample_id] = {
+        sample_id: f.sample_id,
+        cohort_id: f.cohort_id,
+        bag_name: f.bag_name,
+        frame_index: f.frame_index,
+        file: f.file,
+        orig_width: f.orig_width,
+        orig_height: f.orig_height,
+        polygons: draftPolys,
+        hole_flags: draftHoles,
+        annotated: false,
+        edited_by_human: false,
+        prefill_source: "facebook/mask2former-swin-base-IN21k-ade-semantic"
+      };
+    }
+  }
+}
+
+function saveStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(annotations));
+  } catch (e) {}
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  document.getElementById("modeEditBtn").classList.toggle("mode-active", mode === "edit");
+  document.getElementById("modeDrawBtn").classList.toggle("mode-active", mode === "draw");
+  canvasEl.style.cursor = mode === "draw" ? "crosshair" : "default";
+}
+
+function updateProgress() {
+  let done = 0;
+  for (const f of FRAMES) {
+    if (annotations[f.sample_id] && annotations[f.sample_id].annotated) done++;
+  }
+  document.getElementById("progressText").textContent = `${done} / ${FRAMES.length} human-verified`;
+  document.getElementById("progressFill").style.width = `${(100 * done / FRAMES.length).toFixed(1)}%`;
+}
+
+function renderSidebar() {
+  frameListEl.innerHTML = "";
+  FRAMES.forEach((f, idx) => {
+    const rec = annotations[f.sample_id];
+    const div = document.createElement("div");
+    div.className = "frame-item" + (idx === currentIdx ? " active" : "");
+    let badgeClass = "todo";
+    let badgeLabel = "EMPTY";
+    if (rec.annotated) {
+      if (rec.polygons.length > 0) {
+        badgeClass = "done";
+        badgeLabel = `OK (${rec.polygons.length})`;
+      } else {
+        badgeClass = "empty";
+        badgeLabel = "NO FLOOR";
+      }
+    } else if (rec.polygons.length > 0) {
+      badgeClass = "draft";
+      badgeLabel = `DRAFT (${rec.polygons.length})`;
+    }
+    div.innerHTML = `<span><strong>${idx + 1}.</strong> ${f.cohort_id} &middot; ${f.bag_name}</span><span class="badge ${badgeClass}">${badgeLabel}</span>`;
+    div.onclick = () => selectFrame(idx);
+    frameListEl.appendChild(div);
+  });
+  updateProgress();
+}
+
+function fitToViewport() {
+  const f = FRAMES[currentIdx];
+  const rect = wrapEl.getBoundingClientRect();
+  const s = Math.min((rect.width - 24) / f.orig_width, (rect.height - 24) / f.orig_height);
+  scale = Math.max(0.25, Math.min(4.0, s));
+  panX = Math.max(0, (rect.width - f.orig_width * scale) / 2);
+  panY = Math.max(0, (rect.height - f.orig_height * scale) / 2);
+  applyTransform();
+}
+
+function applyTransform() {
+  stageEl.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+  document.getElementById("lblZoom").textContent = `${Math.round(scale * 100)}%`;
+}
+
+function selectFrame(idx) {
+  activePoly = [];
+  dragging = null;
+  hoverVertex = null;
+  hoverEdge = null;
+  currentIdx = (idx + FRAMES.length) % FRAMES.length;
+  const f = FRAMES[currentIdx];
+  const rec = annotations[f.sample_id];
+  selectedPolyIdx = Math.max(0, rec.polygons.length - 1);
+  setMode(rec.polygons.length > 0 ? "edit" : "draw");
+
+  imgEl.src = f.file;
+  canvasEl.width = f.orig_width;
+  canvasEl.height = f.orig_height;
+  stageEl.style.width = `${f.orig_width}px`;
+  stageEl.style.height = `${f.orig_height}px`;
+  document.getElementById("lblSample").textContent = f.sample_id;
+  document.getElementById("lblCohort").textContent = f.cohort_id;
+  imgEl.onload = () => { fitToViewport(); draw(); };
+  fitToViewport();
+  renderSidebar();
+  draw();
+}
+
+function getCanvasCoords(ev) {
+  const rect = canvasEl.getBoundingClientRect();
+  const x = Math.max(0, Math.min(canvasEl.width - 1, (ev.clientX - rect.left) / scale));
+  const y = Math.max(0, Math.min(canvasEl.height - 1, (ev.clientY - rect.top) / scale));
+  return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+}
+
+function findHitVertex(pt, tolScreenPx = 10) {
+  const tol = tolScreenPx / scale;
+  const rec = annotations[FRAMES[currentIdx].sample_id];
+  let best = null;
+  let bestD = tol;
+  rec.polygons.forEach((poly, pIdx) => {
+    poly.forEach(([vx, vy], vIdx) => {
+      const d = Math.hypot(pt[0] - vx, pt[1] - vy);
+      if (d <= bestD) { bestD = d; best = { polyIdx: pIdx, ptIdx: vIdx }; }
+    });
+  });
+  return best;
+}
+
+function distPointToSeg(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const len2 = dx * dx + dy * dy;
+  if (len2 === 0) return { dist: Math.hypot(p[0] - a[0], p[1] - a[1]), proj: a };
+  let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2;
+  t = Math.max(0, Math.min(1, t));
+  const px = a[0] + t * dx, py = a[1] + t * dy;
+  return { dist: Math.hypot(p[0] - px, p[1] - py), proj: [Math.round(px * 10) / 10, Math.round(py * 10) / 10] };
+}
+
+function findHitEdge(pt, tolScreenPx = 8) {
+  const tol = tolScreenPx / scale;
+  const rec = annotations[FRAMES[currentIdx].sample_id];
+  let best = null;
+  let bestD = tol;
+  rec.polygons.forEach((poly, pIdx) => {
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      const res = distPointToSeg(pt, a, b);
+      if (res.dist <= bestD) {
+        bestD = res.dist;
+        best = { polyIdx: pIdx, insertIdx: i + 1, pt: res.proj };
+      }
+    }
+  });
+  return best;
+}
+
+function draw() {
+  const f = FRAMES[currentIdx];
+  const rec = annotations[f.sample_id];
+  ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+
+  if (showY120) {
+    const yLine = f.y120_orig;
+    ctx.save();
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
+    ctx.lineWidth = Math.max(1.5, 2.0 / scale);
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(0, yLine);
+    ctx.lineTo(canvasEl.width, yLine);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(250, 204, 21, 0.95)";
+    ctx.font = `${Math.max(12, Math.round(13 / scale))}px sans-serif`;
+    ctx.fillText(`scan-band top (y=120 @ 320x256 -> y=${yLine.toFixed(1)})`, 8, yLine - 6);
+    ctx.restore();
+  }
+
+  const verified = rec.annotated;
+  rec.polygons.forEach((poly, pIdx) => {
+    if (poly.length < 3) return;
+    const isHole = Boolean(rec.hole_flags && rec.hole_flags[pIdx]);
+    const fillCol = isHole ? "rgba(239, 68, 68, 0.28)" : (verified ? "rgba(34, 197, 94, 0.28)" : "rgba(234, 179, 8, 0.24)");
+    const strokeCol = isHole ? "#f87171" : (verified ? "#4ade80" : "#facc15");
+    const ptCol = isHole ? "#fecaca" : (verified ? "#bbf7d0" : "#fef08a");
+    ctx.save();
+    ctx.fillStyle = fillCol;
+    ctx.strokeStyle = (mode === "edit" && pIdx === selectedPolyIdx) ? "#38bdf8" : strokeCol;
+    if (isHole) ctx.setLineDash([5, 4]);
+    ctx.lineWidth = Math.max(1.5, 2.2 / scale);
+    ctx.beginPath();
+    ctx.moveTo(poly[0][0], poly[0][1]);
+    for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    poly.forEach(([vx, vy], vIdx) => {
+      const isHovered = hoverVertex && hoverVertex.polyIdx === pIdx && hoverVertex.ptIdx === vIdx;
+      ctx.fillStyle = isHovered ? "#ef4444" : ptCol;
+      ctx.beginPath();
+      ctx.arc(vx, vy, Math.max(2.8, (isHovered ? 6 : 3.8) / scale), 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  });
+
+  if (mode === "edit" && !hoverVertex && hoverEdge) {
+    ctx.save();
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(hoverEdge.pt[0], hoverEdge.pt[1], Math.max(3, 4.5 / scale), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (activePoly.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = Math.max(1.5, 2.2 / scale);
+    ctx.beginPath();
+    ctx.moveTo(activePoly[0][0], activePoly[0][1]);
+    for (let i = 1; i < activePoly.length; i++) ctx.lineTo(activePoly[i][0], activePoly[i][1]);
+    ctx.stroke();
+    for (let i = 0; i < activePoly.length; i++) {
+      ctx.fillStyle = i === 0 ? "#facc15" : "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(activePoly[i][0], activePoly[i][1], Math.max(3, 4.5 / scale), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  document.getElementById("lblPolys").textContent = String(rec.polygons.length);
+  document.getElementById("lblStatus").textContent = rec.annotated ? "VERIFIED (Human)" : (rec.polygons.length > 0 ? "DRAFT (AI Prefill - Verify)" : "EMPTY");
+}
+
+function closeActivePolygon() {
+  if (activePoly.length < 3) return;
+  const rec = annotations[FRAMES[currentIdx].sample_id];
+  rec.polygons.push(activePoly.slice());
+  if (!rec.hole_flags) rec.hole_flags = [];
+  while (rec.hole_flags.length < rec.polygons.length - 1) rec.hole_flags.push(false);
+  rec.hole_flags.push(false);
+  selectedPolyIdx = rec.polygons.length - 1;
+  rec.annotated = true;
+  rec.edited_by_human = true;
+  activePoly = [];
+  setMode("edit");
+  saveStorage();
+  renderSidebar();
+  draw();
+}
+
+function confirmCurrentAndNext() {
+  const rec = annotations[FRAMES[currentIdx].sample_id];
+  if (activePoly.length >= 3) closeActivePolygon();
+  rec.annotated = true;
+  saveStorage();
+  renderSidebar();
+  // Jump to next unverified frame if available, else next index
+  let nextIdx = (currentIdx + 1) % FRAMES.length;
+  for (let off = 1; off <= FRAMES.length; off++) {
+    const cand = (currentIdx + off) % FRAMES.length;
+    if (!annotations[FRAMES[cand].sample_id].annotated) {
+      nextIdx = cand;
+      break;
+    }
+  }
+  selectFrame(nextIdx);
+}
+
+canvasEl.addEventListener("mousedown", (ev) => {
+  if (ev.button === 1 || (ev.button === 0 && ev.shiftKey)) {
+    isPanning = true;
+    panStartX = ev.clientX - panX;
+    panStartY = ev.clientY - panY;
+    ev.preventDefault();
+    return;
+  }
+  const pt = getCanvasCoords(ev);
+  const rec = annotations[FRAMES[currentIdx].sample_id];
+
+  if (mode === "edit" && ev.button === 0) {
+    const hv = findHitVertex(pt);
+    if (hv) {
+      dragging = hv;
+      selectedPolyIdx = hv.polyIdx;
+      rec.edited_by_human = true;
+      draw();
+      return;
+    }
+    const he = findHitEdge(pt);
+    if (he) {
+      rec.polygons[he.polyIdx].splice(he.insertIdx, 0, he.pt);
+      selectedPolyIdx = he.polyIdx;
+      dragging = { polyIdx: he.polyIdx, ptIdx: he.insertIdx };
+      rec.edited_by_human = true;
+      saveStorage();
+      draw();
+      return;
+    }
+  } else if (mode === "draw" && ev.button === 0) {
+    activePoly.push(pt);
+    draw();
+  }
+});
+
+canvasEl.addEventListener("mousemove", (ev) => {
+  if (isPanning) {
+    panX = ev.clientX - panStartX;
+    panY = ev.clientY - panStartY;
+    applyTransform();
+    return;
+  }
+  const pt = getCanvasCoords(ev);
+  const rec = annotations[FRAMES[currentIdx].sample_id];
+  if (dragging) {
+    rec.polygons[dragging.polyIdx][dragging.ptIdx] = pt;
+    rec.edited_by_human = true;
+    draw();
+    return;
+  }
+  if (mode === "edit") {
+    hoverVertex = findHitVertex(pt);
+    hoverEdge = hoverVertex ? null : findHitEdge(pt);
+    canvasEl.style.cursor = hoverVertex ? "grab" : (hoverEdge ? "copy" : "default");
+    draw();
+  }
+});
+
+window.addEventListener("mouseup", () => {
+  isPanning = false;
+  if (dragging) {
+    dragging = null;
+    saveStorage();
+  }
+});
+
+canvasEl.addEventListener("dblclick", (ev) => {
+  if (mode === "draw") {
+    ev.preventDefault();
+    if (activePoly.length >= 4) {
+      const a = activePoly[activePoly.length - 1], b = activePoly[activePoly.length - 2];
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 4) activePoly.pop();
+    }
+    closeActivePolygon();
+  }
+});
+
+canvasEl.addEventListener("contextmenu", (ev) => {
+  ev.preventDefault();
+  if (mode === "draw" && activePoly.length > 0) {
+    activePoly.pop();
+    draw();
+    return;
+  }
+  if (mode === "edit") {
+    const pt = getCanvasCoords(ev);
+    const hv = findHitVertex(pt);
+    const rec = annotations[FRAMES[currentIdx].sample_id];
+    if (hv) {
+      const poly = rec.polygons[hv.polyIdx];
+      if (poly.length > 3) {
+        poly.splice(hv.ptIdx, 1);
+      } else {
+        rec.polygons.splice(hv.polyIdx, 1);
+        if (rec.hole_flags) rec.hole_flags.splice(hv.polyIdx, 1);
+        selectedPolyIdx = Math.max(0, rec.polygons.length - 1);
+      }
+      rec.edited_by_human = true;
+      hoverVertex = null;
+      saveStorage();
+      renderSidebar();
+      draw();
+    }
+  }
+});
+
+wrapEl.addEventListener("wheel", (ev) => {
+  ev.preventDefault();
+  const factor = ev.deltaY < 0 ? 1.15 : 1 / 1.15;
+  const newScale = Math.max(0.25, Math.min(6.0, scale * factor));
+  const rect = wrapEl.getBoundingClientRect();
+  const mx = ev.clientX - rect.left;
+  const my = ev.clientY - rect.top;
+  panX = mx - (mx - panX) * (newScale / scale);
+  panY = my - (my - panY) * (newScale / scale);
+  scale = newScale;
+  applyTransform();
+  draw();
+}, { passive: false });
+
+document.getElementById("prevBtn").onclick = () => selectFrame(currentIdx - 1);
+document.getElementById("nextBtn").onclick = () => selectFrame(currentIdx + 1);
+document.getElementById("modeEditBtn").onclick = () => { setMode("edit"); draw(); };
+document.getElementById("modeDrawBtn").onclick = () => { setMode("draw"); draw(); };
+document.getElementById("closePolyBtn").onclick = closeActivePolygon;
+document.getElementById("undoPtBtn").onclick = () => { if (activePoly.length > 0) { activePoly.pop(); draw(); } };
+document.getElementById("delPolyBtn").onclick = () => {
+  const rec = annotations[FRAMES[currentIdx].sample_id];
+  if (rec.polygons.length > 0) {
+    const idx = Math.min(selectedPolyIdx, rec.polygons.length - 1);
+    rec.polygons.splice(idx, 1);
+    if (rec.hole_flags) rec.hole_flags.splice(idx, 1);
+    selectedPolyIdx = Math.max(0, rec.polygons.length - 1);
+    rec.edited_by_human = true;
+    saveStorage();
+    renderSidebar();
+    draw();
+  }
+};
+document.getElementById("resetDraftBtn").onclick = () => {
+  const f = FRAMES[currentIdx];
+  const rec = annotations[f.sample_id];
+  const draft = PREFILL[f.sample_id] || { polygons: [], hole_flags: [] };
+  rec.polygons = clonePolys(draft.polygons || []);
+  rec.hole_flags = (draft.hole_flags || []).slice();
+  rec.annotated = false;
+  rec.edited_by_human = false;
+  selectedPolyIdx = Math.max(0, rec.polygons.length - 1);
+  setMode(rec.polygons.length > 0 ? "edit" : "draw");
+  saveStorage();
+  renderSidebar();
+  draw();
+};
+document.getElementById("markEmptyBtn").onclick = () => {
+  const rec = annotations[FRAMES[currentIdx].sample_id];
+  activePoly = [];
+  rec.polygons = [];
+  rec.hole_flags = [];
+  rec.annotated = true;
+  rec.edited_by_human = true;
+  saveStorage();
+  renderSidebar();
+  draw();
+};
+document.getElementById("confirmBtn").onclick = confirmCurrentAndNext;
+document.getElementById("toggleY120Btn").onclick = (ev) => {
+  showY120 = !showY120;
+  ev.target.textContent = `y=120: ${showY120 ? "ON" : "OFF"}`;
+  draw();
+};
+document.getElementById("zoomInBtn").onclick = () => { scale = Math.min(6.0, scale * 1.25); applyTransform(); draw(); };
+document.getElementById("zoomOutBtn").onclick = () => { scale = Math.max(0.25, scale / 1.25); applyTransform(); draw(); };
+document.getElementById("zoomResetBtn").onclick = () => { fitToViewport(); draw(); };
+
+document.getElementById("exportBtn").onclick = () => {
+  const payload = {
+    schema: "vlidar_floor_gt_v2_hitl",
+    target_grid: [320, 256],
+    scan_band_y_min_320x256: 120,
+    prefill_model: "facebook/mask2former-swin-base-IN21k-ade-semantic",
+    exported_at_iso: new Date().toISOString(),
+    frames: FRAMES.map((f) => annotations[f.sample_id])
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "floor_gt_annotations.json";
+  a.click();
+};
+
+document.getElementById("importInput").addEventListener("change", (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const list = Array.isArray(data) ? data : (data.frames || []);
+      let imported = 0;
+      for (const item of list) {
+        if (item.sample_id && annotations[item.sample_id]) {
+          if (item.annotated) {
+            annotations[item.sample_id].polygons = clonePolys(item.polygons || []);
+            annotations[item.sample_id].hole_flags = (item.hole_flags || []).slice();
+            annotations[item.sample_id].annotated = true;
+            annotations[item.sample_id].edited_by_human = Boolean(item.edited_by_human);
+            imported++;
+          }
+        }
+      }
+      saveStorage();
+      selectFrame(currentIdx);
+      alert(`Imported ${imported} human-verified frames.`);
+    } catch (err) {
+      alert("Invalid JSON: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+});
+
+window.addEventListener("keydown", (ev) => {
+  if (ev.key === " ") { ev.preventDefault(); confirmCurrentAndNext(); }
+  else if (ev.key === "Enter") { ev.preventDefault(); closeActivePolygon(); }
+  else if (ev.key === "e" || ev.key === "E") { setMode("edit"); draw(); }
+  else if (ev.key === "n" || ev.key === "N") { setMode("draw"); draw(); }
+  else if (ev.key === "z" || ev.key === "Z") { if (activePoly.length > 0) { activePoly.pop(); draw(); } }
+  else if (ev.key === "a" || ev.key === "A" || ev.key === "ArrowLeft") { selectFrame(currentIdx - 1); }
+  else if (ev.key === "d" || ev.key === "D" || ev.key === "ArrowRight") { selectFrame(currentIdx + 1); }
+  else if (ev.key === "r" || ev.key === "R") { fitToViewport(); draw(); }
+});
+
+loadStorage();
+selectFrame(0);
+</script>
+</body>
+</html>
