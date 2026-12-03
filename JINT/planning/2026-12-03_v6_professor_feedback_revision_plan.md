@@ -166,13 +166,88 @@
    - `R3–R7`, `Author contributions`(CRediT), 커버레터 단독 투고 선언 최종 승인.
 4. **12/11(금)**: `prepare_upload.py --approved-for-submission 2026-12-11` 패키징 및 JINT 포털 최종 투고.
 
-### `V-lidar초안_6.pdf` 완료 체크리스트
-- [ ] **Abstract**: 160–185단어, 과도한 숫자 나열 제거, 문제→제안→핵심 성과 3–4개→시사점 흐름으로 매끄럽게 읽힘
-- [ ] **`article` → `paper`**: `main.tex` 내 `\barticle\b` 검색 `0`건
-- [ ] **Section 3.4 제거**: 본문 §3에서 삭제, `Statements and Declarations` (또는 §4 말미)로 간결 이동
-- [ ] **Dataset ID 통일**: Table 2에만 `Dates` 보존, 본문·타 표·캡션의 촬영 날짜 참조를 `H1..H3, B1..B2, C1, S1, P0..P1, M1`로 전면 치환
-- [ ] **Contribution 엣지 강화**: §1에서 `"retrospective forensic audit"` 및 보고서식 괄호 나열 제거, 3대 기여 명확화
-- [ ] **전 섹션 문장 단순화**: 45단어 이상 초장문 및 괄호 폭탄 문단 전면 분할 (평균 18–25단어, 핵심 결론 선행)
-- [ ] **Segmentation Class 오표기 해결**: NUC 배포 모델 메타데이터 `0: floor` 정정 + `0.0 mm` 재현 검증 + §3.1의 `{0: person, 1: floor}` 디버깅 서술 제거
-- [ ] **빌드·동기화 무결성**: `Overfull \hbox = 0`, 미해결 참조/인용 `0`, `ESM_2.zip` 재현 일치, `cover_letter_draft.md` 동기화
-- [ ] **추가 확인**: 13타일 육안 확인 완료, (내일 가능 시) Option B 15배치 + 빈 바닥 FPR 반영
+### `V-lidar초안_6.pdf` 완료 체크리스트 (2026-12-03 `5fefa49` 검수 반영)
+- [x] **Abstract**: 171단어로 축소, 과도한 세부 수치 제거, 문제→제안→핵심 성과→시사점 흐름 반영 *(잔여: `$0.1$--$10\m$` 수식체 폰트 통일)*
+- [x] **`article` → `paper`**: `main.tex` 및 `cover_letter_draft.md` 내 `\barticle\b` 검색 `0`건 확인
+- [x] **Section 3.4 제거**: 본문 §3에서 삭제 완료, §4.2 말미 `\paragraph{Analysis tooling and operator annotations.}`로 편입
+- [ ] **Dataset ID 통일 (거의 완료)**: Table 2에 `Dates` 보존, `DS-H1..DS-H3, DS-B1..DS-B2, DS-C1, DS-P0..DS-P1, DS-M1`로 본문·표·캡션 치환 완료 — **단, `L218` 및 Table 6 `L308`의 `Reflective hall`만 ID·Table 2 누락**
+- [x] **Contribution 엣지 강화**: §1 핵심 연구 질문(RQ) 추가, `"retrospective forensic audit"` 제거, 3대 기여 구조화 완료
+- [ ] **전 섹션 문장 단순화 (부분 완료)**: 22쪽 → 18쪽 다이어트, 평균 15.7단어 달성 — **단, p.15 §6 Discussion (`L440`, 138단어 1문단) 및 40–57단어 잔여 장문 12개 추가 분할 필요**
+- [ ] **Segmentation Class 오표기 해결 (부분 완료)**: 6개 RGB 코호트 300/300 프레임 `cls==0` 감사([`audit_floor_class_cohorts.py`](../analysis/audit_floor_class_cohorts.py)) 완료 — **단, 실제 `best.pt`/`metadata.yaml` `{0: person, 1: floor}` 미수정 및 `L124` `"During export..."` 사실관계 표현 교정 필요**
+- [x] **시각 자료 보완 (`Fig. 8, 9`)**: Fig. 8 줌 인셋 추가, Fig. 9 `90 s & clear (resumed)` 화살표 주석 완료 *(Fig. 1(c) 로봇 인셋 잘림 및 Fig. 7 `0.70\linewidth` 축소 가독성은 미해결)*
+- [x] **빌드·동기화 무결성**: `V-lidar초안_6.pdf` 18쪽, `Overfull \hbox = 0`, 미해결 참조/인용 `0`, `ESM_1.pdf`/`ESM_2.zip`/`cover_letter_draft.md` 동기화 확인
+- [ ] **추가 확인**: 13타일 육안 확인(현재 본문에서 `ESM_2`로 이관됨), 변경된 논문 제목 교수님 승인, `\pending{R3..R7}`·CRediT 최종 확정, (내일 가능 시) Option B 15배치 + 빈 바닥 FPR 반영
+
+---
+
+## 4. `V-lidar초안_6.pdf` (`5fefa49`) 전수 검수 결과 (2026-12-03 21:00 기준)
+
+팀원 커밋 5건(`109e407`..`5fefa49`)으로 발행된 [`V-lidar초안_6.pdf`](../V-lidar%EC%B4%88%EC%95%88_6.pdf) (18쪽 전체 시각·OCR 검수), [`main.tex`](../manuscript/main.tex), [`cover_letter_draft.md`](submission/cover_letter_draft.md), 신규 스크립트·CSV·그림을 대조한 결과는 아래와 같다.
+
+### 4.1. 해결 완료 항목 (PASS)
+1. **Abstract 단순화**: 208단어/숫자 25+개 → **171단어**로 축소, 핵심 CPU·필터·사각지대 서사 중심으로 가독성 대폭 개선.
+2. **`article` → `paper` 전수 치환**: `main.tex` 및 `cover_letter_draft.md` 모두 `0`건 잔존 확인.
+3. **Section 3.4 제거**: 독립 소절 `3.4 Language model assistance`를 삭제하고 §4.2 말미 1문단으로 통합.
+4. **Contribution 엣지 강화 및 분량 다이어트**: 서론에 핵심 연구 질문(RQ) 명시, 감사 보고서 문체 제거, 22쪽 → **18쪽**(평균 문장 길이 15.7단어)으로 압축.
+5. **신규 300프레임 세그멘테이션 코호트 감사**: [`audit_floor_class_cohorts.py`](../analysis/audit_floor_class_cohorts.py) → [`floor_class_cohort_check.csv`](../analysis/evidence/floor_class_cohort_check.csv) (6개 RGB 코호트 PyTorch·OpenVINO 공통 `cls==0` 300/300 프레임, `cls==1` 0/300 프레임 실측, `ESM_2.zip` 수록).
+6. **시각 자료 2건 선제 수정**: Fig. 8([`class5_chair_scan.pdf`](../manuscript/figures/class5_chair_scan.pdf)) 하단 경계 줌 인셋 추가, Fig. 9([`class5_pilot_recovery.pdf`](../manuscript/figures/class5_pilot_recovery.pdf)) `90 s & clear (resumed)` 주석으로 겹침 완전 해소.
+
+### 4.2. 미해결 · 부분 해결 항목 (OPEN / PARTIAL)
+1. **🔴 Segmentation Class 오표기 아티팩트 미수정 (`L124`)**:
+   - 300프레임 감사는 훌륭하나, 실제 저장소 배포물(`best.pt`, `best_openvino_model/metadata.yaml`)의 `names: {0: person, 1: floor}`는 그대로 남아 있고 본문 p.3에도 여전히 노출됨.
+2. **🟠 잔여 장문 및 Discussion 문단 과밀**:
+   - p.15 §6 Discussion (`L440`): 138단어 단일 문단에 4가지 논점(필터, 피치, 사각지대, MDE/TCO)이 42–43단어 장문으로 압축되어 가독성이 떨어짐.
+   - `L242`(57단어), `L124`(49단어), `L210`(48단어), `L395`(47단어+41단어) 등 40단어 이상 장문 12건 잔존.
+3. **🟠 `Fig. 1(c)` 로봇 인셋 잘림 미교체**: p.4 Fig. 1 우하단 인셋이 여전히 바퀴 한 쪽만 잘려 보임.
+4. **🟡 제출 전 행정 항목**: `\pending{R3..R7}` 5건 해소, `Author contributions` CRediT 구체화, 커버레터 단독 투고 선언 최종 승인.
+
+### 4.3. 피드백 외 추가로 수정된 사항 (Non-Feedback Changes)
+1. **논문 제목 전면 변경** ([교수님피드백_g_1203.pdf](submission/%EA%B5%90%EC%88%98%EB%8B%98%ED%94%BC%EB%93%9C%EB%B0%B1_g_1203.pdf) GPT 제안 반영, **교수님 직접 승인 필요**):
+   - *From Monocular Floor Boundaries to Local Navigation with V-LiDAR* → ***V-LiDAR: Lightweight Monocular Virtual Scan Generation for Indoor Mobile Robot Navigation*** (`main.tex`, `cover_letter_draft.md`, `ESM_1.pdf` 일괄 변경).
+2. **세부 텔레메트리 수치의 `ESM_2.zip` 이관 및 셀 수 합산**:
+   - §3.1 `1,055/1,057`·`50,111`·`3,661/59,643` 및 §5.3 **13타일 상세 분류(`6 sunlit / 5 wall / 2 bin`, `m05, m28, m37, m91`)**를 본문에서 제거하고 `ESM_2.zip`으로 위임.
+   - §5.4 접촉 시 고비용 셀 합산(`1,263+193 = 1,456`, `1,531+280 = 1,811`), 의자 셀 합산(`17/20 + 19/19 = 36/39`) — 산술 일치 확인 완료.
+3. **그림 폭 일괄 축소**: 18쪽 맞춤을 위해 `Fig. 7, 8, 9`를 `0.70\linewidth`, `Fig. 4, 6`을 `0.80\linewidth`, `Fig. 1, 3, 5`를 `0.82\linewidth`로 축소.
+
+### 4.4. 초안 6에서 신규 발견된 결함 및 즉시 수정 목록 (6건)
+
+| 번호 | 심각도 | 위치 (`main.tex` / PDF) | 발견 내용 | 수정 방안 |
+| :---: | :---: | :--- | :--- | :--- |
+| 1 | 🔴 높음 | `L296` (p.10) | `26%--23% in moving pilots` — 퍼센트 범위가 내림차순 오타 | `23%--26%` 또는 `26% and 23%`로 즉시 수정 |
+| 2 | 🔴 높음 | `L124` (p.3) | `"During export to OpenVINO FP16 (\texttt{256$\times$320}), an inverted label-string dictionary..."` — 실제로는 `best.pt` 학습 체크포인트(`data.yaml`)에서 이미 반전돼 있던 메타데이터인데 export 단계에서 생긴 것처럼 읽힘 + `\texttt{256$\times$320}` 폰트 혼용 | `best.pt` 학습 메타데이터 유래임을 정확히 표기(및 가능 시 메타데이터 자체 교정), `$256\times320$`으로 폰트 통일 |
+| 3 | 🟠 중간 | `L395` (p.13) | `DS-H2`를 `all 21/21 runs (median 33.8 s)`로 합치면서 21번째 주행이 `best_sunlight_openvino_model`이었다는 구분이 사라짐 *(수치는 20개 중앙값 `33.78 s`, 21개 `33.80 s`로 둘 다 `33.8 s` 일치)* | `(20 original-model, 1 sunlight-finetuned; median 33.8 s)`로 모델 구분 복원 |
+| 4 | 🟠 중간 | `L218` (p.7), Table 6 `L299/L308` (p.11), Fig. 6 `L349` | `Reflective hall` (110 frames) 클립만 `DS-*` ID 표기가 누락되어 *"referenced by cohort ID"* 원칙과 불일치 (`build_numeric_supplement.py` L88 확인 결과 **`DS-M1` (`vlidar_run01`)**의 0–12 s 구간) | `Reflective hall (\texttt{DS-M1})`로 `L218`, Table 6(`L299`, `L308`), Fig. 6(`L349`)에 일괄 표기 |
+| 5 | 🟠 중간 | `L440` (p.15), `L45` (p.1), `L242` (p.8–9) | §6 Discussion `L440`(138단어, 4논점 한 문단) 과밀 + `L242`(57단어 장문) + Abstract `$0.1$--$10\m$`만 수식체 폰트 불일치 | §6 `L440`을 2–3개 짧은 문단으로 분리, `L242`·`L395`·`L124` 장문 분할, Abstract `0.1--10~m` 폰트 통일 |
+| 6 | 🟡 낮음 | p.12–13 (`Fig. 7`, float 배치) | p.12가 본문 없는 float-only page(Table 7, Fig. 6, Table 8, Table 9)로 p.11 문장이 p.13으로 끊김; `Fig. 7`(`0.70\linewidth`) 6컷 및 축 글씨가 다소 작음 | `Fig. 7` 폭 `0.78–0.82\linewidth`로 복원 및 float 배치 미세 조정 (18–19쪽 내 유지) |
+
+---
+
+## 5. 심사위원(Reviewer #1/#2) 시선 심층 검수 — 추가 방어 항목 11건 (실험 불필요 · 데스크 해결 가능)
+
+교수님 피드백 및 4.4절 조판 결함 외에, **JINT 심사 단계에서 리뷰어가 직접 공격할 가능성이 높은 내용·논리·서지·형식 항목 11건**을 정리한다. 11건 모두 추가 현장 실험 없이 `main.tex`와 `references.bib` 수정만으로 방어 가능하다.
+
+### 5.1. 내용 · 논리 · 방법론적 방어 항목 (6건)
+
+| 번호 | 심각도 | 위치 (`main.tex` / 코드) | 심사위원 예상 공격 포인트 | 데스크 방어 및 수정 방안 |
+| :---: | :---: | :--- | :--- | :--- |
+| R-1 | 🔴 높음 | `L89` (RQ), `Table 4`, `L440` | **RQ vs Table 4 논리 자충수**: 핵심 연구 질문이 *"Dense MDE의 계산 효율적 대안인가?"*인데, `MiDaS v2.1 Small (OpenVINO FP16)`도 `25.51 ms` E2E(`0/198 > 100 ms`, ~39 Hz)로 로봇의 `6.72–8.50 Hz` 주기 안에 충분히 실시간 동작함. MiDaS 대비 MAE/RMSE·오탐률·주행 비교 없이 11 ms 속도 차이만 강조하면 정면 반박 대상. | RQ 및 Discussion 프레이밍을 단순 속도 우위가 아니라 **"별도 per-scene 스케일 보정 없는 기하학적 절대 미터 스캔 + 경량 CPU 여유(14.22 ms) + Nav2 코스트맵·필터 통합 특성 규명"**으로 정교화. |
+| R-2 | 🔴 높음 | `L242`, `L276` (`floor_detector.py` L95) | **`14.22 ms` (70 Hz) vs 실차 `6.72–8.50 Hz` 5–10배 격차 미설명**: 같은 CPU에서 왜 70 Hz 모델이 6.7–8.5 Hz밖에 못 내는지 설명 없음. | 배포 노드(`floor_detector.py` L95)의 **의도적 `10 Hz` (`inference_interval = 0.1 s`) CPU 스로틀링 + ROS 2/Nav2 동시 실행 오버헤드**임을 §3.1 또는 §5.3에 1문장 명시. |
+| R-3 | 🔴 높음 | `L170`, `L443` | **TF `lidar_link (-0.55, 0, 0) m` · `camera_link (-0.50, 0, 0.20) m` 정합성 미해명**: `camera_link` 높이(`0.20 m`)와 LUT 높이(`1.05 m`)의 85 cm 차이 및 `lidar_link`의 `-0.55 m` 후방 오프셋이 실제 Nav2 코스트맵·인플레이션 반경(`0.75 m`)·접촉 2건 해석에 미치는 영향 불분명. | LUT는 물리 렌즈 높이(`1.05 m`)를 독립 사용하며, 소프트웨어 TF 오프셋이 코스트맵·차체 전단 여유 해석의 한계 요인임을 §3.3·§6에 투명하게 1–2문장 정리. |
+| R-4 | 🔴 높음 | `L329` (p.10) | **초안 6 다이어트 중 핵심 분모(Denominator) 2곳 탈락**: ① `"advanced obstacle onset in 74 and 13 common multi-frame episodes"`의 분모(`74/1,168` [6.3%], `13/613` [2.1%]) 누락; ② `"zero withheld obstacles and zero >=3-frame misses"`의 감사 표본 수(`171` matched frames / `786` excursions, `1,240` frames / `745` excursions) 누락. | 두 문장에 정확한 분모를 즉시 복원하여 과학적 엄밀성 확보. |
+| R-5 | 🟠 중간 | `L115` (§3.1), `Table 1` (§3.2) | **기하·추출 알고리즘 한계 설명 공백**: ① Table 1이 정적 $\Delta h, \Delta\gamma$만 다루고 **카메라 롤($\Delta\psi$, 좌우 비대칭 왜곡)** 및 **가감속·바닥 단차에 따른 동적 피치 변동**을 미언급; ② 열별 최하단 non-floor(`max_y`) 방식이 closing 크기 초과의 바닥 반사 구멍에 취약하고, 바닥 0픽셀(근접 가림) 시 `2.18 m`로 고정되는 구조적 특성 미설명. | §3.1에 `max_y`의 구멍·근접 포화 특성 1문장, §3.2에 롤·동적 피치 한계 1문장 추가해 §5.4 접촉 포렌식과 논리적으로 연결. |
+| R-6 | 🟠 중간 | `L45`, `L94`, `L448` | **`Pre-filter 0.1–10 m screening` 기여 과대포장 위험**: 구현상 1줄짜리 범위 체크(버그 수정)가 3대 핵심 기여처럼 과도하게 보일 수 있음(`교수님피드백_g_1203.pdf` §3.1 동일 지적). | "새로운 필터 발명"이 아니라 **"비절단 원거리 반환이 Nav2 마킹 대역 EMA 상태를 오염시키는 시스템 통합 실패 메커니즘 규명 및 정량화"**로 톤 유지. |
+
+### 5.2. 비내용(서지 · 형식 · 투고 규격) 방어 항목 (5건)
+
+| 번호 | 심각도 | 위치 (`main.tex` / `references.bib`) | 발견 내용 | 수정 방안 |
+| :---: | :---: | :--- | :--- | :--- |
+| F-1 | 🔴 높음 | `references.bib` L7, L125, L147 (PDF p.16–17) | **참고문헌 저자명·조판 오류 3건**: ① `[19]` (`floorproject`) 저자명이 **`Projects`**로 인쇄됨; ② `[14]` (`jalalnezhad2025avoidance`) 저자명이 **`Adel, A.a.`**(소문자 파싱 오류) 및 `Alotaibi, Yosuef` 철자 점검 필요; ③ `[1]` (`macenski_2022_robot`) DOI 뒤 ` . Article eabm6074` 공백·조판 깨짐. | `[19]` `author = {{Roboflow Universe}}`(또는 프로젝트 저자 표기 정리), `[14]` `{Abu Alhassan}` 중괄호 교정 및 원문 철자 확인, `[1]` `note = {Article eabm6074}` → `pages = {eabm6074}` 수정. |
+| F-2 | 🟠 중간 | `main.tex` L34 (PDF p.1) | **표지 부제 `\subtitle{Categories (3), (6), (7)}`**: 투고 포털 카테고리 선택 메모가 논문 제목 바로 아래 큰 부제로 인쇄됨. | JINT 투고 규정에 본문 부제 요구 사항이 없음을 확인 후 `\subtitle{...}` 삭제 또는 포털 입력란으로만 분리. |
+| F-3 | 🟠 중간 | `main.tex` L195–196 (Table 2) | **Table 2 `Bags` 열 `2+4`, `5+2` 표기 불명확**: `DS-H3`(`2+4`)과 `DS-P1`(`5+2`)의 합산 구성을 표 캡션에서 설명하지 않음. | Table 2 캡션에 `DS-H3: 2 moving + 4 static lectern; DS-P1: 5 bridge + 2 setup` 1구절 추가. |
+| F-4 | 🟠 중간 | `main.tex` L45, L174, L440, L448 | **초음파 근거리 안전 보완 제안에 문헌 인용 0편**: 본문 4곳에서 저가 초음파/근접 센서 병용을 제안하나 관련 실내 이동로봇 근거리 안전 융합 참고문헌이 없음. | 검증된 실내 이동로봇 초음파/비전 보완 문헌 1–2편을 `references.bib`에 추가해 §3.3 또는 §6에 인용. |
+| F-5 | 🟡 낮음 | `main.tex` L463 (`Data availability`) | **런타임 코드·체크포인트 공개 범위 미기재**: 분석 스크립트(`ESM_2.zip`)만 언급하고 ROS 2 `V-LiDAR` 노드 코드 및 `best.pt` 체크포인트 공개/요청 제공 여부는 미명시. | `Data availability`에 ROS 2 노드 코드·체크포인트의 공개 또는 교신저자 요청 제공 정책 1문장 추가. |
+
+### 5.3. 통합 수정 체크리스트 (4.4절 6건 + 5절 11건)
+- [ ] **4.4절 결함 6건**: `L296` `26%--23%` 오타, `L124` `best.pt` 라벨 반전 표현·`\texttt{256$\times$320}`, `L395` `DS-H2` `(20 original, 1 sunlight-finetuned)`, `Reflective hall (DS-M1)` ID 통일, §6 `L440` 문단 분리·장문 분할·Abstract 폰트 통일, `Fig. 7` 폭 복원
+- [ ] **5.1절 내용 방어 6건**: `R-1` RQ/Discussion 재정렬, `R-2` 10 Hz 스로틀링 설명, `R-3` TF 오프셋 해석 명시, `R-4` `L329` 분모 2곳 복원, `R-5` `max_y`·롤/동적 피치 한계 추가, `R-6` 사전 게이팅 프레이밍 다듬기
+- [ ] **5.2절 서지·형식 5건**: `F-1` `[1]`, `[14]`, `[19]` 서지 교정, `F-2` `\subtitle` 정리, `F-3` Table 2 `2+4`/`5+2` 캡션 명시, `F-4` 초음파 보완 문헌 1–2편 추가, `F-5` `Data availability` 코드/체크포인트 정책 명시
