@@ -26,10 +26,11 @@ def render_letter(markdown, work, submission_date):
         paragraphs.append("\n".join(lines))
     if submission_date:
         paragraphs.insert(0, submission_date.strftime("%d %B %Y"))
-        paragraphs.insert(paragraphs.index("Sincerely,"),
-            "This journal manuscript is unpublished and is under consideration exclusively "
-            r"at the Journal of Intelligent \& Robotic Systems. All authors have approved "
-            "this version and its submission to the journal.")
+        if "exclusive submission" not in markdown.lower():
+            paragraphs.insert(paragraphs.index("Sincerely,"),
+                "This journal manuscript is unpublished and is under consideration exclusively "
+                r"at the Journal of Intelligent \& Robotic Systems. All authors have approved "
+                "this version and its submission to the journal.")
     preamble = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[margin=25mm]{geometry}
