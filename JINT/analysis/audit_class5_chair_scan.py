@@ -98,7 +98,24 @@ def draw_chair_trace(bag, figure_path):
                          "cost_99": np.count_nonzero(patch == 99), "cost_100": np.count_nonzero(patch == 100)})
 
         image_axis.imshow(rgb)
-        image_axis.scatter(px, py, s=12, c="#ffbe54", edgecolor="#4f2906", linewidth=.45)
+        image_axis.scatter(px, py, s=20, c="#ffbe54", edgecolor="#4f2906", linewidth=.6, zorder=4)
+        # Zoom inset around the selected below-seat boundary pixels for print legibility.
+        inset_box = (0.03, 0.53, 0.40, 0.42) if index == 0 else (0.56, 0.53, 0.40, 0.42)
+        zoom = image_axis.inset_axes(inset_box)
+        x0 = max(0, float(np.min(px)) - 42)
+        x1 = min(rgb.shape[1] - 1, float(np.max(px)) + 42)
+        y0 = max(0, float(np.min(py)) - 42)
+        y1 = min(rgb.shape[0] - 1, float(np.max(py)) + 28)
+        zoom.imshow(rgb)
+        zoom.scatter(px, py, s=30, c="#ffbe54", edgecolor="#4f2906", linewidth=.65, zorder=4)
+        zoom.set_xlim(x0, x1)
+        zoom.set_ylim(y1, y0)
+        zoom.set_xticks([])
+        zoom.set_yticks([])
+        for spine in zoom.spines.values():
+            spine.set_edgecolor("#ffffff")
+            spine.set_linewidth(1.1)
+        image_axis.indicate_inset_zoom(zoom, edgecolor="#ffbe54", lw=0.9)
         image_axis.set_axis_off()
         image_axis.set_title(f"({chr(97 + 2 * index)}) RGB at {timing['rgb_elapsed_s']:.3f} s", fontsize=9)
         grid_axis.pcolormesh(x, y, np.ma.masked_less(costs, 0), cmap=colors, vmin=0, vmax=100,

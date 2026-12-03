@@ -1,0 +1,7 @@
+cohort_id,bags_sampled,frames_sampled,ov_cls0_detected,ov_cls0_scan_band,ov_cls0_upper_only_suppressed,ov_cls1_detected,pt_cls0_detected,pt_cls1_detected,mean_scan_band_floor_pct
+DS-C1,3,60,60,60,0,0,60,0,30.04
+DS-B2,3,60,60,60,0,0,60,0,36.54
+DS-H2,3,60,60,60,0,0,60,0,55.62
+DS-H3,2,40,40,40,0,0,40,0,53.51
+DS-P1,2,40,40,40,0,0,40,0,39.15
+DS-M1,2,40,40,40,0,0,40,0,57.06

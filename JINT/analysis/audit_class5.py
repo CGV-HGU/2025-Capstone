@@ -209,7 +209,9 @@ def render_recovery(metrics, output):
         for t in clears:
             axis.axvline(t, linewidth=1.0, linestyle="--", color="#6f477c", alpha=.8)
         axis.grid(axis="y", color="#dedede", linewidth=.55)
-    speed.text(89, -.047, "90 s", color="#505050", ha="right", va="bottom", fontsize=7)
+    speed.annotate("90 s & clear\n(resumed)", xy=(90.3, 0.21), xytext=(95.5, 0.27),
+                   arrowprops={"arrowstyle": "->", "color": "#505050", "lw": 0.8},
+                   color="#3c3c3c", ha="left", va="center", fontsize=7.2)
     speed.set_xlim(0, math.ceil(row["goal_to_terminal_s"] / 5) * 5 + 1)
     fig.savefig(output, metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)

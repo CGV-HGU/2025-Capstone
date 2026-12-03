@@ -49,6 +49,7 @@ TRIAL_CSVS = (
     "projection_pose_sensitivity.csv", "projection_pitch_tradeoff.csv", "kinematic_braking_margins.csv",
     "active_goal_withheld_episodes.csv", "active_goal_marking_band_missed.csv",
     "bench_jint_cpu_openvino_e2e.csv", "bench_jint_cpu_openvino_e2e_frames.csv",
+    "floor_class_cohort_check.csv",
 )
 
 
@@ -462,6 +463,12 @@ including pure inference and end-to-end 141-channel LaserScan projection across
 V-LiDAR, MiDaS v2.1 Small, Depth Anything V2 Small relative, and Depth Anything
 V2 Metric Indoor Small under PyTorch 4 / interop 1 / OpenCV 4 threads; rendered
 in Online Resource 1 Fig. S2 and recomputed into recomputed_cpu_openvino_e2e.csv).
+
+floor_class_cohort_check.csv records channel 0 vs channel 1 activation counts
+across 300 sampled frames spanning all six retained RGB cohorts (DS-C1, DS-B2,
+DS-H2, DS-H3, DS-P1, DS-M1; produced by audit_floor_class_cohorts.py for both
+PyTorch best.pt and OpenVINO FP16 best_openvino_model), confirming 300/300 frames
+with class-0 floor detections and 0/300 on class 1.
 """
 
 
