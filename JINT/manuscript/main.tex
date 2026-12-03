@@ -31,7 +31,6 @@
 \begin{document}
 
 \title[\vlidar{} for indoor mobile robot navigation]{V-LiDAR: Lightweight Monocular Virtual Scan Generation for Indoor Mobile Robot Navigation}
-\subtitle{Categories (3), (6), (7)}
 
 \author[1]{\fnm{Hyunwoo} \sur{Gu}\orcid{https://orcid.org/0009-0008-2779-648X}}
 \author[1]{\fnm{Gunmin} \sur{Yoo}\orcid{https://orcid.org/0009-0001-6453-8075}}
@@ -266,7 +265,7 @@ Across four static lectern placements in \texttt{DS-H3} ($2\le t < 12\text{ s}$)
 
 On 27 \texttt{DS-M1} approach frames (box widths $43$--$68\text{ px}$ and $38$--$94\text{ px}$; Fig.~\ref{fig:box-cues}), inverse V-LiDAR range and DA-V2 relative disparity both matched ground-truth width ordering in 35/35 and 118/118 pairs ($>4\text{ px}$ gap), ahead of MiDaS v2.1 Small (33/35 and 114/118).
 
-Table~\ref{tab:timing} compares onboard CPU latency, OpenVINO IR size, and isolated process Peak RSS across 198 post-warmup frames (CDFs in Online Resource~1, Fig.~S2). Under default OpenVINO FP16 with full 141-channel projection, V-LiDAR averaged $14.22\text{ ms}$ E2E ($13.73\text{ ms}$ inference; $0/198$ frames $>100\text{ ms}$). It ran $1.8\times$ faster than OpenVINO MiDaS ($25.51\text{ ms}$, including $4.17\text{ ms}$ for dense projection) and $33$--$34\times$ faster than DA-V2 Small relative ($474.24\text{ ms}$) and Metric Indoor ($478.08\text{ ms}$, $198/198$ frames $>100\text{ ms}$). OpenVINO export changed outputs by $\le 0.26\%$ across all four models. Notice that $14.22\text{ ms}$ is offline processing latency and differs from the robot's runtime \texttt{/scan} cadence ($6.72$--$8.50\text{ Hz}$).
+Table~\ref{tab:timing} compares onboard CPU latency, OpenVINO IR size, and isolated process Peak RSS across 198 post-warmup frames (CDFs in Online Resource~1, Fig.~S2). Under default OpenVINO FP16 with full 141-channel projection, V-LiDAR averaged $14.22\text{ ms}$ E2E ($13.73\text{ ms}$ inference; $0/198$ frames $>100\text{ ms}$). It ran $1.8\times$ faster than OpenVINO MiDaS ($25.51\text{ ms}$, including $4.17\text{ ms}$ for dense projection) and $33$--$34\times$ faster than DA-V2 Small relative ($474.24\text{ ms}$) and Metric Indoor ($478.08\text{ ms}$, $198/198$ frames $>100\text{ ms}$). OpenVINO export changed outputs by $\le 0.26\%$ across all four models. Notice that $14.22\text{ ms}$ is offline processing latency, whereas the deployed ROS~2 node enforces a $0.1\text{ s}$ ($10\text{ Hz}$) callback inference interval and shares CPU with Nav2 and ROS~2 messaging, yielding a runtime \texttt{/scan} cadence of $6.72$--$8.50\text{ Hz}$.
 
 Under default settings, Ultralytics OpenVINO opens up to 14 threads. Capped strictly at 4 threads with passive OpenMP waiting, every pipeline stayed within $3.23$--$3.87$ active cores (Online Resource~2): V-LiDAR ran in $7.86\text{ ms}$ E2E ($5.25\text{ s}$ CPU compute over 198 frames; $3.35$ cores; $639.01\text{ MB}$ RSS), versus $22.16\text{ ms}$ ($14.25\text{ s}$; $3.23$ cores) for MiDaS and $444.57$--$454.43\text{ ms}$ ($342.04$--$349.58\text{ s}$; $3.87$ cores) for DA-V2 Small. That reduces 198-frame compute by $2.7\times$ versus MiDaS and $65$--$67\times$ versus DA-V2 alongside $5.5\times$--$8.2\times$ smaller model files.
 
