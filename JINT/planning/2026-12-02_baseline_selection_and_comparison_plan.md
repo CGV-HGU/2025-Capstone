@@ -102,16 +102,82 @@
 
 ## 4. 구현 및 검증 체크리스트 (코드·원고 작업 항목)
 
-- [ ] **`JINT/analysis/eval_static_gt_baselines.py` 개편**:
-  - [ ] `dry_run_bag()` 및 평가 루프에서 V-LiDAR `detected_boundary_rows` 차용 제거 → 사전 고정 독립 ROI(`u, v` 또는 박스 좌표) 입력 구조로 변경
-  - [ ] `MiDaS v2.1 Small` (PyTorch + OpenVINO FP16) 및 별도 보정 프레임 기반 고정 affine 스케일 평가 경로 추가
-  - [ ] End-to-End `141ch LaserScan` 변환 후처리 시간 측정 로직 추가
-  - [ ] `evaluate_static_sheet()` 본체 구현: `static_log.csv` 15행 전체에 대해 프레임별 CSV, 배치별 중앙값·오차·IQR·유효율 CSV, 조건별(3회 독립 재배치) Bias/MAE/RMSE/SD 요약 CSV 및 LaTeX 표 자동 생성
-  - [ ] `empty_floor_glare` 10초 클립 입력 시 **V-LiDAR(raw vs filtered) vs DA-V2 Metric vs MiDaS**의 `≤ 5.0 m` 오탐률(%) 산출 옵션 추가
-- [ ] **OpenVINO 변환 공정 비교 (`MiDaS v2.1 Small`)**:
-  - [ ] 로봇 PC에서 `MiDaS v2.1 Small`을 OpenVINO IR(FP16)로 변환해 동일 NUC CPU(`4 threads`)에서 `V-LiDAR OpenVINO`와 1:1 속도 비교
+- [x] **`JINT/analysis/eval_static_gt_baselines.py` 개편 (2026-12-03 구현·단위검증 완료)**:
+  - [x] `dry_run_bag()` 및 평가 루프에서 V-LiDAR `detected_boundary_rows` 차용 제거 → 사전 고정 독립 ROI(`--roi-json` / CSV `roi_u_min..v_max` / `--roi` / `--row-lut` / 공칭 기하 fallback) 입력 구조로 변경 (`--generate-roi-template` 지원)
+  - [x] `MiDaS v2.1 Small` (PyTorch + OpenVINO FP16) 및 별도 보정 장면 기반 고정 affine 스케일 평가·추정 경로(`--fit-midas-calib`, `--midas-calib-json`, `--export-midas-openvino`) 추가
+  - [x] End-to-End `141ch LaserScan` 변환 후처리(`DepthToLaserScanProjector`) 및 순수 추론(`infer_only_ms`) vs End-to-End(`end_to_end_141ch_ms`) 분리 계측 로직 추가
+  - [x] `evaluate_static_sheet()` 본체 구현: `static_log.csv` 15행 전체에 대해 프레임별 CSV, 배치별 중앙값·오차·IQR·유효율 CSV, 조건별(3회 독립 재배치) 및 전체 Bias/MAE/RMSE/SD 요약 CSV, CPU 지연 CSV/JSON, Booktabs LaTeX 표(`static_gt_tables.tex`) 자동 생성
+  - [x] `empty_floor_glare` 10초 클립 입력(`--empty-floor-bag`) 시 **V-LiDAR(raw / deployed filtered / pre-filter screened) vs DA-V2 Metric vs MiDaS**의 `≤ 5.0 m`·`≤ 4.0 m` 프레임/채널 오탐률(%) 산출 옵션 추가
+- [ ] **OpenVINO 변환 공정 비교 실행 (`MiDaS v2.1 Small`, NUC 현장/PC 실행 대기)**:
+  - [ ] 로봇 PC(NUC)에서 `eval_static_gt_baselines.py --export-midas-openvino`로 `MiDaS v2.1 Small`을 OpenVINO IR(FP16)로 변환해 동일 CPU(`4 threads`)에서 `V-LiDAR OpenVINO`와 1:1 속도 비교 실행
 - [ ] **Discussion 보강 (`JINT/manuscript/main.tex`)**:
   - [ ] 물리 2D LiDAR 대비 데이터·학습·보정 소프트웨어 복잡도(TCO) 트레이드오프 2문장 추가 (`IEEE R2 #2`)
 - [ ] *(Option A 선택 시)* **`scripts/baseline_depth_scan_node.py` 정비**:
   - [ ] 프레임별 min-max 정규화(`0.5–5.5 m`) 제거 → 고정 보정 MiDaS 또는 `DA-V2 Metric Indoor Small` + 정확한 핀홀/피치 역투영 141ch `/scan` 발행으로 교체
   - [ ] 정지 장면에서 좌우 부호·거리·타임스탬프 보존 검증 후 5쌍 교대 주행 실시
+
+---
+
+## 5. `eval_static_gt_baselines.py` 구현 상세 및 실행 가이드 (2026-12-03 반영)
+
+### 5.1. 핵심 구현 구조 ([`JINT/analysis/eval_static_gt_baselines.py`](../analysis/eval_static_gt_baselines.py))
+
+| 구성 요소 | 구현 내용 | 비고 |
+| :--- | :--- | :--- |
+| **독립 ROI 해소 (`resolve_target_roi`)** | 우선순위: ① `--roi-json` (`scene_id`별 박스/점) → ② CSV `roi_u_min..v_max` → ③ `--roi` / `--row-lut` → ④ `(nominal_radial_m, bearing_deg)` 공칭 핀홀 투영 fallback. `roi_source`를 모든 결과 CSV에 기록. | V-LiDAR 마스크 및 `tape_radial_m` 참조 완전 제거 (`--generate-roi-template`로 15배치 ROI 초안 생성 가능). |
+| **3축 모델 래퍼 + 백엔드 매칭** | `VLiDARBenchWrapper` (OpenVINO FP16 / PyTorch), `MetricDepthAnythingV2Wrapper` (PyTorch / 선택적 `--da-openvino-dir`), `MiDaSBaselineWrapper` (PyTorch / `--midas-openvino-dir` OpenVINO FP16). | 모델별 독립 루프 실행, warmup frame 0 제외, `torch`/`cv2` 실효 스레드·패키지 버전을 `static_gt_environment.json`에 기록. |
+| **End-to-End 141ch 투영 (`DepthToLaserScanProjector`)** | 광축 깊이 $Z_c$ (m)를 카메라 하향 피치($\gamma=2.0^\circ$)로 회전해 지면 상단 장애물 높이 대역(`0.08–1.20 m`)을 ROS 순서 141채널 `LaserScan`($-35^\circ \sim +35^\circ$, $0.5^\circ$ 간격)으로 벡터 투영. | 모든 모델에서 `infer_only_ms`(순수 추론)와 `end_to_end_141ch_ms`(141ch 스캔 생성 포함)를 분리 측정. |
+| **배포 필터 오프라인 복제 (`TemporalScanFilter`)** | `floor_detector.py`의 EMA($\alpha=0.6$) + 2프레임 확인/해제 필터 및 선택적 `0.1–10.0 m` 사전 게이팅(`pre_screen_range`) 구현. | Phase B 정지 평가 및 `empty_floor_glare`에서 `raw` / `filtered` / `screened` 3종 동시 비교. |
+| **고정 MiDaS 보정 (`fit_midas_calibration_from_spec`)** | 평가 15배치와 분리된 별도 보정 장면(2장 이상)에서 $1/Z_c = s \cdot \text{disp} + t$ OLS 적합 후 `midas_fixed_calibration.json` 저장. | 15배치 평가 시 스케일 재적합 금지(고정 JSON만 로드). |
+| **15배치 통계·LaTeX 자동 생성** | `summarize_placements()` → `summarize_conditions()`(독립 단위 = 배치, 조건별 3회·전체 15회 Bias/MAE/RMSE/SD/IQR/유효율) → `render_latex_tables()`. | 산출물 6종: `static_gt_frame_records.csv`, `static_gt_placement_summary.csv`, `static_gt_condition_summary.csv`, `static_gt_latency_summary.csv`, `static_gt_environment.json`, `static_gt_tables.tex` (+ 빈 바닥 실행 시 `empty_floor_fpr_summary.csv`). |
+
+### 5.2. 로봇 PC(NUC) 실행 명령 순서
+
+1. **(사전 1회) MiDaS v2.1 Small OpenVINO FP16 변환**:
+   ```bash
+   python3 JINT/analysis/eval_static_gt_baselines.py \
+     --export-midas-openvino JINT/analysis/evidence/midas_small_openvino_fp16
+   ```
+2. **(현장 촬영 직후 · 추론 전) 15배치 독립 ROI 템플릿 생성 및 RGB 육안 확인**:
+   ```bash
+   python3 JINT/analysis/eval_static_gt_baselines.py \
+     --sheet JINT/planning/field/screening_ab/static_log.csv \
+     --generate-roi-template JINT/planning/field/screening_ab/static_rois.json
+   ```
+   *(생성된 `static_rois.json`에서 각 배치 RGB의 표적 앞면 하단 박스를 확인·고정 후 `"verified_by_author": true`로 기록)*
+3. **(별도 보정 장면 2건으로 1회) MiDaS 고정 affine 스케일 보정**:
+   ```bash
+   python3 JINT/analysis/eval_static_gt_baselines.py \
+     --fit-midas-calib JINT/planning/field/screening_ab/midas_calib_scenes.json \
+     --midas-calib-out JINT/analysis/evidence/midas_fixed_calibration.json
+   ```
+4. **(15배치 + 빈 반사 바닥 10초 클립 일괄 평가 및 표 생성)**:
+   ```bash
+   python3 JINT/analysis/eval_static_gt_baselines.py \
+     --sheet JINT/planning/field/screening_ab/static_log.csv \
+     --bags-root ~/data/bags \
+     --roi-json JINT/planning/field/screening_ab/static_rois.json \
+     --midas-openvino-dir JINT/analysis/evidence/midas_small_openvino_fp16 \
+     --midas-calib-json JINT/analysis/evidence/midas_fixed_calibration.json \
+     --empty-floor-bag ~/data/bags/empty_floor_glare \
+     --output-dir JINT/analysis/evidence
+   ```
+5. **(선택 · 단일 bag 사전 점검 / 빈 바닥 단독 실행)**:
+   ```bash
+   # 단일 bag 드라이런 (독립 ROI 지정)
+   python3 JINT/analysis/eval_static_gt_baselines.py \
+     --dry-run-bag ~/data/bags/<bag_dir> --bearing-deg 0.0 --roi 308,400,332,424 \
+     --midas-openvino-dir JINT/analysis/evidence/midas_small_openvino_fp16
+
+   # 빈 반사 바닥 FPR 단독 실행
+   python3 JINT/analysis/eval_static_gt_baselines.py \
+     --empty-floor-bag ~/data/bags/empty_floor_glare \
+     --midas-calib-json JINT/analysis/evidence/midas_fixed_calibration.json \
+     --output-dir JINT/analysis/evidence
+   ```
+
+### 5.3. 검증 상태
+- **로컬 단위 검증 완료 (2026-12-03, macOS Python 3.9)**:
+  - `py_compile` 구문 검사, `--help`, 빈 `static_log.csv` 15행 템플릿 검사 통과
+  - 순수 Python 단위 테스트 6종 통과: ① 5조건(`2.5/3.0/4.0 m`, `0°/±20°`) 핀홀·피치 기하 왕복 오차(`≤ 0.0044 m`, `≤ 0.228°`, `main.tex` L139 수치 일치), ② 독립 ROI 우선순위 및 파싱, ③ 고정 affine OLS 정확 복원, ④ 가상 15배치 조건별/전체 Bias·MAE·RMSE·SD·유효율 집계, ⑤ 빈 바닥 프레임/채널 FPR 산출, ⑥ Booktabs LaTeX 3종 표 및 15행 ROI 템플릿 JSON 생성
+- **NUC 현장 실행 대기**: ROS 2(`rclpy`), PyTorch, OpenVINO, HuggingFace 로컬 캐시 환경에서의 실데이터 실행 및 `MiDaS` OpenVINO FP16 변환 계측은 로봇 PC에서 수행 예정.
