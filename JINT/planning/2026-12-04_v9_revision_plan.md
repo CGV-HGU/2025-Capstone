@@ -1,78 +1,104 @@
-# JINT 초안 9 (`V-lidar초안_9.pdf`) 통합 수정 계획서 · 2026-12-04 (20회 통일 확정판)
+# JINT 초안 9 (`V-lidar초안_9.pdf`) 통합 수정 계획서 · 2026-12-04 (최종 확정판)
 
-- **기준 판본**: `V-lidar초안_8.pdf` (19쪽, 커밋 `892c2fa`) + 팀원 정제안(`24f1656` Option B) 통합
-- **문서 목적**: **주행 코호트 5종(`DS-H1`, `DS-B1`, `DS-C1`, `DS-B2`, `DS-H2`)을 100% 실제 존재하는 독립 rosbag 기준 `20`회씩 완벽히 통일**하고, 탐색적/단발성 항목(`DS-P0`, `DS-H3` 주행 2회)을 정리하기 위한 `V-lidar초안_9.pdf` 수정 계획이다. *(현재 `main.tex`와 PDF는 아직 수정하지 않은 상태.)*
-
----
-
-## 0. 이미 완료된 항목 (`V-lidar초안_8.pdf`, `892c2fa` 기반영)
-
-- 방안 A (`nc=2`, `names={0:'floor', 1:'unused'}`, 가중치 해시 불변, `0.0 mm` / `300/300` 일치 검증) 및 `channel 0/1` 디버깅 표현 전면 제거
-- 초음파·근접 센서 5곳 삭제 및 단안 기하 한계 정리
-- `Table 2` `Dates` 열 삭제 및 Tables 1·2·3·5·6·7·8·9 가독성 전면 개편 (`Table 5` `CPU 4T (s)` 포함)
-- 본문 약어 4종 풀이 (`DA-V2`, `IR`, `RSS; VmHWM`, `IQR`) 및 `ESM_1.pdf` `S3–S11` ID 병기·`Fig. S11(a)` 인물 크롭
+- **기준 판본**: `V-lidar초안_8.pdf` (`892c2fa`, 19쪽) + Figure 1 새 `OMO-R1` 사진 교체(`6390564`, [`pipeline.pdf`](../manuscript/figures/pipeline.pdf) 및 [`main.tex` L123](../manuscript/main.tex#L123) 반영 완료)
+- **확정 원칙**:
+  1. **`DS-C1` (17회) 그대로 유지** — 휴지통 백업(`04`, `11_90s`, `12`)을 억지로 복구하지 않고 기존 `Table 9` (**57 formal runs** = `20 + 20 + 17`) 및 `class5` 본문 수치(`0.50 m` 접근, `8/9` 복구, 오도메트리 스톨)를 무손실 유지한다.
+  2. **`DS-P0` 완전 제거** — 단일 정지 사전점검 클립을 삭제해 전체 코호트를 9 → **8코호트**로 정리한다.
+  3. **`DS-H2` 21 → 20회** — 유일한 sunlight 미세튜닝 회차인 마지막 `nav_day_light_21`을 제외해 `DS-H1`/`DS-B1`/`DS-B2`/`DS-H2` 주행 수를 **20회로 통일**하고, **`DS-H2`를 100% baseline 모델 단일 코호트**(`20/20` 완료, 중앙값 `33.78 s → 33.8 s`)로 정돈한다.
+  4. **`DS-H3` `2+4` → 정지 `4`배치 전용** — 단발성 주행 2회(`hallcheck_20261128_01/02`)를 제외해 `DS-H3` 역할을 정지 정밀도(`Table 4`)로 단일화하고, *"hall run 02 접촉 여부 미상"* 한계 문구를 정리한다.
 
 ---
 
-## 1. 사전 검증 완료 — 휴지통 백업 복구로 `DS-C1` 실제 녹화 `20`개(10 + 10) 완결
+## 0. 이미 완료된 항목 (`V-lidar초안_8.pdf` `892c2fa` + `6390564` 기반영)
 
-11월 27일 당일 `~/.local/share/Trash/files/` 백업을 전수 조사하고 [`audit_class5.py`](../analysis/audit_class5.py) 무결성 검사를 실행한 결과, **허위·가공 없이 실제 존재하는 서로 다른 독립 녹화 rosbag 20개(`90 s` 10회 + 제한 해제 `10`회)** 로 `DS-C1`을 완결할 수 있음을 확인했다.
-
-* **왜 `run 05`가 없었는가**: `04` 종료(`16:04:35`)~`06` 출발(`16:05:13`) 사이 초기화 중단으로 `class5_05` 녹화 자체가 생성되지 않았다.
-* **휴지통에서 확인된 실제 완전 주행 rosbag 3건 (`audit_class5.py` 통과 완료)**:
-  1. **`nav_class5_04` (`16:04:04`, `timeout = 90.0 s`)**: `60.70 s` `operator_interrupt` (`1,099` RGB, `396` scans, `1,287` TF).
-  2. **`nav_class5_11` 구버전 (`16:21:10`, `timeout = 90.0 s`)**: `11`번 시작 시 **`90 s` 제한 설정을 끄지 않고 그대로 실행**해 실제 `90.00 s` `TIMEOUT` 완주까지 온전히 기록된 **10번째 `90 s` 독립 주행** (`1,636` RGB, `562` scans, `1,888` TF; `16:27` 무제한 `11`번과 별개 주행).
-  3. **`nav_class5_12` (`16:29:42`, `timeout = None`)**: `64.58 s` `operator_interrupt` (`1,071` RGB, `447` scans, `1,325` TF; 종료 직전 `59.13–62.09 s` 통행인 통과 포함).
-* **결론 (`DS-C1` 20회 완결, `run 05` 변명 불필요)**:
-  * **`90 s` 제한 (`10` bags)**: `01, 02, 03, 04 (Trash), 06, 07, 08, 09, 10, 11_90s (Trash 16:21)` → **Completed `1`, Timeout `8`, Interrupted `1`**
-  * **제한 해제 (`10` bags)**: `11 (16:27), 12 (Trash), 13, 14, 15, 16, 17, 18, 19, 20` → **Completed `8`, Interrupted `2`**
-  * 총 **`20`회(전부 실측 rosbag 보유)** 로 `Table 2`·`Table 8`·`Table 9` 분모가 모두 `20`으로 딱 맞아떨어진다.
-
-### `DS-H3` 사전 검증 결과 (GT 재샘플링 여부)
-* [`floor_segmentation_gt_frames.csv`](../analysis/evidence/floor_segmentation_gt_frames.csv)의 `DS-H3` 6장 및 [`floor_class_cohort_check.csv`](../analysis/evidence/floor_class_cohort_check.csv)의 40장 모두 정지 강대상 배치(`vlidar_hall_range_01/04_check`)에서 추출되어 `hallcheck_01/02` 혼입은 **0장**임을 확인했다.
-* **단, 팀원 Option B(`DS-H2 21 → 20`, `nav_day_light_21` 제외)를 함께 적용할 경우**에는 `DS-H2`의 GT 2장(`nav_day_light_21` → `nav_day_light_20`) 및 300프레임 감사 재실행이 필요하다.
+- ✅ 방안 A (`nc=2`, `names={0:'floor', 1:'unused'}`, 가중치 불변, `0.0 mm` / `300/300` 일치) 및 `channel 0/1` 디버그 문구 전면 제거
+- ✅ 미검증 초음파·근접 센서 처방 5곳 삭제 및 단안 기하 한계 정리
+- ✅ `§3.1 max_y` 구멍 동작 교정, `Table 3 DS-B2` IoU `0.893` 정정, `§6 [21]` 주어 정리, `z=0.20 m` vs `h_0=1.05 m` 구분 보충
+- ✅ Tables 1–3·5–9 가독성 개편 (`Table 5` `CPU 4T (s)` 추가), 약어 4종 풀이, 본문 괄호 대폭 축소
+- ✅ `ESM_1.pdf` `S3–S11` 코호트 ID 병기 및 `Fig. S11(a)` 인물 크롭
+- ✅ **`Fig. 1(c)` 우하단 `OMO-R1` 인셋 사진 교체 완료 (`6390564`)**: 전체 차체·카메라 마운트 정방향 사진([`omo_r1_platform.jpg`](field/photos/omo_r1_platform.jpg)) → [`pipeline.pdf`](../manuscript/figures/pipeline.pdf)·[`render_pipeline_figure.py`](../analysis/render_pipeline_figure.py)·[`main.tex` L123](../manuscript/main.tex#L123) 캡션 반영 완료 *(다음 NUC 빌드 시 PDF에 자동 포함)*
 
 ---
 
-## 2. `V-lidar초안_9.pdf` 실제 수정 항목 (`20` 통일 통합안)
+## 1. 최종 코호트 구성 (9 → 8코호트, `Table 8` 57 bags / `Table 9` 57 runs 대칭)
 
-### 2-1. 코호트 전체 `20`회 통일 및 단발성 코호트 정리
-| 코호트 | `초안 8` | `초안 9` 확정 목표 | 변경 내용 |
+| 코호트 | `초안 8` | `초안 9` 확정 | 변경 내용 및 역할 |
 | :--- | :---: | :---: | :--- |
-| **`DS-H1` (Hall)** | `20` | **`20`** | 유지 (`18/20` 완료) |
-| **`DS-B1` (Bridge)** | `20` | **`20`** | 유지 (`7/20` 완료) |
-| **`DS-C1` (Corridor)** | `17` | **`20` (`10 + 10`)** | 휴지통 `04`, `11(90s, 16:21)`, `12` 복원 재집계 (`90 s`: `1/10`, `None`: `8/10`) |
-| **`DS-B2` (Bridge)** | `20` | **`20`** | 유지 (`17/20` 통과, `15/20` 완료) |
-| **`DS-H2` (Hall)** | `21` | **`20`** | **팀원 Option B 적용** (`nav_day_light_21` 제외 → `20/20` 완료, **100% baseline 모델 단일화**) |
-| **`DS-H3` (Hall, lectern)** | `2+4` | **`4`** (정지 전용) | **팀원 Part A 적용** (`hallcheck_01/02` 제거, 정지 정밀도 4배치 전용, `Fig. S11` 2패널화) |
-| **`DS-P1` / `DS-M1`** | `7` / `2` | **`7` / `2`** | 유지 (진단용 클립 코호트) |
-| **`DS-P0`** | `1` | **삭제** (`9 → 8`코호트) | **팀원 Part A 적용** (`Table 6` 1행 삭제, `L317` `41%` 삭제 → `DS-M1` `43%` 단일화) |
-
-### 2-2. NUC 재실행 및 스크립트 갱신 목록
-1. **`DS-C1` 복원 및 `class5` 재계산 (`17 → 20`)**:
-   - 휴지통 `nav_class5_04`, `nav_class5_11 (16:21, 90s → class5_11_90s 등으로 구분 보존)`, `nav_class5_12`를 분석 대상에 포함해 `audit_class5.py`, `audit_class5_progress.py` 재실행 → [`class5_session_2026-11-27.csv`](../analysis/evidence/class5_session_2026-11-27.csv) 20행 갱신.
-2. **`DS-H2` (`21 → 20`) 300프레임 감사 및 36장 GT 2장 교체 (팀원 Option B)**:
-   - [`audit_floor_class_cohorts.py`](../analysis/audit_floor_class_cohorts.py) `nav_day_light_21` → `nav_day_light_20` 교체 재실행 (`floor_class_cohort_check.csv`).
-   - [`extract_floor_gt_frames.py`](../analysis/extract_floor_gt_frames.py) `nav_day_light_21` → `nav_day_light_20` 2장 추출 → `prefill_floor_gt_mask2former.py` → 저자 2프레임 육안 검수 → `eval_floor_segmentation_gt.py` 재실행 (`Table 3`, Abstract, §1, §4.2, §5.1, §7, `cover_letter_draft.md` IoU/IQR/Prec/Rec 갱신).
-3. **`Table 8` 60-bag 재계산 (`20 DS-C1 + 20 DS-B2 + 20 DS-H2 = 60 bags`)**:
-   - [`audit_retained_field_scans.py`](../analysis/audit_retained_field_scans.py)에서 `hall_2026_11_30` + `nav_day_light_21` 제외, 복원 `DS-C1` 3개 백(`04`, `11_90s`, `12`) 포함 총 **60 bags** 재실행 → `Table 8` 전 수치 및 `L381` drift 최댓값 검증.
-4. **보충자료 재생성 (`ESM_1.pdf`, `ESM_2.zip`)**:
-   - [`report_lectern_session.py`](../analysis/report_lectern_session.py) & [`render_evidence_figures.py`](../analysis/render_evidence_figures.py): `Fig. S11` 2패널(`(a) Tape setup`, `(b) Camera view`) 재생성 (`ESM_1.pdf`).
-   - [`build_numeric_supplement.py`](../analysis/build_numeric_supplement.py) & [`recompute_numeric_supplement.py`](../analysis/recompute_numeric_supplement.py): `ESM_2.zip` 동기화 및 무결성 검증.
-
-### 2-3. 원고(`main.tex`) 및 주변 문서 반영
-- **Table 2**: `DS-P0` 행 삭제 (`8`코호트), `DS-H1..DS-H2` 전부 `Runs: 20` 통일, `DS-H3` `Runs: 4` (정지 전용), `Table 2` 캡션·`§4.1`·`§4.2` 정리 (`60-run formal evaluation`: `DS-H1 20 + DS-B1 20 + DS-C1 20`; `60-bag range audit`: `DS-C1 20 + DS-B2 20 + DS-H2 20`).
-- **Table 9**: `DS-C1 (90 s)` `10` (`Completed 1, Timeout 8, Interrupted 1`), `DS-C1 (None)` `10` (`Completed 8, Interrupted 2`) → 총 **`60` formal runs (`20 + 20 + 20`)**. *(캡션에 90 s 10번째 주행이 `16:21` 별도 90 s 기록이며 `run 04/12`에 통행 방해/접촉 중단이 포함됨을 1줄로 투명 기재.)*
-- **§5.4 (`L424`)**: `DS-H2`를 `all 20/20 DS-H2 daylight hall runs completed in a median of 33.8 s with the baseline model`으로 단일화 (`sunlight-fine-tuned model` 분기 삭제).
-- **§5.3 (`L317`), `Table 6`, `§5.5 (`L466`)`, `§6 (`L479`)`, `§5.1 (`L264`)**: `DS-P0` `41%`/행 삭제, `DS-H3` `hall run 02` 사례·한계 문구 삭제 및 `Fig. S11` 인용을 `§5.1` 정지 강대상으로 이동.
-- **Abstract (`L48`)**: `$2.7\times$--$67\times$` 굵게 출력되는 조판 현상 교정 (`2.7\texttimes--67\texttimes` 등 일반체 확인).
-- **`cover_letter_draft.md` · `JINT/README.md`**: `8`코호트 · 주행 5종 전부 `20`회 · `60-run`/`60-bag` · `Table 3`/`Table 8`/`Table 9` 수치 전면 동기화.
+| **`DS-H1` (Hall)** | `20` | **`20`** | 유지 (`18/20` 완료, `Table 9`) |
+| **`DS-B1` (Bridge)** | `20` | **`20`** | 유지 (`7/20` 완료, `Table 9`, `Fig. 7`, 오도메트리 스톨) |
+| **`DS-C1` (Corridor)** | `17` | **`17`** | **그대로 유지** (`90 s` `1/8`, `None` `8/9`, `Table 8·9`, `Fig. 8–9`, `Table 3`) |
+| **`DS-B2` (Bridge)** | `20` | **`20`** | 유지 (`17/20` 통과, `15/20` 완료, `Table 8·10`, 접촉 2건, `Table 3`) |
+| **`DS-H2` (Hall)** | `21` | **`20`** | `nav_day_light_21` 제거 → **`20/20` 완료, 100% baseline 모델 단일화** (`33.8 s`), `Table 8`, `Table 3` |
+| **`DS-H3` (Hall, lectern)** | `2+4` | **`4`** | `hallcheck_01/02` 주행 2회 제거 → **정지 강대상 4배치 전용** (`Table 4`, `Table 3`, `Fig. S11` 2패널) |
+| **`DS-P1` / `DS-M1`** | `7` / `2` | **`7` / `2`** | 유지 (필터 재생·CPU 벤치마크·접근 순위·반사광, `Table 3·5·6·7`) |
+| **`DS-P0`** | `1` | **삭제** | 완전 제거 (`Table 6` 1행·`L317` `41%`·`DS-P0 제외` 예외 문구 삭제) |
 
 ---
 
-## 3. 행정 마감 항목 (교수님·공저자 회신 확정 시 최종 처리)
+## 2. NUC 재실행 및 스크립트·부록 갱신 목록
 
-- `\pending{R3}`–`\pending{R7}` 해소 및 제거
-- `Author contributions` (`main.tex` L501) → CRediT 역할 분담 반영
-- `Fig. 1(c)` 우하단 `OMO-R1` 인셋 사진 교체 여부 결정
-- `cover_letter_draft.md` 최종 승인 및 `prepare_upload.py --approved-for-submission YYYY-MM-DD` 실행
+1. **`DS-H2` 300프레임 채널-0 감사 교체**:
+   - [`JINT/analysis/audit_floor_class_cohorts.py` L24](../analysis/audit_floor_class_cohorts.py#L24): `nav_day_light_21` → **`nav_day_light_20`** 교체 후 재실행 → [`floor_class_cohort_check.csv`](../analysis/evidence/floor_class_cohort_check.csv) 갱신 (`300/300` 및 평균 바닥 커버리지 % 확인).
+2. **`DS-H2` 36프레임 바닥 분할 GT (`Table 3`) 2장 교체 및 검수**:
+   - [`JINT/analysis/extract_floor_gt_frames.py` L27](../analysis/extract_floor_gt_frames.py#L27): `("nav_day_light_21", 2)` → **`("nav_day_light_20", 2)`** 교체 후 2장 추출 (`sample 17–18` 대체).
+   - `prefill_floor_gt_mask2former.py` 실행 → **저자 2프레임 육안 검수**(필요 시 폴리곤 보정; 36장 중 수정 프레임 수·IoU 이동량 및 `DS-H2` 최대 포화 픽셀 비율 재기록).
+   - `eval_floor_segmentation_gt.py` 재실행 → [`floor_segmentation_gt_frames.csv`](../analysis/evidence/floor_segmentation_gt_frames.csv), [`floor_segmentation_gt_summary.csv`](../analysis/evidence/floor_segmentation_gt_summary.csv) 갱신.
+   - *(※ `DS-H3`는 이미 정지 배치 `vlidar_hall_range_01/04`만 샘플링해 GT/300프레임 영향 0건.)*
+3. **`Table 8` 57-bag 재실행 (`17 DS-C1 + 20 DS-B2 + 20 DS-H2 = 57 bags`)**:
+   - [`JINT/analysis/audit_retained_field_scans.py`](../analysis/audit_retained_field_scans.py)에서 `hall_2026_11_30` 및 `nav_day_light_21` 제외 후 재실행 → [`retained_field_scan_ranges.csv`](../analysis/evidence/retained_field_scan_ranges.csv) 및 `L381` `zero-command drift` 최댓값 검증.
+   - **원자료 사전 검증 확정 수치 (`57 bags`)**:
+
+     | 행 | 변경 전 (60 bags) | 변경 후 (**57 bags**) |
+     | :--- | :--- | :--- |
+     | **`DS-C1` (17)** | `36.70%` \| `68.40%` \| `27.15%` \| `4.45%` | *(동일)* |
+     | **`DS-B2` (20)** | `63.18%` \| `63.68%` \| `27.97%` \| `8.35%` | *(동일)* |
+     | **`DS-H2`** | (21) `44.96%` \| `30.04%` \| `57.21%` \| `12.75%` | (**20**) **`44.79%`** \| **`30.08%`** \| **`57.11%`** \| **`12.82%`** |
+     | **`DS-H3` (2)** | `50.69%` \| `36.43%` \| `56.75%` \| `6.82%` | *(행 삭제)* |
+     | **All retained** | **60 bags**, 27,155 scans, 3.44M finite<br>`48.39%` \| `56.50%` \| `35.72%` \| `7.78%` (`>5 m`: `43.50%`) | **57 bags**, **25,384** scans, **3.21M** finite (`3,212,464`)<br>**`48.27%`** \| **`58.00%`** \| **`34.22%`** \| **`7.78%`** (`>5 m`: **`42.00%`**) |
+
+4. **보충자료 재생성 (`ESM_1.pdf`, `ESM_2.zip`)**:
+   - [`report_lectern_session.py`](../analysis/report_lectern_session.py) & [`render_evidence_figures.py` L330–334](../analysis/render_evidence_figures.py#L330-L334): `lectern_field.pdf` 및 `ESM_1.pdf` `Fig. S11`에서 `(c) Two 10 m goals` 제거 → `(a) Tape setup` + `(b) Camera view` **2패널 정지 셋업 그림**으로 재생성 (`S11. Hall stationary lectern setup (DS-H3)`).
+   - [`lectern_goals.csv`](../analysis/evidence/lectern_goals.csv): `day_light_21` 및 `hallcheck_20261128_01/02` 제거 → `day_light_01..20` 20행 유지 (`20/20` 완료, `100%` baseline, 중앙값 `33.78 s → 33.8 s`).
+   - [`build_numeric_supplement.py`](../analysis/build_numeric_supplement.py) & [`recompute_numeric_supplement.py`](../analysis/recompute_numeric_supplement.py): `bridge_precheck` (`DS-P0`), `day_light_21`, `hallcheck_01/02` 제외 후 `57-bag` 기준으로 `ESM_2.zip` 재생성 및 CRC·수치 무결성 검증.
+
+---
+
+## 3. 원고([`main.tex`](../manuscript/main.tex)) 및 주변 문서 수정 맵 (`892c2fa` 행 번호 기준)
+
+| 파일 / 행 | 현재 내용 | `초안 9` 수정 내용 |
+| :--- | :--- | :--- |
+| `main.tex` `L48` | `0.881 mean intersection-over-union` / `$2.7\times$--$67\times$`(p.1 볼드체) | `DS-H2` 2장 교체 후 IoU 갱신 + `2.7\texttimes--67\texttimes` 등 일반체 통일 |
+| `main.tex` `L96` | `0.881 mean and 0.959 median IoU` | 재계산 Mean / Median IoU 갱신 |
+| `main.tex` `L186` | `60-run scan range analysis combines DS-C1, DS-B2, DS-H2, and the two active starts in DS-H3. Short clips in DS-P0 and DS-P1...` | **`57-run`** (`DS-C1`, `DS-B2`, `DS-H2`), `Short clips in DS-P1...` (`DS-P0`·`DS-H3` 주행 제거) |
+| `main.tex` `L189` | `DS-H3 comprises 2 active obstacle starts and 4 static lectern placements...` | `DS-H3` 문구 삭제 (`DS-P1` 설명만 유지) |
+| `main.tex` `L200–201, L205` (`Table 2`) | `DS-H2: 21`, `DS-H3: 2+4`, `DS-P0: 1` | **`DS-H2: 20`**, **`DS-H3: 4` (`4 static lectern precision`)**, **`DS-P0` 행 삭제** (8코호트) |
+| `main.tex` `L225` | `excluding the single static clip DS-P0 and DS-B1...` / `13.5%` / `30 unchanged, 6 vertex-edited; +0.0004` | `DS-P0` 삭제 (`DS-B1`만 제외 명시) + `nav_day_light_20` 2장 반영 후 포화 %·수정 수·IoU 이동량 갱신 |
+| `main.tex` `L227–228` | `60-bag field analysis` / `DS-P0 bridge static clip` / `Across all 60 follow-up field bags` | **`57-bag`** / `DS-P0` 삭제 / `Across all 57 follow-up field bags` |
+| `main.tex` `L231` | `and field observations for the DS-H3 hall obstacle trials` | 삭제 (`DS-B2` 통과 라벨만 유지) |
+| `main.tex` `L240, L254, L259` (`Table 3`) | `DS-H2` 행 & `All verified` 행 & 본문 IoU/IQR/Prec/Rec | `eval_floor_segmentation_gt.py` 재계산 수치로 갱신 |
+| `main.tex` `L264` | `(Table~\ref{tab:lectern-ranges})` | `(Table~\ref{tab:lectern-ranges}; Online Resource~1, Fig.~S11)`로 `Fig. S11` 인용 이동 |
+| `main.tex` `L317, L320, L330` (`Table 6`) | `41% and 43% in stationary clips` / 캡션 `DS-P0` / `Bridge static clip (DS-P0)` 행 | **`by 43% in the stationary reflective hall clip`** (`41%` 삭제; 뒤 문장 `43% and 41%`는 `DS-P1`이므로 유지) / 캡션 `DS-P0` 삭제 / **`L330` 행 삭제** |
+| `main.tex` `L381, L384, L395–398` (`Table 8`) | `60-bag`, `27,155`, `3.44M`, `48.39%`, `43.50%`, `DS-H2(21)`, `DS-H3(2)` | **`57-bag`**, **`25,384`**, **`3.21M`**, **`48.27%`**, **`42.00%`**, **`DS-H2(20)`** 갱신, **`DS-H3` 행 삭제**, `All` **`58.00 / 34.22 / 7.78`** + drift 최댓값 재확인 |
+| `main.tex` `L424` | `all 21/21 DS-H2 daylight hall runs ... comprising 20 runs with the baseline model and 1 with the sunlight-fine-tuned model.` | **`all 20/20 \texttt{DS-H2} daylight hall runs completed in a median of $33.8\text{ s}$ with the baseline model.`** |
+| `main.tex` `L466` | `Similarly, in DS-H3 hall obstacle run 02 lasting 129.6 s (Online Resource 1, Fig. S11)...` | **문장 삭제** (`DS-B2` run 19만 유지) |
+| `main.tex` `L479` | `elevated casters left lectern floor-contact alignment unverified and hall run 02 contact status unknown.` | **`elevated casters left lectern floor-contact alignment unverified.`** |
+| `main.tex` `L484` | `0.881 mean and 0.959 median IoU` | 재계산 Mean / Median IoU 갱신 |
+| [`cover_letter_draft.md`](submission/cover_letter_draft.md) | `L5`: `48.39%`·`60 retained bags`; `L7`: IoU/Prec/Rec; `L9`: `60-bag`, `23 hall/lectern runs` | **`48.27%`·`57 retained bags`**, 재계산 IoU/Prec/Rec, **`57-bag`**, **`20 hall runs and 4 static lectern placements`** |
+| [`JINT/README.md`](../README.md) | `V-lidar초안_8.pdf`, 9코호트, `DS-H2 21/21`, `DS-H3` 01·02번, 60-bag | `V-lidar초안_9.pdf`, 8코호트, `DS-H2 20/20` baseline, `DS-H3` 정지 4배치, 57-bag, IoU 동기화 |
+
+---
+
+## 4. 최종 실행 및 행정 마감 체크리스트
+
+- [ ] **NUC 데이터 재계산**:
+  - [ ] `audit_floor_class_cohorts.py` (`nav_day_light_20`) 재실행 → `300/300` 확인
+  - [ ] `extract_floor_gt_frames.py` (`nav_day_light_20` 2장) + Mask2Former + 저자 검수 + `eval_floor_segmentation_gt.py` → `Table 3` 확정
+  - [ ] `audit_retained_field_scans.py` (57 bags) → `Table 8` 및 drift 최댓값 검증
+  - [ ] `report_lectern_session.py` + `render_evidence_figures.py` → `ESM_1.pdf` `S11` 2패널 재생성
+  - [ ] `lectern_goals.csv` 정리 + `build_numeric_supplement.py` / `recompute_numeric_supplement.py` → `ESM_2.zip` 재생성
+- [ ] **원고·주변 문서 반영**: §3 전 항목 (`main.tex`, `cover_letter_draft.md`, `JINT/README.md`) 동기화
+- [ ] **NUC 빌드 및 무결성 검증**: `bash JINT/manuscript/build_manuscript.sh` → `V-lidar초안_9.pdf` (19쪽 유지, `Overfull \hbox = 0`, 새 `Fig. 1` 로봇 사진 및 Abstract `2.7×–67×` 일반체 시각 확인), `JINT_draft_source.zip`, `JINT_author_review.pdf` 동기화
+- [ ] **교수님·공저자 최종 행정 승인**:
+  - [ ] 새 논문 제목, `Table 2` `Dates` 열 생략 유지 여부, 초음파 처방 제거 방향 최종 확인
+  - [ ] `\pending{R3}`–`\pending{R7}` 해소 및 `Author contributions` ([`main.tex` L501](../manuscript/main.tex#L501)) CRediT 역할 구체화
+  - [ ] [`cover_letter_draft.md`](submission/cover_letter_draft.md) 단독 투고 선언·제어로봇시스템학회지 비중복 최종 승인 후 `prepare_upload.py --approved-for-submission YYYY-MM-DD` 실행

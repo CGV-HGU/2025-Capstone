@@ -2,11 +2,11 @@
 
 **12월 11일(금) JINT 투고를 목표로 초안 8(`V-lidar초안_8.pdf`, 19쪽)까지 반영했다.** 기준 브랜치는 `paper/jint-2026-12`다. [교수님 직접 코멘트와 항목별 반영 상태](planning/submission/2026-12-02_professor_feedback.md) · [현재 원고 PDF](V-lidar초안_8.pdf) · [공동저자 검토본(21쪽)](planning/submission/JINT_author_review.pdf) · [제출 파일과 재빌드 방법](planning/submission/2026-12-01_handoff.md#제출-파일과-재빌드)
 
-다음 담당자·팀원은 [초안 7 통합 감사·마감 계획서](planning/2026-12-04_v7_audit_and_final_fixes.md), [정지 15배치 기록표](planning/field/screening_ab/static_log.csv), [12월 3일 초안 6 개편 보고](conversation/2026-12-03_v6_draft_overhaul.md)에서 수정 내역과 마감 절차를 확인한다.
+다음 담당자·팀원은 [초안 9 통합 수정 계획서](planning/2026-12-04_v9_revision_plan.md), [정지 15배치 기록표](planning/field/screening_ab/static_log.csv), [12월 3일 초안 6 개편 보고](conversation/2026-12-03_v6_draft_overhaul.md)에서 수정 내역과 마감 절차를 확인한다.
 
 **11월 30일 팔각정 현장 실험을 마치고 원고에 반영했다.** 정식 보관한 `DS-H2`/`DS-H3` 주행과 `DS-H3` 정지 네 배치를 구분한다. 두 현장 주행 모두 강대상을 통과했고 01번만 Nav2를 완료했다(02번은 접촉 여부 미상·우측 이탈 후 개입 취소). [일자별 결과·검증·남은 작업](planning/2026-11-30_plan.md#철수-후-원고-반영)
 
-초안 8(`V-lidar초안_8.pdf`)은 참고문헌·선언 포함 **19쪽**(`JINT_author_review.pdf` **21쪽**, 그림 **9개**·표 **10개**)이며, 초안 7(`V-lidar초안_7.pdf`) 대비 [v7 통합 감사 계획](planning/2026-12-04_v7_audit_and_final_fixes.md) 필수 수정(`§3.1 max_y` 구멍 동작 교정, `Table 3 DS-B2` IoU `0.893` 정정, `§6` `[21]` 주어 정리), 미검증 초음파/근접 센서 처방 5곳 제거(단안 기하 한계로 스코프 통일), `end-to-end (E2E)`·`ground-truth`·`DS-P0 static clip`·`v>=120` 표기 정비, `z=0.20 m` vs `h_0=1.05 m` 구분 보충, 본문 과다 괄호 `()` 대폭 축소 및 `ESM_1.pdf` `S3–S11` 코호트 ID 병기·`Fig. S11(a)` 인물 크롭을 완료했다. 이전 판본(`V-lidar초안_7.pdf` 및 아카이브 `1..6`)은 보관 중이다. [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
+초안 8(`V-lidar초안_8.pdf`)은 참고문헌·선언 포함 **19쪽**(`JINT_author_review.pdf` **21쪽**, 그림 **9개**·표 **10개**)이며, 초안 7(`V-lidar초안_7.pdf`) 대비 [초안 9 통합 수정 계획서](planning/2026-12-04_v9_revision_plan.md) 기준 기반영 필수 수정(`§3.1 max_y` 구멍 동작 교정, `Table 3 DS-B2` IoU `0.893` 정정, `§6` `[21]` 주어 정리), 미검증 초음파/근접 센서 처방 5곳 제거(단안 기하 한계로 스코프 통일), `end-to-end (E2E)`·`ground-truth`·`DS-P0 static clip`·`v>=120` 표기 정비, `z=0.20 m` vs `h_0=1.05 m` 구분 보충, 본문 과다 괄호 `()` 대폭 축소 및 `ESM_1.pdf` `S3–S11` 코호트 ID 병기·`Fig. S11(a)` 인물 크롭을 완료했다. 이전 판본(`V-lidar초안_7.pdf` 및 아카이브 `1..6`)은 보관 중이다. [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
 
 ## 팀 작업 순서
 
@@ -18,7 +18,7 @@
 
 ## 완성도 평가
 
-아래 표는 현재 최신 **`V-lidar초안_8.pdf`(19쪽, 그림 9개·표 10개)** 기준의 내부 점검 기록이다. 교수님·팀원 감사 대조 내역은 [초안 7 통합 감사 계획](planning/2026-12-04_v7_audit_and_final_fixes.md) 및 [12월 2일 대조표](planning/submission/2026-12-02_professor_feedback.md)에 있다.
+아래 표는 현재 최신 **`V-lidar초안_8.pdf`(19쪽, 그림 9개·표 10개)** 기준의 내부 점검 기록이다. 교수님·팀원 감사 대조 내역은 [초안 9 통합 수정 계획서](planning/2026-12-04_v9_revision_plan.md) 및 [12월 2일 대조표](planning/submission/2026-12-02_professor_feedback.md)에 있다.
 
 | 항목 | 판정 | 확인한 근거와 남은 일 |
 | --- | --- | --- |
