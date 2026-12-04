@@ -27,6 +27,10 @@
 \newcommand{\m}{\,\mathrm{m}}
 \InputIfFileExists{paired_field_rows.tex}{}{}
 \providecommand{\JINTPairedAbstract}{}
+\hypersetup{
+  pdftitle={V-LiDAR: Lightweight Monocular Virtual Scan Generation for Indoor Mobile Robot Navigation},
+  pdfauthor={Hyunwoo Gu, Gunmin Yoo, Hyunseo Lee, Hyunmo Kang, Minseok Lee, Sung Soo Hwang}
+}
 
 \begin{document}
 
@@ -277,24 +281,24 @@ Under default settings, Ultralytics OpenVINO opens up to 14 threads. Capped stri
 \end{figure}
 
 \begin{table}[htbp]
-\caption{Matched offline CPU latency (198 \texttt{DS-M1} frames, Intel Core Ultra~7 155H; PyTorch 4 threads, interop 1; OpenCV 4 threads), OpenVINO IR size, and 4-thread isolated Peak RSS (\texttt{VmHWM}). OV diff.\ is OV-vs.-PyTorch mean rel.\ error (\%).}\label{tab:timing}
+\caption{Matched offline CPU latency (198 \texttt{DS-M1} frames, Intel Core Ultra~7 155H; PyTorch 4 threads, interop 1; OpenCV 4 threads), OpenVINO IR size, and 4-thread isolated Peak RSS (\texttt{VmHWM}). PT = PyTorch; OV = OpenVINO FP16; Met.\ = Metric Indoor; OV diff.\ is OV-vs.-PT mean rel.\ error (\%).}\label{tab:timing}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{1.4pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
  & & & \multicolumn{2}{c}{Infer (ms)} & \multicolumn{2}{c}{E2E 141-ch (ms)} & IR & RSS 4T \\
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Method (input px) & Backend & OV diff & Mean & p95 & Mean & p95 & (MB) & (MB) \\
+Method (input px) & Mode & OV diff & Mean & p95 & Mean & p95 & (MB) & (MB) \\
 \midrule
-V-LiDAR ($256\times320$) & PyTorch & --- & 16.14 & 17.04 & 16.50 & 17.43 & --- & --- \\
-V-LiDAR ($256\times320$) & OV FP16 & 0.0075\% & 13.73 & 16.16 & 14.22 & 16.59 & 5.86 & 639.01 \\
-MiDaS Small ($192\times256$) & PyTorch & --- & 40.45 & 42.74 & 45.48 & 48.40 & --- & --- \\
-MiDaS Small ($192\times256$) & OV FP16 & 0.2589\% & 21.34 & 24.03 & 25.51 & 28.07 & 31.95 & 715.86 \\
-DA-V2 rel.\ ($518\times686$) & PyTorch & --- & 579.09 & 596.26 & 583.48 & 600.78 & --- & --- \\
-DA-V2 rel.\ ($518\times686$) & OV FP16 & 0.1036\% & 469.87 & 476.30 & 474.24 & 480.87 & 47.79 & 936.27 \\
-DA-V2 Metric ($518\times686$) & PyTorch & --- & 565.32 & 579.91 & 568.01 & 582.56 & --- & --- \\
-DA-V2 Metric ($518\times686$) & OV FP16 & 0.0195\% & 475.11 & 489.30 & 478.08 & 492.46 & 47.79 & 938.38 \\
+V-LiDAR ($256{\times}320$) & PT & --- & 16.14 & 17.04 & 16.50 & 17.43 & --- & --- \\
+V-LiDAR ($256{\times}320$) & OV & 0.0075\% & 13.73 & 16.16 & 14.22 & 16.59 & 5.86 & 639.01 \\
+MiDaS Small ($192{\times}256$) & PT & --- & 40.45 & 42.74 & 45.48 & 48.40 & --- & --- \\
+MiDaS Small ($192{\times}256$) & OV & 0.2589\% & 21.34 & 24.03 & 25.51 & 28.07 & 31.95 & 715.86 \\
+DA-V2 rel.\ ($518{\times}686$) & PT & --- & 579.09 & 596.26 & 583.48 & 600.78 & --- & --- \\
+DA-V2 rel.\ ($518{\times}686$) & OV & 0.1036\% & 469.87 & 476.30 & 474.24 & 480.87 & 47.79 & 936.27 \\
+DA-V2 Met.\ ($518{\times}686$) & PT & --- & 565.32 & 579.91 & 568.01 & 582.56 & --- & --- \\
+DA-V2 Met.\ ($518{\times}686$) & OV & 0.0195\% & 475.11 & 489.30 & 478.08 & 492.46 & 47.79 & 938.38 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -438,21 +442,21 @@ Original model directory only & 13/15 (86.7\%) & 11/15 (73.3\%) \\
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.58\linewidth]{bridge_session_examples.pdf}
+  \includegraphics[width=0.74\linewidth]{bridge_session_examples.pdf}
   \caption{Completed \texttt{DS-B1} bridge runs in wheel odometry: (a--c) open-frame cart (run~02) and (d--f) blue bin (run~08)}
   \label{fig:pilot}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.55\linewidth]{class5_chair_scan.pdf}
+  \includegraphics[width=0.76\linewidth]{class5_chair_scan.pdf}
   \caption{Corridor \texttt{DS-C1} run~20: (a,c) below-seat boundary pixels (zoomed insets) and (b,d) filtered scan on local costmap}
   \label{fig:chair-scan}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.55\linewidth]{class5_pilot_recovery.pdf}
+  \includegraphics[width=0.76\linewidth]{class5_pilot_recovery.pdf}
   \caption{Corridor \texttt{DS-C1} run~20 recovery: (a) RGB frames; (b) wheel-odom goal distance; (c) speed and clear at 90~s}
   \label{fig:class5-recovery}
 \end{figure}
