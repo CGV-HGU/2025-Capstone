@@ -121,7 +121,7 @@ def planner_snapshot_page(bags, evidence):
         raise ValueError(f"{case.bag_id}: incomplete costmap or recovery evidence")
     figure, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(7.1, 4.35))
     figure.subplots_adjust(left=.105, right=.98, top=.758, bottom=.29, wspace=.12)
-    figure.suptitle("S5. Global costmap around a planning failure", y=.97, fontsize=14)
+    figure.suptitle("S5. Global costmap around a planning failure (DS-P1)", y=.97, fontsize=14)
     figure.text(.5, .885, f"Fourth bridge pilot. Time zero is the failure log at {row['failure_elapsed_s']:.3f} s.",
                 ha="center", fontsize=9.5)
     handles = [Patch(facecolor=COLORS[index], label=label) for index, label in (

@@ -162,7 +162,7 @@ def bridge_feedback_figure(bag):
     figure = plt.figure(figsize=(7.1, 4.9))
     grid = figure.add_gridspec(2, 3, height_ratios=(1, 1.18), left=.13, right=.97,
                               bottom=.22, top=.84, hspace=.45, wspace=.10)
-    figure.suptitle("S4. Camera views during repeated wheel feedback", y=.97, fontsize=14)
+    figure.suptitle("S4. Camera views during repeated wheel feedback (DS-P1)", y=.97, fontsize=14)
     figure.text(.5, .895, "Fifth bridge pilot. Times are measured from the start of the recording.",
                 ha="center", fontsize=9.5)
     for column, ((image, stamp), label) in enumerate(zip(frames, "abc")):
@@ -280,7 +280,7 @@ def supplementary_pages(archive, bags, destination):
         runs = json.loads((JINT.parent / "paper/review/verification/robot_20261118/twenty_runs.json").read_text())["runs"]
         figure, (position, dwell) = plt.subplots(2, 1, sharex=True, figsize=(7.1, 5.4))
         figure.subplots_adjust(top=.78, bottom=.14, left=.14, right=.96, hspace=.20)
-        figure.suptitle("S3. Odometry diagnostics from 20 archived runs", y=.97, fontsize=14)
+        figure.suptitle("S3. Odometry diagnostics from 20 archived runs (DS-H1)", y=.97, fontsize=14)
         figure.text(.5, .865, "The September recordings have wheel odometry and scans.\n"
                     "Independent goal-arrival and contact labels are unavailable.", ha="center", fontsize=10)
         indices = [int(run["bag"].rsplit("run", 1)[1]) for run in runs]
@@ -315,21 +315,21 @@ def append_navigation_pages(base, destination):
     import pymupdf
 
     pages = (
-        ("S8. Camera view, local costmap and path", "archive_nav2_view.pdf",
+        ("S8. Camera view, local costmap and path (DS-C1)", "archive_nav2_view.pdf",
          "At 37.062 s the camera and virtual scan share an acquisition stamp. "
          "The costmap and local path were recorded 61.2 and 36.1 ms after the image, "
          "respectively. Left and right follow the camera view."),
-        ("S9. Command and wheel feedback in two bridge pilots", "pilot_command_odometry.pdf",
+        ("S9. Command and wheel feedback in two bridge pilots (DS-P1)", "pilot_command_odometry.pdf",
          "The lower traces show the nearest finite range within 10 degrees of the center ray. "
          "This can include surfaces other than the test obstacle. The shaded interval in the "
          "fifth recording marks repeated identical nonzero turning feedback."),
-        ("S10. Archived September hall wheel-odometry trajectories", "hall_goal_paths.pdf",
+        ("S10. Archived September hall wheel-odometry trajectories (DS-H1)", "hall_goal_paths.pdf",
          "Wheel-odometry trajectories from goal acceptance to the client result across 20 "
          "archived September hall runs. Crosses mark the two 60 s timeout endpoints and the "
          "star marks the nominal 10 m forward goal."),
-        ("S11. Palgakjeong Hall stationary setup and active-goal displacement", "lectern_field.pdf",
+        ("S11. Hall lectern setup and active-goal displacement (DS-H3)", "lectern_field.pdf",
          "Palgakjeong Hall on November 30 under mixed daylight and indoor lighting. (a) Setup "
-         "photograph with tape between robot and wheeled lectern; (b) 3 m stationary image at "
+         "photograph showing the measuring tape and robot wheel base; (b) 3 m stationary image at "
          "7.04 s; (c) wheel-odometry forward displacement in the two active 10 m goals."),
     )
     with pymupdf.open(base) as document:
@@ -342,7 +342,7 @@ def append_navigation_pages(base, destination):
                 width = 510
                 height = (width - 48) * source[0].rect.height / source[0].rect.width
                 page = document.new_page(width=width, height=height + 130)
-                page.insert_text((24, 29), title, fontname="hebo", fontsize=14)
+                page.insert_text((24, 29), title, fontname="hebo", fontsize=13)
                 page.show_pdf_page(pymupdf.Rect(24, 45, width - 24, 45 + height), source, 0)
                 box = pymupdf.Rect(24, height + 58, width - 24, height + 120)
                 if page.insert_textbox(box, caption, fontsize=10) < 0:

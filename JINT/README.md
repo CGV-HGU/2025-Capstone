@@ -1,12 +1,12 @@
 # JINT 원고 · 팀 공유 현황
 
-**12월 11일(금) JINT 투고를 목표로 초안 7(`V-lidar초안_7.pdf`, 19쪽)까지 반영했다.** 기준 브랜치는 `paper/jint-2026-12`다. [교수님 직접 코멘트와 항목별 반영 상태](planning/submission/2026-12-02_professor_feedback.md) · [현재 원고 PDF](V-lidar초안_7.pdf) · [공동저자 검토본(21쪽)](planning/submission/JINT_author_review.pdf) · [제출 파일과 재빌드 방법](planning/submission/2026-12-01_handoff.md#제출-파일과-재빌드)
+**12월 11일(금) JINT 투고를 목표로 초안 8(`V-lidar초안_8.pdf`, 19쪽)까지 반영했다.** 기준 브랜치는 `paper/jint-2026-12`다. [교수님 직접 코멘트와 항목별 반영 상태](planning/submission/2026-12-02_professor_feedback.md) · [현재 원고 PDF](V-lidar초안_8.pdf) · [공동저자 검토본(21쪽)](planning/submission/JINT_author_review.pdf) · [제출 파일과 재빌드 방법](planning/submission/2026-12-01_handoff.md#제출-파일과-재빌드)
 
-다음 담당자·팀원은 [12월 수정 계획 및 정지 실험 프로토콜](planning/2026-12-02_revision_plan.md), [정지 15배치 기록표](planning/field/screening_ab/static_log.csv), [12월 3일 초안 6 개편 보고](conversation/2026-12-03_v6_draft_overhaul.md)에서 교수님·GPT 피드백 반영 내역과 마감 절차를 확인한다.
+다음 담당자·팀원은 [초안 7 통합 감사·마감 계획서](planning/2026-12-04_v7_audit_and_final_fixes.md), [정지 15배치 기록표](planning/field/screening_ab/static_log.csv), [12월 3일 초안 6 개편 보고](conversation/2026-12-03_v6_draft_overhaul.md)에서 수정 내역과 마감 절차를 확인한다.
 
 **11월 30일 팔각정 현장 실험을 마치고 원고에 반영했다.** 정식 보관한 `DS-H2`/`DS-H3` 주행과 `DS-H3` 정지 네 배치를 구분한다. 두 현장 주행 모두 강대상을 통과했고 01번만 Nav2를 완료했다(02번은 접촉 여부 미상·우측 이탈 후 개입 취소). [일자별 결과·검증·남은 작업](planning/2026-11-30_plan.md#철수-후-원고-반영)
 
-초안 7(`V-lidar초안_7.pdf`)은 참고문헌·선언 포함 **19쪽**(`JINT_author_review.pdf` **21쪽**, 그림 **9개**·표 **10개**)이며, 초안 6(18쪽)의 교수님·[교수님피드백_g_1203.pdf](planning/submission/교수님피드백_g_1203.pdf) 반영 내용에 더해 가독성·양식·학술 문체 마감을 완료했다: (1) 논문 제목·Abstract 간결화(IoU 풀이 포함)·`this paper` 통일·서론 Research Question 명시·Contribution 1 학술화·`§3.1`/`§4.2`/`§5` 두괄식 문장 호흡 정리·`§5.4`/`§5.5` 분리·`§6 Discussion` 3소주제 분리·Springer 표준 `Declarations`(AI 도구 고지 포함)·PDF Title/Author 메타데이터 기입 및 구현 변수/로거 표(`Table 6`) 정리, (2) 데이터셋 ID (`DS-H1..DS-H3`, `DS-B1..DS-B2`, `DS-C1`, `DS-P0..DS-P1`, `DS-M1`) 본문·Table 2·Table 10 통일(환경명 병기), (3) 6개 RGB 코호트 300프레임 `cls==0` 전수 검증([audit_floor_class_cohorts.py](analysis/audit_floor_class_cohorts.py)) 및 저자 검수 **36프레임 독립 현장 바닥 GT 평가**([eval_floor_segmentation_gt.py](analysis/eval_floor_segmentation_gt.py), scan-band mean IoU `0.881`, median `0.959` → `Table 3`, `ESM_2.zip`), (4) 동일 4스레드/1스트림 CPU 상한 OpenVINO FP16 4종 모델 연산량·메모리(`VmHWM`)·IR 크기 실측([bench_openvino_resources.py](analysis/bench_openvino_resources.py) → `Table 5`, `ESM_2.zip`) 및 `Table 5` 열 간격(`2.6pt`) 확대, (5) `Fig. 7–9` 폭 확대(`0.74–0.76\linewidth`)·Fig. 8 줌 인셋·Fig. 9 라벨 겹침 해소 및 `ESM_1.pdf`/`cover_letter_draft.md` 동기화. 이전 판본(`V-lidar초안_1..6.pdf`)은 [수정 내역 아카이브](이전버전/논문수정내역/)에 보관한다. [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
+초안 8(`V-lidar초안_8.pdf`)은 참고문헌·선언 포함 **19쪽**(`JINT_author_review.pdf` **21쪽**, 그림 **9개**·표 **10개**)이며, 초안 7(`V-lidar초안_7.pdf`) 대비 [v7 통합 감사 계획](planning/2026-12-04_v7_audit_and_final_fixes.md) 필수 수정(`§3.1 max_y` 구멍 동작 교정, `Table 3 DS-B2` IoU `0.893` 정정, `§6` `[21]` 주어 정리), 미검증 초음파/근접 센서 처방 5곳 제거(단안 기하 한계로 스코프 통일), `end-to-end (E2E)`·`ground-truth`·`DS-P0 static clip`·`v>=120` 표기 정비, `z=0.20 m` vs `h_0=1.05 m` 구분 보충, 본문 과다 괄호 `()` 대폭 축소 및 `ESM_1.pdf` `S3–S11` 코호트 ID 병기·`Fig. S11(a)` 인물 크롭을 완료했다. 이전 판본(`V-lidar초안_7.pdf` 및 아카이브 `1..6`)은 보관 중이다. [강대상 배치와 두 주행](manuscript/figures/lectern_field.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [LaTeX 소스](manuscript/JINT_draft_source.zip)
 
 ## 팀 작업 순서
 
@@ -18,11 +18,11 @@
 
 ## 완성도 평가
 
-아래 표는 현재 최신 **`V-lidar초안_7.pdf`(19쪽, 그림 9개·표 10개)** 기준의 내부 점검 기록이다. 교수님·GPT 피드백 대조 내역은 [12월 3일 초안 6 개편 보고](conversation/2026-12-03_v6_draft_overhaul.md) 및 [12월 2일 대조표](planning/submission/2026-12-02_professor_feedback.md)에 있다.
+아래 표는 현재 최신 **`V-lidar초안_8.pdf`(19쪽, 그림 9개·표 10개)** 기준의 내부 점검 기록이다. 교수님·팀원 감사 대조 내역은 [초안 7 통합 감사 계획](planning/2026-12-04_v7_audit_and_final_fixes.md) 및 [12월 2일 대조표](planning/submission/2026-12-02_professor_feedback.md)에 있다.
 
 | 항목 | 판정 | 확인한 근거와 남은 일 |
 | --- | --- | --- |
-| 1. 원고와 소스 패키지 일치 | 충족 | 제출용 ZIP에서 내부 `R3–R7` 메모를 제거했다. ZIP만 풀어 독립 컴파일한 결과 **19쪽** `V-lidar초안_7.pdf`(`Overfull \hbox = 0`, 미해결 인용·참조 0건)와 일치했다. 본문 그림은 **9개**, 표는 **10개**, 참고문헌은 **24편**이다. [소스 ZIP](manuscript/JINT_draft_source.zip) |
+| 1. 원고와 소스 패키지 일치 | 충족 | 제출용 ZIP에서 내부 `R3–R7` 메모를 제거했다. ZIP만 풀어 독립 컴파일한 결과 **19쪽** `V-lidar초안_8.pdf`(`Overfull \hbox = 0`, 미해결 인용·참조 0건)와 일치했다. 본문 그림은 **9개**, 표는 **10개**, 참고문헌은 **24편**이다. [소스 ZIP](manuscript/JINT_draft_source.zip) |
 | 2. 핵심 수치 재현 | 충족 | `ESM_2.zip`의 코드·배열로 MDE 4종 자원 비교(`Table 5`, 4T `2.8×`–`58×` 지연·`2.7×`–`67×` 연산량 절감), 36장 현장 바닥 GT(`Table 3`, scan-band Mean IoU `0.881`, Median `0.959`), 필터 재생(`26%`·`23%`, `368→100 ms`), 300프레임 클래스 검사를 재계산했다. [수치 ZIP](analysis/evidence/ESM_2.zip) · [보충 그림 PDF](analysis/evidence/ESM_1.pdf) |
 | 3. 주행 결과의 출처 구분 | 충족 | `DS-H1..DS-M1` 코호트 ID 기준으로 보관 `57`회차(`DS-H1`/`DS-B1`/`DS-C1`), `DS-B2` `20`회(`17/20` 통과, `15/20` Nav2 완료, 접촉 2회+비접촉 유턴 1회), `DS-H2`/`DS-H3` `23`회차 및 `Table 10` 부분집합을 분리 제시한다. |
 | 4. 원래 모델 재현 정보 | 부분 | 300프레임 채널 0 검출, `DS-P1` `/scan` 재생 일치(`1,055/1,057`, `390/423`), 36장 현장 바닥 IoU(`0.881`)를 확보했다. 원 학습셋 분할 수·라벨 정의(`R3`)만 공저자 확인이 남았다. [클래스 재생 수치](analysis/evidence/floor_class_scan_replay.csv) |
@@ -40,7 +40,7 @@
 | `DS-C1` (Corridor) | 90초 제한 1/8, 제한 해제 8/9 | 시작 때 의자가 보인 보존 17회다. 두 구간의 종료 규칙이 다르다. [회차별 근거](analysis/evidence/class5_session_2026-11-27.csv) |
 | `DS-B2` (Bridge) | 15/20 | 보관본 20회의 실험자 판정은 통과 17회(목표 불가로 통과 후 취소 2회), 접촉 2회(`run 04/19`), 유턴 재계획 실패 취소 1회(`run 16`)다. `Table 10`에서 미세튜닝 중복·햇빛 모델 회차를 분리 제시한다. [회차별 판정](analysis/evidence/c_bridge_2026-11-28_29_field_adjudication.csv) |
 | `DS-H2` (Hall daylight) | 21/21 | 햇빛 환경 강대상 120초 제한(기본 모델 20회 + 햇빛 미세튜닝 1회, 중앙값 33.8초). [목표별 시간·상태](analysis/evidence/lectern_goals.csv) |
-| `DS-H3` (Hall obstacle) | 1/2 | 두 번 모두 현장 통과. 01번은 34.3초에 Nav2 완료, 02번은 접촉 여부 미상·우측 이탈 후 개입 취소. 정지 거리 4배치는 `Table 4`에 수록했다. [결과 §5.1·§5.5](V-lidar초안_7.pdf) · [정지 집계](analysis/evidence/lectern_ranges.csv) |
+| `DS-H3` (Hall obstacle) | 1/2 | 두 번 모두 현장 통과. 01번은 34.3초에 Nav2 완료, 02번은 접촉 여부 미상·우측 이탈 후 개입 취소. 정지 거리 4배치는 `Table 4`에 수록했다. [결과 §5.1·§5.5](V-lidar초안_8.pdf) · [정지 집계](analysis/evidence/lectern_ranges.csv) |
 
 `DS-B1` 구름다리 그림을 재추출할 때는 원본 RGB 시각이 [11/27 판독표](analysis/evidence/bridge_session_2026-11-27_audit.csv)의 해당 회차와 맞는지 확인한다(`DS-B2`와 파일명이 같아 파일명만으로 재생하면 다른 주행이 나옴).
 

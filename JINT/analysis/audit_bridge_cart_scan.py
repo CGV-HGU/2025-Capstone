@@ -50,7 +50,7 @@ def cart_scan_page(bag, output):
     model = YOLO(str(MODEL_DIR / "best_openvino_model"), task="segment")
     fig, axes = plt.subplots(2, 2, figsize=(5.15, 4.1), layout="constrained",
                               gridspec_kw={"width_ratios": (1.45, 1)})
-    fig.suptitle("S7. Cart boundary, virtual scan and local costmap", fontsize=11)
+    fig.suptitle("S7. Cart boundary, virtual scan and local costmap (DS-B1)", fontsize=11)
     fig.supxlabel("Highlighted image pixels and scan endpoints are amber. The path is teal.", fontsize=7.6)
     color = LinearSegmentedColormap.from_list("cost", ("#faf9fc", "#c6afd6", "#4a2d68"))
     rows = []

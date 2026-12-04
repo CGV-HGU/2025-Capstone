@@ -112,7 +112,7 @@ def near_field_page(bag, evidence):
     figure = plt.figure(figsize=(7.1, 5.8))
     grid = figure.add_gridspec(3, 2, height_ratios=(1.45, 1, 1), left=.11, right=.97,
                               top=.85, bottom=.15, hspace=.49, wspace=.13)
-    figure.suptitle("S6. Local cost after nearby scan returns disappear", y=.97, fontsize=14)
+    figure.suptitle("S6. Local cost after nearby scan returns disappear (DS-P1)", y=.97, fontsize=14)
     figure.text(.5, .908, "Second bridge pilot. Counts use a fixed 0.25 m radius around earlier projected returns.",
                 ha="center", fontsize=9.5)
     for column, time in enumerate((19.05, 23.0)):

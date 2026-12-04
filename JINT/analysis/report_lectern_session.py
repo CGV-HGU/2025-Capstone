@@ -68,8 +68,8 @@ def plot(bag, traces, output):
     with Image.open(photo_path) as raw:
         upright = ImageOps.exif_transpose(raw)
         w, h = upright.size
-        # Show the tape at the lectern and the chassis wheel, below the observer's face.
-        setup = upright.crop((int(.06*w), int(.43*h), int(.96*w), int(.93*h)))
+        # Show the floor tape leading to the chassis wheel, cropping out the observer above.
+        setup = upright.crop((int(.10*w), int(.545*h), int(.98*w), int(.94*h)))
         setup.thumbnail((1100, 900))
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "pdf.fonttype": 42})
     fig = plt.figure(figsize=(6.2, 1.90))
