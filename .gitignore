@@ -24,6 +24,7 @@
 # Temporary test artifacts
 /*.jpg
 frames_*
+!JINT/analysis/floor_gt_labeling/frames_manifest.csv
 !docs/papers/**
 
 

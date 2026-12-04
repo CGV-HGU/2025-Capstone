@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit scan range distributions, TF identity, zero-command drift, and bridge contact forensics across the 60 retained Nov. 27--30 bags."""
+"""Audit scan range distributions, TF identity, zero-command drift, and bridge contact forensics across the 57 selected field bags."""
 
 import argparse
 import csv
@@ -17,22 +17,19 @@ from tf2_msgs.msg import TFMessage
 from bag_sqlite import bag_messages, bag_metadata
 
 
-COHORTS = (
-    ("corridor_2026_11_27", "nav_class5_"),
-    ("bridge_2026_11_28_29", "nav_c_bridge_"),
-    ("hall_2026_11_29", "nav_day_light_"),
-    ("hall_2026_11_30", "nav_hallcheck_"),
-)
+COHORTS = {
+    **{f"nav_class5_{n:02d}": "corridor_2026_11_27" for n in
+       (1, 2, 3, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20)},
+    **{f"nav_c_bridge_{n:02d}": "bridge_2026_11_28_29" for n in range(1, 21)},
+    **{f"nav_day_light_{n:02d}": "hall_2026_11_29" for n in range(1, 21)},
+}
 OUTCOME_DIR = Path.home() / "data/trial_outcomes"
 ROOT = Path(__file__).resolve().parent
 MODEL_DIR = ROOT.parents[1] / "src/freespace_detection/scripts"
 
 
 def cohort_of(bag_name):
-    for cohort, prefix in COHORTS:
-        if bag_name.startswith(prefix):
-            return cohort
-    return None
+    return COHORTS.get(bag_name)
 
 
 def yaw_from_quat(q):
@@ -117,6 +114,8 @@ def summarize_bag(bag_path):
     odom_ts = np.array([o[0] for o in odoms], dtype=np.int64)
     odom_xy = np.array([[o[1], o[2]] for o in odoms], dtype=np.float64)
     odom_yaws = np.unwrap([o[3] for o in odoms]) if odoms else np.array([])
+    displacements = []
+    yaw_spans = []
     drift_events = 0
     for t0, t1 in zero_runs:
         if odom_ts.size < 2:
@@ -125,6 +124,8 @@ def summarize_bag(bag_path):
         if mask.sum() >= 2:
             disp = float(np.max(np.linalg.norm(odom_xy[mask] - odom_xy[mask][0], axis=1)))
             yaw_deg = float(np.degrees(np.max(odom_yaws[mask]) - np.min(odom_yaws[mask])))
+            displacements.append(disp)
+            yaw_spans.append(yaw_deg)
             if disp >= 0.05 or yaw_deg >= 3.0:
                 drift_events += 1
 
@@ -145,6 +146,9 @@ def summarize_bag(bag_path):
         "nonidentity_tf_count": tf_nonidentity,
         "zero_cmd_ge1s_runs": len(zero_runs),
         "zero_cmd_ge1s_drift_events": drift_events,
+        "zero_cmd_evaluable_intervals": len(displacements),
+        "zero_cmd_max_displacement_m": f"{max(displacements):.8f}" if displacements else "",
+        "zero_cmd_max_yaw_span_deg": f"{max(yaw_spans):.8f}" if yaw_spans else "",
     }
 
 
@@ -261,11 +265,11 @@ def main():
     parser.add_argument("--forensics-output", type=Path,
                         default=ROOT / "evidence/bridge_failure_forensics.csv")
     parser.add_argument("--forensics-only", action="store_true",
-                        help="regenerate only bridge_failure_forensics.csv without rescanning all 60 bags")
+                        help="regenerate only bridge_failure_forensics.csv without rescanning all 57 bags")
     args = parser.parse_args()
 
     if not args.forensics_only:
-        bag_dirs = [d for d in sorted(args.bags.iterdir()) if d.is_dir() and cohort_of(d.name)]
+        bag_dirs = [args.bags / name for name in sorted(COHORTS)]
         rows = [summarize_bag(d) for d in bag_dirs]
         write_csv(args.ranges_output, rows)
         print(f"Wrote {len(rows)} rows to {args.ranges_output}")

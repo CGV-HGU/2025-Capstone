@@ -15,7 +15,7 @@ from scan_filter_metrics import onset_timing, valid_ranges
 
 
 EVIDENCE = Path(__file__).resolve().parent / "evidence"
-CLIPS = ("bridge_precheck", "reflective_hall", "bridge_pilot_1", "bridge_pilot_2")
+CLIPS = ("reflective_hall", "bridge_pilot_1", "bridge_pilot_2")
 SETTINGS = tuple(product((1, 2, 3), (0.3, 0.6, 0.8, 1.0)))
 WARMUP = 30
 

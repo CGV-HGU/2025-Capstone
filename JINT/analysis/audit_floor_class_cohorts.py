@@ -21,7 +21,7 @@ OUTPUT_CSV = JINT / "analysis/evidence/floor_class_cohort_check.csv"
 COHORTS = (
     ("DS-C1", ("nav_class5_01", "nav_class5_10", "nav_class5_20")),
     ("DS-B2", ("nav_c_bridge_04", "nav_c_bridge_14", "nav_c_bridge_19")),
-    ("DS-H2", ("nav_day_light_01", "nav_day_light_10", "nav_day_light_21")),
+    ("DS-H2", ("nav_day_light_01", "nav_day_light_10", "nav_day_light_20")),
     ("DS-H3", ("vlidar_hall_range_01_check_20261130_164635", "vlidar_hall_range_04_check_20261130_165344")),
     ("DS-P1", ("nav_test_11_26", "nav_trail_1_26")),
     ("DS-M1", ("vlidar_run01", "vlidar_run02")),
@@ -47,13 +47,16 @@ def main():
         for bname in bag_names:
             bpath = BAGS_DIR / bname
             if not bpath.exists():
-                continue
+                raise FileNotFoundError(bpath)
             info = bag_metadata(bpath)
-            payloads = [p for _, _, p in bag_messages(bpath, info, ("/camera/image_raw",))]
-            if not payloads:
-                continue
-            step = max(1, len(payloads) // 20)
-            for payload in payloads[::step][:20]:
+            count = next(t["message_count"] for t in info["topics_with_message_count"]
+                         if t["topic_metadata"]["name"] == "/camera/image_raw")
+            if count < 20:
+                raise ValueError(f"{bpath}: only {count} camera frames")
+            indices = set(range(0, count, count // 20)[:20])
+            for idx, (_, _, payload) in enumerate(bag_messages(bpath, info, ("/camera/image_raw",))):
+                if idx not in indices:
+                    continue
                 msg = deserialize_message(payload, Image)
                 bgr = bridge.imgmsg_to_cv2(msg, "bgr8")
                 frames += 1

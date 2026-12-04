@@ -327,10 +327,10 @@ def append_navigation_pages(base, destination):
          "Wheel-odometry trajectories from goal acceptance to the client result across 20 "
          "archived September hall runs. Crosses mark the two 60 s timeout endpoints and the "
          "star marks the nominal 10 m forward goal."),
-        ("S11. Hall lectern setup and active-goal displacement (DS-H3)", "lectern_field.pdf",
+        ("S11. Hall stationary lectern setup (DS-H3)", "lectern_field.pdf",
          "Palgakjeong Hall on November 30 under mixed daylight and indoor lighting. (a) Setup "
          "photograph showing the measuring tape and robot wheel base; (b) 3 m stationary image at "
-         "7.04 s; (c) wheel-odometry forward displacement in the two active 10 m goals."),
+         "7.04 s from recorder start."),
     )
     with pymupdf.open(base) as document:
         if len(document) not in (7, 9, 11):

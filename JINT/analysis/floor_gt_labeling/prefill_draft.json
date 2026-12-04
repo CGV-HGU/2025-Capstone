@@ -1964,151 +1964,158 @@
       "n_vertices": 14
     },
     {
-      "sample_id": "17_DS-H2_nav_day_light_21_f0288",
+      "sample_id": "17_DS-H2_nav_day_light_20_f0281",
       "cohort_id": "DS-H2",
-      "bag_name": "nav_day_light_21",
-      "frame_index": 288,
-      "file": "images/17_DS-H2_nav_day_light_21_f0288.png",
+      "bag_name": "nav_day_light_20",
+      "frame_index": 281,
+      "file": "images/17_DS-H2_nav_day_light_20_f0281.png",
       "orig_width": 640,
       "orig_height": 480,
       "polygons": [
         [
           [
-            0.0,
-            409.0
-          ],
-          [
-            0.0,
-            479.0
-          ],
-          [
             639.0,
-            479.0
+            294.0
           ],
           [
-            639.0,
-            293.0
-          ],
-          [
-            503.0,
+            572.0,
             292.0
           ],
           [
-            500.0,
+            569.0,
+            325.0
+          ],
+          [
+            551.0,
+            303.0
+          ],
+          [
+            529.0,
             301.0
           ],
           [
-            500.0,
-            319.0
+            513.0,
+            314.0
           ],
           [
-            453.0,
-            322.0
+            517.0,
+            321.0
           ],
           [
-            446.0,
+            515.0,
             326.0
           ],
           [
-            444.0,
-            333.0
+            506.0,
+            330.0
           ],
           [
-            441.0,
-            328.0
+            504.0,
+            321.0
           ],
           [
-            444.0,
-            297.0
+            508.0,
+            311.0
           ],
           [
-            439.0,
-            290.0
+            501.0,
+            292.0
           ],
           [
-            334.0,
-            289.0
+            348.0,
+            286.0
           ],
           [
-            292.0,
-            285.0
+            345.0,
+            313.0
           ],
           [
-            289.0,
-            310.0
+            337.0,
+            320.0
           ],
           [
-            282.0,
+            297.0,
             319.0
           ],
           [
-            246.0,
-            318.0
+            137.0,
+            386.0
           ],
           [
-            161.0,
-            358.0
+            0.0,
+            401.0
           ],
           [
-            149.0,
-            360.0
+            0.0,
+            479.0
           ],
           [
-            88.0,
-            388.0
+            639.0,
+            479.0
+          ]
+        ],
+        [
+          [
+            509.0,
+            344.0
           ],
           [
-            44.0,
-            392.0
+            512.0,
+            355.0
           ],
           [
-            14.0,
-            400.0
+            510.0,
+            371.0
+          ],
+          [
+            503.0,
+            367.0
           ]
         ]
       ],
       "hole_flags": [
-        false
+        false,
+        true
       ],
       "annotated": false,
-      "prefill_floor_pct": 32.34,
-      "n_polys": 1,
-      "n_holes": 0,
-      "n_vertices": 23
+      "prefill_floor_pct": 30.78,
+      "n_polys": 2,
+      "n_holes": 1,
+      "n_vertices": 24
     },
     {
-      "sample_id": "18_DS-H2_nav_day_light_21_f0864",
+      "sample_id": "18_DS-H2_nav_day_light_20_f0845",
       "cohort_id": "DS-H2",
-      "bag_name": "nav_day_light_21",
-      "frame_index": 864,
-      "file": "images/18_DS-H2_nav_day_light_21_f0864.png",
+      "bag_name": "nav_day_light_20",
+      "frame_index": 845,
+      "file": "images/18_DS-H2_nav_day_light_20_f0845.png",
       "orig_width": 640,
       "orig_height": 480,
       "polygons": [
         [
           [
             639.0,
-            346.0
+            331.0
           ],
           [
-            571.0,
-            335.0
+            614.0,
+            324.0
           ],
           [
-            497.0,
-            316.0
+            495.0,
+            329.0
           ],
           [
-            413.0,
-            325.0
+            381.0,
+            327.0
           ],
           [
-            233.0,
-            328.0
+            183.0,
+            332.0
           ],
           [
             0.0,
-            339.0
+            329.0
           ],
           [
             0.0,
@@ -2124,7 +2131,7 @@
         false
       ],
       "annotated": false,
-      "prefill_floor_pct": 31.26,
+      "prefill_floor_pct": 31.52,
       "n_polys": 1,
       "n_holes": 0,
       "n_vertices": 8

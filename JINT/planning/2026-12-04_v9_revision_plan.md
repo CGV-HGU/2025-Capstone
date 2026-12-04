@@ -90,15 +90,24 @@
 
 ## 4. 최종 실행 및 행정 마감 체크리스트
 
-- [ ] **NUC 데이터 재계산**:
-  - [ ] `audit_floor_class_cohorts.py` (`nav_day_light_20`) 재실행 → `300/300` 확인
-  - [ ] `extract_floor_gt_frames.py` (`nav_day_light_20` 2장) + Mask2Former + 저자 검수 + `eval_floor_segmentation_gt.py` → `Table 3` 확정
-  - [ ] `audit_retained_field_scans.py` (57 bags) → `Table 8` 및 drift 최댓값 검증
-  - [ ] `report_lectern_session.py` + `render_evidence_figures.py` → `ESM_1.pdf` `S11` 2패널 재생성
-  - [ ] `lectern_goals.csv` 정리 + `build_numeric_supplement.py` / `recompute_numeric_supplement.py` → `ESM_2.zip` 재생성
-- [ ] **원고·주변 문서 반영**: §3 전 항목 (`main.tex`, `cover_letter_draft.md`, `JINT/README.md`) 동기화
-- [ ] **NUC 빌드 및 무결성 검증**: `bash JINT/manuscript/build_manuscript.sh` → `V-lidar초안_9.pdf` (19쪽 유지, `Overfull \hbox = 0`, 새 `Fig. 1` 로봇 사진 및 Abstract `2.7×–67×` 일반체 시각 확인), `JINT_draft_source.zip`, `JINT_author_review.pdf` 동기화
+- [x] **NUC 데이터 재계산**:
+  - [x] `audit_floor_class_cohorts.py` (`nav_day_light_20`) 재실행 → `300/300` 확인
+  - [x] `extract_floor_gt_frames.py` (`nav_day_light_20` 2장) + Mask2Former + 저자 검수 + `eval_floor_segmentation_gt.py` → `Table 3` 확정
+  - [x] `audit_retained_field_scans.py` (57 bags) → `Table 8` 및 drift 최댓값 검증
+  - [x] `report_lectern_session.py` + `render_evidence_figures.py` → `ESM_1.pdf` `S11` 2패널 재생성
+  - [x] `lectern_goals.csv` 정리 + `build_numeric_supplement.py` / `recompute_numeric_supplement.py` → `ESM_2.zip` 재생성
+- [x] **원고·주변 문서 반영**: §3 전 항목 (`main.tex`, `cover_letter_draft.md`, `JINT/README.md`) 동기화
+- [x] **NUC 빌드 및 무결성 검증**: `bash JINT/manuscript/build_manuscript.sh` → `V-lidar초안_9.pdf` (19쪽 유지, `Overfull \hbox = 0`, 새 `Fig. 1` 로봇 사진 및 Abstract `2.7×–67×` 일반체 시각 확인), `JINT_draft_source.zip`, `JINT_author_review.pdf` 동기화
 - [ ] **교수님·공저자 최종 행정 승인**:
   - [ ] 새 논문 제목, `Table 2` `Dates` 열 생략 유지 여부, 초음파 처방 제거 방향 최종 확인
   - [ ] `\pending{R3}`–`\pending{R7}` 해소 및 `Author contributions` ([`main.tex` L501](../manuscript/main.tex#L501)) CRediT 역할 구체화
   - [ ] [`cover_letter_draft.md`](submission/cover_letter_draft.md) 단독 투고 선언·제어로봇시스템학회지 비중복 최종 승인 후 `prepare_upload.py --approved-for-submission YYYY-MM-DD` 실행
+
+
+## 초안 9 실행 결과
+
+- 저자는 `nav_day_light_20`의 281·845번 프레임에서 표시된 두 바닥 경계를 수정 없이 승인했다. 나머지 34개 행의 채점 결과와 주석은 이전 판본과 일치한다. 36장의 scan-band IoU 평균은 0.887848, 중앙값은 0.958935이다. 표본 교체 결과이며 모델 가중치는 동일하다. [경계 비교](../analysis/floor_gt_labeling/day_light_20_review.jpg) · [Table 3 집계](../analysis/evidence/floor_segmentation_gt_summary.csv)
+- 300프레임 모두 배포 모델에서 바닥을 검출했다. DS-H2의 60프레임 평균 스캔 대역 바닥 점유율은 55.35%였다. DS-H2 GT 6장의 최대 밝은 픽셀 비율은 13.52%(8비트 RGB 중 한 채널 이상 245 이상)였다.
+- Table 8은 57개 원 bag, 25,384스캔, 유한 반환 3,212,464개다. 57개 bag 모두 10 m 초과 반환이 있었으며 해당 프레임 비율은 48.27%였다. 정지 명령 1초 이상 및 odom 샘플 2개 이상을 충족한 것은 17개 bag의 24구간이었다. 구간 시작점 대비 최대 변위는 1.84963 mm, 최대 yaw 폭은 0.83786703°였다. Table 9의 57회와는 복도 17회만 겹친다.
+- S11은 혼합 조명 아래 정지 배치 사진과 해당 카메라 영상으로 재생성했다. 분석에서 제외한 11월 30일 두 주행의 실패·개입 기록과 11월 29일 미세튜닝 회차의 모델 로그는 이력으로 보존했다. [주행 기록](../analysis/evidence/lectern_field.csv)
+- 본문 19쪽, 공저자 검토본 21쪽, Online Resource 1 11쪽. 제출용 소스 ZIP 독립 컴파일과 Online Resource 2 독립 재계산(13개 표)을 확인했다. 교신저자·공저자 승인 및 외부 배포는 별도다.

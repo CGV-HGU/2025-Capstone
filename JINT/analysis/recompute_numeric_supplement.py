@@ -154,11 +154,60 @@ def box_approach_order(path):
     return results
 
 
+def summarize_group(rows: list[dict], prefix: str) -> dict[str, float]:
+    """Compute macro mean/std/median/IQR and pooled micro IoU/P/R for a cohort or all frames."""
+    tp, fp, fn = (np.asarray([int(r[f"{prefix}_{k}"]) for r in rows]) for k in ("tp", "fp", "fn"))
+    union = tp + fp + fn
+    vals_iou = np.divide(tp, union, out=np.ones(len(rows)), where=union > 0)
+    vals_p = np.divide(tp, tp + fp, out=(union == 0).astype(float), where=(tp + fp) > 0)
+    vals_r = np.divide(tp, tp + fn, out=(union == 0).astype(float), where=(tp + fn) > 0)
+    tp_sum, fp_sum, fn_sum = tp.sum(), fp.sum(), fn.sum()
+    micro_iou = tp_sum / (tp_sum + fp_sum + fn_sum) if (tp_sum + fp_sum + fn_sum) > 0 else 1.0
+    micro_p = tp_sum / (tp_sum + fp_sum) if (tp_sum + fp_sum) > 0 else 0.0
+    micro_r = tp_sum / (tp_sum + fn_sum) if (tp_sum + fn_sum) > 0 else 0.0
+
+    def iqr(arr: np.ndarray) -> float:
+        return float(np.percentile(arr, 75) - np.percentile(arr, 25))
+
+    return {
+        f"{prefix}_iou_mean": round(float(vals_iou.mean()), 6),
+        f"{prefix}_iou_std": round(float(vals_iou.std(ddof=1)) if len(vals_iou) > 1 else 0.0, 6),
+        f"{prefix}_iou_median": round(float(np.median(vals_iou)), 6),
+        f"{prefix}_iou_iqr": round(iqr(vals_iou), 6),
+        f"{prefix}_precision_mean": round(float(vals_p.mean()), 6),
+        f"{prefix}_precision_std": round(float(vals_p.std(ddof=1)) if len(vals_p) > 1 else 0.0, 6),
+        f"{prefix}_recall_mean": round(float(vals_r.mean()), 6),
+        f"{prefix}_recall_std": round(float(vals_r.std(ddof=1)) if len(vals_r) > 1 else 0.0, 6),
+        f"{prefix}_micro_iou": round(float(micro_iou), 6),
+        f"{prefix}_micro_precision": round(float(micro_p), 6),
+        f"{prefix}_micro_recall": round(float(micro_r), 6),
+    }
+
+
+def floor_segmentation_summary(frame_results):
+    cohorts = []
+    seen = set()
+    for r in frame_results:
+        if r["cohort_id"] not in seen:
+            seen.add(r["cohort_id"])
+            cohorts.append(r["cohort_id"])
+
+    summary_rows = []
+    for cid in cohorts + ["ALL"]:
+        subset = frame_results if cid == "ALL" else [r for r in frame_results if r["cohort_id"] == cid]
+        srow = {"cohort_id": cid, "n_frames": len(subset)}
+        srow.update(summarize_group(subset, "raw_full"))
+        srow.update(summarize_group(subset, "deployed_band"))
+        summary_rows.append(srow)
+
+    return summary_rows
+
+
 def retained_field_scan_summary(path):
-    cohorts = ("corridor_2026_11_27", "bridge_2026_11_28_29", "hall_2026_11_29", "hall_2026_11_30")
+    cohorts = ("corridor_2026_11_27", "bridge_2026_11_28_29", "hall_2026_11_29")
     rows = list(csv_rows(path))
     groups = [(c, [r for r in rows if r["cohort"] == c]) for c in cohorts]
-    groups.append(("all_60", rows))
+    groups.append((f"all_{len(rows)}", rows))
     results = []
     for name, group in groups:
         frames = sum(int(r["scan_frames"]) for r in group)
@@ -184,6 +233,10 @@ def retained_field_scan_summary(path):
             "min_finite_m": min(float(r["min_finite_m"]) for r in group if r["min_finite_m"]),
             "max_finite_m": max(float(r["max_finite_m"]) for r in group if r["max_finite_m"]),
             "nonidentity_tf_count": sum(int(r["nonidentity_tf_count"]) for r in group),
+            "bags_with_evaluable_stops": sum(int(r["zero_cmd_evaluable_intervals"]) > 0 for r in group),
+            "evaluable_stops": sum(int(r["zero_cmd_evaluable_intervals"]) for r in group),
+            "max_displacement_m": max((float(r["zero_cmd_max_displacement_m"]) for r in group if r["zero_cmd_max_displacement_m"]), default=""),
+            "max_yaw_span_deg": max((float(r["zero_cmd_max_yaw_span_deg"]) for r in group if r["zero_cmd_max_yaw_span_deg"]), default=""),
             "zero_cmd_ge1s_runs": sum(int(r["zero_cmd_ge1s_runs"]) for r in group),
             "zero_cmd_ge1s_drift_events": sum(int(r["zero_cmd_ge1s_drift_events"]) for r in group),
         })
@@ -227,6 +280,8 @@ def active_goal_filter_audit(directory):
 
 def main():
     directory = Path(__file__).resolve().parent
+    write_rows(directory / "recomputed_floor_segmentation_gt_summary.csv",
+               floor_segmentation_summary(list(csv_rows(directory / "floor_segmentation_gt_frames.csv"))))
     write_rows(directory / "recomputed_bridge_subsets.csv", bridge_subset_counts(directory))
     write_rows(directory / "recomputed_box_approach.csv", box_approach_order(directory / "box_approach_cues.csv"))
     write_rows(directory / "recomputed_cpu_timing.csv", cpu_timing(directory / "cpu_frames.csv"))

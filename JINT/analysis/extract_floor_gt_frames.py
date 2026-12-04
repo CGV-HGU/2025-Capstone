@@ -24,7 +24,7 @@ SERVE_SH = LABEL_DIR / "open_labeler.sh"
 COHORT_ALLOCATION = (
     ("DS-C1", (("nav_class5_01", 2), ("nav_class5_10", 2), ("nav_class5_20", 2))),
     ("DS-B2", (("nav_c_bridge_04", 2), ("nav_c_bridge_14", 2), ("nav_c_bridge_19", 2))),
-    ("DS-H2", (("nav_day_light_01", 2), ("nav_day_light_10", 2), ("nav_day_light_21", 2))),
+    ("DS-H2", (("nav_day_light_01", 2), ("nav_day_light_10", 2), ("nav_day_light_20", 2))),
     (
         "DS-H3",
         (
@@ -608,16 +608,15 @@ def main():
             if not bag_dir.exists():
                 raise FileNotFoundError(f"Missing bag directory: {bag_dir}")
             info = bag_metadata(bag_dir)
-            msgs = [(ts, payload) for ts, _, payload in bag_messages(bag_dir, info, ("/camera/image_raw",))]
-            n_total = len(msgs)
+            n_total = next(t["message_count"] for t in info["topics_with_message_count"]
+                           if t["topic_metadata"]["name"] == "/camera/image_raw")
             if n_total < k_frames:
                 raise RuntimeError(f"{bag_name}: only {n_total} frames, expected >= {k_frames}")
-
-            # Stratified midpoint uniform indices: floor((i + 0.5) * N / k)
-            indices = [int((i + 0.5) * n_total / k_frames) for i in range(k_frames)]
-            for idx in indices:
+            indices = {int((i + 0.5) * n_total / k_frames) for i in range(k_frames)}
+            for idx, (ts_ns, _, payload) in enumerate(bag_messages(bag_dir, info, ("/camera/image_raw",))):
+                if idx not in indices:
+                    continue
                 sample_num += 1
-                ts_ns, payload = msgs[idx]
                 img_msg = deserialize_message(payload, Image)
                 bgr = bridge.imgmsg_to_cv2(img_msg, "bgr8")
                 h, w = bgr.shape[:2]

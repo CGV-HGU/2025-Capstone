@@ -251,7 +251,7 @@ EDITABLE_HTML_TEMPLATE = r"""<!DOCTYPE html>
 <script>
 const FRAMES = __FRAMES_JSON__;
 const PREFILL = __PREFILL_JSON__;
-const STORAGE_KEY = "vlidar_hitl_floor_gt_v2";
+const STORAGE_KEY = "vlidar_hitl_floor_gt_v2:" + FRAMES.map(f => f.sample_id).join("|");
 
 let annotations = {};
 let currentIdx = 0;

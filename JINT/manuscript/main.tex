@@ -45,7 +45,7 @@
 \affil[1]{\orgdiv{School of Artificial Intelligence, Computer and Electrical Engineering},
 \orgname{Handong Global University}, \orgaddress{\city{Pohang}, \postcode{37554}, \country{Republic of Korea}}}
 
-\abstract{A forward-facing monocular camera can supply ROS~2 Navigation2 with virtual 2D obstacle scans from floor segmentation, yet indoor deployments face camera tilt sensitivity, filter lag, wheel-odometry faults, and a near-field blind zone. We evaluate V-LiDAR---combining YOLO11n-seg floor masks, a ground-plane lookup table, and exponential moving average filtering---against dense monocular depth estimation baselines. On the onboard CPU under OpenVINO FP16, V-LiDAR runs in 14.22~ms per frame versus 25.51~ms for MiDaS v2.1 Small and 474--478~ms for Depth Anything V2 Small, cutting 4-thread CPU compute by $2.7\times$--$67\times$. Across 36 human-verified frames from six retained multi-clip cohorts, V-LiDAR reached 0.881 mean intersection-over-union inside the active scan band. In moving-robot replays, gating raw ranges to 0.1--10~m before filtering removes far-field carryover lag from 368 to 100~ms without delaying 5~m obstacle marking. Across 20 bridge trials, V-LiDAR passed obstacles in 17 runs with 15 planner completions, whereas both contact runs involved lateral field-of-view exit or clipping inside the 2.18~m blind zone before cancellation. These findings define single-camera scan limits from pre-filter range gating and geometric field-of-view bounds.\JINTPairedAbstract}
+\abstract{A forward-facing monocular camera can supply ROS~2 Navigation2 with virtual 2D obstacle scans from floor segmentation, yet indoor deployments face camera tilt sensitivity, filter lag, wheel-odometry faults, and a near-field blind zone. We evaluate V-LiDAR---combining YOLO11n-seg floor masks, a ground-plane lookup table, and exponential moving average filtering---against dense monocular depth estimation baselines. On the onboard CPU under OpenVINO FP16, V-LiDAR runs in 14.22~ms per frame versus 25.51~ms for MiDaS v2.1 Small and 474--478~ms for Depth Anything V2 Small, cutting 4-thread CPU compute by \textnormal{2.7\texttimes--67\texttimes}. Across 36 human-verified frames from six retained multi-clip cohorts, V-LiDAR reached 0.888 mean intersection-over-union inside the active scan band. In moving-robot replays, gating raw ranges to 0.1--10~m before filtering removes far-field carryover lag from 368 to 100~ms with no later first in-band output among jointly reported multi-frame episodes at 5~m. Across 20 bridge trials, V-LiDAR passed obstacles in 17 runs with 15 planner completions, whereas both contact runs involved lateral field-of-view exit or clipping inside the 2.18~m blind zone before cancellation. These findings define single-camera scan limits from pre-filter range gating and geometric field-of-view bounds.\JINTPairedAbstract}
 
 \keywords{Monocular vision, Virtual scan, Floor segmentation, Mobile robot, Obstacle avoidance, ROS 2}
 \pacs[MSC Classification]{68T40, 68T45}
@@ -93,7 +93,7 @@ Earlier monocular virtual-scan studies showed corridor following and heuristic o
 
 Expanding upon \cite{lee2026iccas}, this paper contributes three findings grounded in deployed robot recordings and matched CPU benchmarks:
 \begin{enumerate}
-\item \textbf{Geometric formulation and field segmentation accuracy:} We formalize the $320\times256$ ground-plane lookup table over a $2.18$--$5.00\m$ centerline band spanning $\pm31.5^\circ$, quantify mounting height and pitch sensitivity alongside DWB stopping margins, and benchmark lightweight floor segmentation with intersection-over-union (IoU) across six field environments, achieving $0.881$ mean and $0.959$ median IoU over 36 human-verified frames.
+\item \textbf{Geometric formulation and field segmentation accuracy:} We formalize the $320\times256$ ground-plane lookup table over a $2.18$--$5.00\m$ centerline band spanning $\pm31.5^\circ$, quantify mounting height and pitch sensitivity alongside DWB stopping margins, and benchmark lightweight floor segmentation with intersection-over-union (IoU) across six RGB cohorts, achieving $0.888$ mean and $0.959$ median IoU over 36 human-verified frames.
 \item \textbf{CPU efficiency, memory footprint, and range-gated filtering:} Under identical onboard CPU conditions with 141-channel projection, we compare V-LiDAR against relative and metric MDE baselines in latency, model size, memory, and 4-thread CPU time. We also show in paired replays that gating raw ranges to $0.1$--$10\m$ before exponential moving average (EMA) filtering removes far-field carryover delays.
 \item \textbf{Real-world performance versus failure mechanisms:} By separating obstacle passage, Nav2 completion, and surveyed physical arrival across halls, bridges, and corridors, we trace floor masks into costmap cells and isolate horizontal field-of-view (FOV) exit, blind-zone clipping, and odometry stalls.
 \end{enumerate}
@@ -183,10 +183,10 @@ A $2.82\m$ forward sensing band spans the $2.18\m$ blind limit and the $5.00\m$ 
 
 \subsection{Dataset cohorts and outcome metrics}\label{sec:cohorts}
 
-Table~\ref{tab:cohort-overview} organizes all evaluation cohorts by environment type, recording size, and study role (Fig.~\ref{fig:site-views}). Formal Nav2 outcome evaluation covers 57 runs across \texttt{DS-H1}, \texttt{DS-B1}, and \texttt{DS-C1}, while the 60-run scan range analysis combines \texttt{DS-C1}, \texttt{DS-B2}, \texttt{DS-H2}, and the two active starts in \texttt{DS-H3}. Short clips in \texttt{DS-P0} and \texttt{DS-P1}, object-approach clips in \texttt{DS-M1}, and four static lectern placements in \texttt{DS-H3} isolate filter replay, CPU benchmarking, and static precision tests. Throughout this paper, datasets are cited by cohort ID.
+Table~\ref{tab:cohort-overview} organizes all evaluation cohorts by environment type, recording size, and study role (Fig.~\ref{fig:site-views}). Formal Nav2 outcome evaluation covers 57 runs across \texttt{DS-H1}, \texttt{DS-B1}, and \texttt{DS-C1}, while the 57-bag scan range audit uses \texttt{DS-C1}, \texttt{DS-B2}, and the 20 baseline-model runs of \texttt{DS-H2}. Only the 17 corridor runs contribute to both sets. Short clips in \texttt{DS-P1}, object-approach clips in \texttt{DS-M1}, and four static lectern placements in \texttt{DS-H3} isolate filter replay, CPU benchmarking, and static precision tests. Throughout this paper, datasets are cited by cohort ID.
 
 \begin{table}[htbp]
-\caption{Evaluated dataset cohorts by environment type, size, recorded signals, and evaluation role. Cohort \texttt{DS-C1} contributes to both navigation outcomes and range audit; \texttt{DS-H3} comprises 2 active obstacle runs and 4 static lectern placements, and \texttt{DS-P1} comprises 5 bridge and 2 setup clips.}\label{tab:cohort-overview}
+\caption{Evaluated dataset cohorts by environment type, size, recorded signals, and evaluation role. Cohort \texttt{DS-C1} contributes to both navigation outcomes and range audit. The two November 30 driving starts and one daylight run with a different model are documented separately in Online Resource~2. Cohort \texttt{DS-P1} comprises 5 bridge and 2 setup clips.}\label{tab:cohort-overview}
 \centering\footnotesize
 \setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}llrll@{}}
@@ -197,12 +197,11 @@ ID & Environment & Runs & Signals & Evaluation role \\
 \texttt{DS-B1} & Bridge & 20 & RGB, \texttt{/scan}, \texttt{/odom}, costmap & Cart/bin navigation, odometry \\
 \texttt{DS-C1} & Corridor & 17 & RGB, \texttt{/scan}, \texttt{/odom}, costmap & Navigation \& range audit \\
 \texttt{DS-B2} & Bridge & 20 & RGB, \texttt{/scan}, \texttt{/odom}, costmap & Passage, range audit, contacts \\
-\texttt{DS-H2} & Hall & 21 & RGB, \texttt{/scan}, \texttt{/odom}, costmap & Daylight navigation, range audit \\
-\texttt{DS-H3} & Hall, lectern & 2+4 & RGB, \texttt{/scan}, \texttt{/odom}, tape & 2 obstacle runs, 4 static lectern \\
+\texttt{DS-H2} & Hall & 20 & RGB, \texttt{/scan}, \texttt{/odom}, costmap & Daylight navigation, range audit \\
+\texttt{DS-H3} & Hall, lectern & 4 & RGB, \texttt{/scan}, \texttt{/odom}, tape & Static lectern precision \\
 \addlinespace
 \texttt{DS-P1} & Mixed pilots & 7 & RGB, \texttt{/scan}, \texttt{/odom} & Cadence, replay, 5~m \\
 \texttt{DS-M1} & Reflective hall & 2 & RGB, \texttt{/odom} & CPU, cues \& glare \\
-\texttt{DS-P0} & Bridge & 1 & RGB, \texttt{/scan} & Static filter bypass \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -222,13 +221,13 @@ Following embodied navigation guidelines \cite{anderson2018evaluation}, we score
 Onboard CPU latency was measured on 198 post-warmup \texttt{DS-M1} hall frames using the robot's Intel Core Ultra~7 155H processor, with PyTorch configured at 4 compute threads and 1 interop thread alongside 4 OpenCV threads. We evaluated $W\times H$ inputs at $320\times256$ for V-LiDAR, $256\times192$ for MiDaS v2.1 Small, and $686\times518$ for Depth Anything V2 Small in relative and Metric Indoor variants under both PyTorch and OpenVINO FP16. Both inference-only runtime and full 141-channel \texttt{LaserScan} projection were recorded. For fair resource comparison, each OpenVINO FP16 pipeline also ran in an isolated subprocess capped at 4 threads, one stream, and passive OpenMP waiting. From each subprocess we logged Intermediate Representation (IR) size (\texttt{.xml+.bin}), peak resident set size (RSS; \texttt{VmHWM}), and 198-frame CPU time. Approach sensitivity was assessed via monotonic cue ordering against box width on pairs with $>4\text{ px}$ separation over 27 hall frames without scale fitting, and runtime camera-to-\texttt{/scan} cadences were logged on the \texttt{DS-P1} pilot clips.
 
 \paragraph{Field floor-segmentation ground truth.}
-To measure pixel-level segmentation accuracy without self-labeling, we sampled 36 midpoint frames evenly, 6 per cohort, across the six retained multi-clip RGB cohorts; the single static clip \texttt{DS-P0} and \texttt{DS-B1}, where most original rosbags are absent, were excluded. This sample spans sunlight glare up to $16.6\%$ saturated pixels in the \texttt{DS-B2} bridge and $13.5\%$ in the \texttt{DS-H2} hall, glossy \texttt{DS-C1} corridor tiles, and shadows up to $18.1\%$ dark pixels in the \texttt{DS-P1} pilots. One author reviewed initial ADE20K Mask2Former floor drafts \cite{cheng2022masked,zhou2017scene} frame by frame under three rules: cover all traversable floor including glare and shadows, trim obstacle floor-contact edges, and stay blind to deployed outputs. Thirty drafts remained unchanged and six received minor vertex edits, shifting mean IoU by $+0.0004$. Raw full-frame and scan-band $y \ge 120$ masks were scored on the $320\times256$ grid.
+To measure pixel-level segmentation accuracy without self-labeling, we sampled 36 midpoint frames evenly, 6 per cohort, across the six retained multi-clip RGB cohorts; \texttt{DS-B1} lacked sufficient retained RGB and was excluded. The highest fraction of bright pixels (at least one 8-bit channel $\ge 245$) was $16.6\%$ in the \texttt{DS-B2} sample and $13.5\%$ in \texttt{DS-H2}. The sample also includes glossy corridor tiles and shadowed pilot frames. An author reviewed initial ADE20K Mask2Former floor drafts \cite{cheng2022masked,zhou2017scene} frame by frame under three rules: cover all traversable floor including glare and shadows, trim obstacle floor-contact edges, and stay blind to deployed outputs. Thirty drafts remained unchanged and six received minor vertex edits, shifting mean IoU by $+0.0004$. Raw full-frame and scan-band $y \ge 120$ masks were scored on the $320\times256$ grid.
 
-\paragraph{Filter replay and 60-bag field analysis.}
-The deployed temporal filter with $\alpha=0.6$ and a two-frame confirmation gate was replayed against filter bypass on identical projected arrays across the \texttt{DS-P0} bridge static clip, a \texttt{DS-M1} reflective hall clip, and two \texttt{DS-P1} moving bridge clips. Twelve parameter combinations spanning $1$--$3$ confirmation frames and $\alpha \in \{0.3,0.6,0.8,1.0\}$ were evaluated. Pre-filter range gating to $0.1$--$10\m$ before EMA was tested on the same arrays over $0.1$--$10\m$ and $0.1$--$5\m$ episodes, complemented by goal-active replays of \texttt{DS-B2} bridge run~14 and \texttt{DS-C1} corridor run~20. Across all 60 follow-up field bags, we quantified scan range shares across $\le 5\m$, $(5,10]\m$, and $>10\m$, \texttt{map}-to-\texttt{odom} drift, local costmap clears, Lucas--Kanade optical-flow consistency \cite{lucas1981iterative}, and target visibility before manual stops in the two \texttt{DS-B2} bridge contact runs.
+\paragraph{Filter replay and 57-bag field analysis.}
+The deployed temporal filter with $\alpha=0.6$ and a two-frame confirmation gate was replayed against filter bypass on identical projected arrays across a \texttt{DS-M1} reflective hall clip and two \texttt{DS-P1} moving bridge clips. Twelve parameter combinations spanning $1$--$3$ confirmation frames and $\alpha \in \{0.3,0.6,0.8,1.0\}$ were evaluated. Pre-filter range gating to $0.1$--$10\m$ before EMA was tested on the same arrays over $0.1$--$10\m$ and $0.1$--$5\m$ episodes, complemented by goal-active replays of \texttt{DS-B2} bridge run~14 and \texttt{DS-C1} corridor run~20. Across the 57 selected field bags, we quantified scan range shares across $\le 5\m$, $(5,10]\m$, and $>10\m$, \texttt{map}-to-\texttt{odom} drift, local costmap clears, Lucas--Kanade optical-flow consistency \cite{lucas1981iterative}, and target visibility before manual stops in the two \texttt{DS-B2} bridge contact runs.
 
 \paragraph{Operator labels.}
-An independent human operator supplied the obstacle-passage labels for the \texttt{DS-B2} bridge trials and field observations for the \texttt{DS-H3} hall obstacle trials, archived in Online Resource~2.
+An independent human operator supplied the obstacle-passage labels for the \texttt{DS-B2} bridge trials, archived in Online Resource~2.
 
 \section{Results}\label{sec:results}
 
@@ -237,7 +236,7 @@ An independent human operator supplied the obstacle-passage labels for the \text
 
 \subsection{Field floor segmentation accuracy and stationary lectern precision}\label{sec:lectern}
 
-Across real-world scenes, V-LiDAR achieved strong median floor segmentation accuracy inside the active scan band, while lower means in two cohorts traced back to isolated glare or sharp-turn failures. Deployed floor segmentation detected traversable floor inside $y \ge 120$ in all 300/300 strided frames across the six retained multi-clip RGB cohorts, with mean floor coverage spanning $30.04\%$ in the \texttt{DS-C1} corridors to $57.06\%$ in the \texttt{DS-M1} reflective halls. Table~\ref{tab:seg-gt} summarizes pixel accuracy on the separate 36-frame human-verified sample. Inside the active $y \ge 120$ scan band after closing, V-LiDAR reached $0.881$ mean IoU, $0.959$ median IoU with interquartile range (IQR) $0.065$, $0.929$ precision, and $0.921$ recall, improving over full-frame raw masks at $0.866$ mean and $0.948$ median IoU. Scan-band gating yielded the largest gain in the \texttt{DS-P1} pilots, raising mean IoU from $0.853$ to $0.904$ by removing upper-window glare and cutting false-positive glare on frame~28 from 6,863 to 238 pixels. Mean IoU fell below the median in two cohorts because of isolated frame failures. In \texttt{DS-M1}, one reflective-tile frame dropped below the $0.15$ confidence threshold at $\text{conf}=0.12$, yielding $0.000$ IoU despite a $0.980$ cohort median. In \texttt{DS-C1}, one sharp corridor turn misclassified bright lockers and walls, yielding $0.348$ IoU despite $0.995$ recall and a $0.945$ cohort median. These isolated frame errors explain why two-frame temporal confirmation is needed to stabilize scan outputs.
+Across real-world scenes, V-LiDAR achieved strong median floor segmentation accuracy inside the active scan band, while lower means in two cohorts traced back to isolated glare or sharp-turn failures. Deployed floor segmentation detected traversable floor inside $y \ge 120$ in all 300/300 strided frames across the six retained multi-clip RGB cohorts, with mean floor coverage spanning $30.04\%$ in the \texttt{DS-C1} corridors to $57.06\%$ in the \texttt{DS-M1} reflective halls. Table~\ref{tab:seg-gt} summarizes pixel accuracy on the separate 36-frame human-verified sample. Inside the active $y \ge 120$ scan band after closing, V-LiDAR reached $0.888$ mean IoU, $0.959$ median IoU with interquartile range (IQR) $0.064$, $0.929$ precision, and $0.929$ recall, improving over full-frame raw masks at $0.872$ mean and $0.948$ median IoU. Scan-band gating yielded the largest gain in the \texttt{DS-P1} pilots, raising mean IoU from $0.853$ to $0.904$ by removing upper-window glare and cutting false-positive glare on frame~28 from 6,863 to 238 pixels. Mean IoU fell below the median in two cohorts because of isolated frame failures. In \texttt{DS-M1}, one reflective-tile frame dropped below the $0.15$ confidence threshold at $\text{conf}=0.12$, yielding $0.000$ IoU despite a $0.980$ cohort median. In \texttt{DS-C1}, one sharp corridor turn misclassified bright lockers and walls, yielding $0.348$ IoU despite $0.995$ recall and a $0.945$ cohort median. These frame-level errors motivate testing how temporal confirmation affects scan outputs.
 
 \begin{table}[htbp]
 \caption{Floor segmentation accuracy on 36 human-verified frames (6 per retained multi-clip RGB cohort; $320\times256$ $W{\times}H$ grid). Raw is full-frame floor mask; Scan band applies $y \ge 120$, 50-px, and $7\times7$ closing.}\label{tab:seg-gt}
@@ -251,17 +250,17 @@ Cohort ID & Mean IoU & Mean IoU & Median & IQR & Precision & Recall \\
 \midrule
 \texttt{DS-C1} (Corridor) & 0.838 & 0.849 & 0.945 & 0.042 & 0.877 & 0.970 \\
 \texttt{DS-B2} (Bridge) & 0.889 & 0.893 & 0.936 & 0.123 & 0.969 & 0.919 \\
-\texttt{DS-H2} (Hall) & 0.843 & 0.854 & 0.900 & 0.198 & 0.988 & 0.864 \\
+\texttt{DS-H2} (Hall) & 0.884 & 0.897 & 0.900 & 0.081 & 0.989 & 0.907 \\
 \texttt{DS-H3} (Hall, lectern) & 0.957 & 0.966 & 0.970 & 0.008 & 0.984 & 0.982 \\
 \texttt{DS-P1} (Mixed pilots) & 0.853 & 0.904 & 0.956 & 0.080 & 0.932 & 0.968 \\
 \texttt{DS-M1} (Reflective hall) & 0.813 & 0.818 & 0.980 & 0.014 & 0.826 & 0.825 \\
 \midrule
-\textbf{All verified ($\boldsymbol{n=36}$)} & \textbf{0.866} & \textbf{0.881} & \textbf{0.959} & \textbf{0.065} & \textbf{0.929} & \textbf{0.921} \\
+\textbf{All verified ($\boldsymbol{n=36}$)} & \textbf{0.872} & \textbf{0.888} & \textbf{0.959} & \textbf{0.064} & \textbf{0.929} & \textbf{0.929} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In stationary lectern tests in the \texttt{DS-H3} hall obstacle setup over $2\le t < 12\text{ s}$, V-LiDAR maintained tight scan-to-scan precision across all 340 target-bearing scans (Table~\ref{tab:lectern-ranges}). Along the centerline from $2.50\m$ to $4.00\m$, scan IQR grew modestly from $0.54$ to $3.30\text{ cm}$, consistent with coarser ground-plane pixel spacing from $2.26$ to $5.72\text{ cm/px}$. Because wheels lifted the lectern's lower panel clear of the floor, physical alignment to the tape baseline remained unverified, so the observed median offsets of $-5.0$ to $+1.7\text{ cm}$ measure fixed-placement repeatability rather than surveyed distance accuracy.
+In stationary lectern tests in the \texttt{DS-H3} hall obstacle setup over $2\le t < 12\text{ s}$, V-LiDAR maintained tight scan-to-scan precision across all 340 target-bearing scans (Table~\ref{tab:lectern-ranges} and Online Resource~1, Fig.~S11). Along the centerline from $2.50\m$ to $4.00\m$, scan IQR grew modestly from $0.54$ to $3.30\text{ cm}$, consistent with coarser ground-plane pixel spacing from $2.26$ to $5.72\text{ cm/px}$. Because wheels lifted the lectern's lower panel clear of the floor, physical alignment to the tape baseline remained unverified, so the observed median offsets of $-5.0$ to $+1.7\text{ cm}$ measure fixed-placement repeatability rather than surveyed distance accuracy.
 
 \begin{table}[htbp]
 \caption{Stationary wheeled-lectern placements in \texttt{DS-H3} ($2\le t < 12\text{ s}$; positive bearing is left). Elevated panel geometry left physical floor contact alignment unverified.}\label{tab:lectern-ranges}
@@ -312,12 +311,12 @@ DA-V2 Met.\ ($686{\times}518$) & OV & 475.11 & 489.30 & 478.08 & 492.46 & 47.79 
 
 \subsection{Scan cadence, temporal filtering, and pre-filter range screening}\label{sec:filter-results}\label{sec:bag-range-audit}
 
-Pre-filter range gating eliminates far-field EMA carryover lag observed in moving replays without delaying obstacle marking inside Nav2's $5\m$ horizon. During the seven \texttt{DS-P1} pilot clips, camera streams arrived at $18.16$--$30.00\text{ Hz}$ while \texttt{/scan} published at $6.72$--$8.50\text{ Hz}$. The median inter-scan interval was near $132\text{ ms}$, with 95th-percentile gaps of $136\text{ ms}$ in six clips and $300\text{ ms}$ in one bridge clip, with per-bag recorder logs archived in Online Resource~2.
+Pre-filter range gating eliminates far-field EMA carryover lag observed in moving replays with no later first scan output in jointly reported multi-frame episodes inside the $5\m$ band. During the seven \texttt{DS-P1} pilot clips, camera streams arrived at $18.16$--$30.00\text{ Hz}$ while \texttt{/scan} published at $6.72$--$8.50\text{ Hz}$. The median inter-scan interval was near $132\text{ ms}$, with 95th-percentile gaps of $136\text{ ms}$ in six clips and $300\text{ ms}$ in one bridge clip, with per-bag recorder logs archived in Online Resource~2.
 
-In paired filter replay (Table~\ref{tab:filter}), deployed filtering with $\alpha=0.6$ and a two-frame gate reduced frame-to-frame range steps by $41\%$ and $43\%$ in stationary clips and by $26\%$ and $23\%$ in moving runs. It also cut validity transitions by $43\%$ and $41\%$, suppressing $109/228$ and $107/166$ brief withheld episodes before confirmation while admitting valid returns at median delays of $136$ and $100\text{ ms}$. However, Fig.~\ref{fig:filter-examples}(a) reveals a carryover failure from unclipped inputs. A single $327.74\m$ raw reading seeded the EMA state at $199.78\m$, delaying subsequent $2.33\m$ obstacle returns by $368\text{ ms}$ to fall below $10\m$ and $468\text{ ms}$ to enter the $5\m$ Nav2 band. Results across all 12 tested filter settings appear in Online Resource~2.
+In paired filter replay (Table~\ref{tab:filter}), deployed filtering with $\alpha=0.6$ and a two-frame gate reduced frame-to-frame range steps by $43\%$ in the stationary reflective hall clip and by $26\%$ and $23\%$ in moving runs. It also cut validity transitions by $43\%$ and $41\%$, suppressing $109/228$ and $107/166$ brief withheld episodes before confirmation while admitting valid returns at median delays of $136$ and $100\text{ ms}$. However, Fig.~\ref{fig:filter-examples}(a) reveals a carryover failure from unclipped inputs. A single $327.74\m$ raw reading seeded the EMA state at $199.78\m$, delaying subsequent $2.33\m$ obstacle returns by $368\text{ ms}$ to fall below $10\m$ and $468\text{ ms}$ to enter the $5\m$ Nav2 band. Results across all 12 tested filter settings appear in Online Resource~2.
 
 \begin{table}[htbp]
-\caption{Temporal filtering in paired replay across \texttt{DS-P0}, \texttt{DS-M1}, and \texttt{DS-P1}.}\label{tab:filter}
+\caption{Temporal filtering in paired replay across \texttt{DS-M1} and \texttt{DS-P1}.}\label{tab:filter}
 \centering\small
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
@@ -327,7 +326,6 @@ In paired filter replay (Table~\ref{tab:filter}), deployed filtering with $\alph
 \cmidrule(lr){3-4} \cmidrule(lr){5-6}
 Clip & Frames & Bypass & Enabled & Bypass & Enabled \\
 \midrule
-Bridge static clip (\texttt{DS-P0}) & 110 & 8 & 0 & 1.29 & 0.76 \\
 Reflective hall (\texttt{DS-M1}) & 110 & 50 & 25 & 6.13 & 3.52 \\
 Bridge pilot 1 (\texttt{DS-P1}) & 518 & 1,624 & 930 & 27.01 & 19.98 \\
 Bridge pilot 2 (\texttt{DS-P1}) & 350 & 980 & 576 & 22.49 & 17.42 \\
@@ -378,10 +376,10 @@ Pilot & Raw length & Episodes & Both & Deployed only & Screened only & Neither \
   \label{fig:floor-reflection}
 \end{figure}
 
-The 60-bag field distribution confirms that unclipped far-field returns occur routinely in practice (Table~\ref{tab:bag-range-audit}). Every retained bag contained scan returns $>10.0\m$, spanning $48.39\%$ of all frames, and $43.50\%$ of finite returns fell beyond the $5.0\m$ Nav2 marking limit. Every bag also maintained identity \texttt{map}-to-\texttt{odom} transforms with negligible zero-command drift at $\le 0.0018\m$ and $\le 0.84^\circ$.
+The 57-bag field distribution confirms that unclipped far-field returns occur routinely in practice (Table~\ref{tab:bag-range-audit}). Every retained bag contained scan returns $>10.0\m$, spanning $48.27\%$ of all frames, and $42.00\%$ of finite returns fell beyond the $5.0\m$ Nav2 marking limit. All 57 bags recorded identity \texttt{map}-to-\texttt{odom} transforms. Only 17 bags supplied zero-command intervals lasting at least 1~s with two or more odometry samples. Across those 24 intervals, the largest displacement from the interval start was $1.85\text{ mm}$ and the largest yaw span was $0.84^\circ$.
 
 \begin{table}[htbp]
-\caption{Published \texttt{/scan} range distribution across 60 follow-up bags (27,155 scans, 3.44 million finite returns). Every bag contained returns $>10\m$.}\label{tab:bag-range-audit}
+\caption{Published \texttt{/scan} range distribution across 57 follow-up bags (25,384 scans, 3,212,464 finite returns). Every bag contained returns $>10\m$.}\label{tab:bag-range-audit}
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrr@{}}
@@ -392,10 +390,9 @@ Cohort ID & Bags & Frames $>10\m$ (\%) & $\le 5.0\m$ & $(5,10]\m$ & $>10\m$ \\
 \midrule
 \texttt{DS-C1} (Corridor) & 17 & 36.70 & 68.40 & 27.15 & 4.45 \\
 \texttt{DS-B2} (Bridge) & 20 & 63.18 & 63.68 & 27.97 & 8.35 \\
-\texttt{DS-H2} (Hall) & 21 & 44.96 & 30.04 & 57.21 & 12.75 \\
-\texttt{DS-H3} (Hall, lectern) & 2 & 50.69 & 36.43 & 56.75 & 6.82 \\
+\texttt{DS-H2} (Hall) & 20 & 44.79 & 30.08 & 57.11 & 12.82 \\
 \midrule
-\textbf{All retained} & \textbf{60} & \textbf{48.39} & \textbf{56.50} & \textbf{35.72} & \textbf{7.78} \\
+\textbf{All retained} & \textbf{57} & \textbf{48.27} & \textbf{58.00} & \textbf{34.22} & \textbf{7.78} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -421,7 +418,7 @@ Cohort ID & Deadline & Runs & Completed & Timeout & Interrupted & Median time (s
 \end{tabular}
 \end{table}
 
-In the 20 \texttt{DS-B2} bridge obstacle trials (Table~\ref{tab:bridge-subsets}), the robot physically passed the blue bin in $17/20$ runs and Nav2 reported completion in $15/20$. Two post-passage runs were stopped manually due to unreachable goal placement, while the three non-passing trials comprised two physical contacts in runs~04 and~19 and one non-contact manual stop at $47.7\text{ s}$ in run~16 following a U-turn replanning failure. Passage and completion ratios held steady even when excluding runs overlapping fine-tuning imagery or sunlight checkpoints. Meanwhile, all $21/21$ \texttt{DS-H2} daylight hall runs completed in a median of $33.8\text{ s}$, comprising 20 runs with the baseline model and 1 with the sunlight-fine-tuned model. Local costmap traces confirm direct obstacle coupling (Figs.~\ref{fig:pilot} and~\ref{fig:chair-scan}): within $0.25\m$ of projected scan points, $20/20$ cart cells in \texttt{DS-B1} bridge run~02 and $36/39$ chair cells in \texttt{DS-C1} corridor run~20 carried inscribed or lethal cost. In eight of nine corridor progress stalls, costmap clear commands recovered motion within $10$--$19\text{ ms}$ (Fig.~\ref{fig:class5-recovery}).
+In the 20 \texttt{DS-B2} bridge obstacle trials (Table~\ref{tab:bridge-subsets}), the robot physically passed the blue bin in $17/20$ runs and Nav2 reported completion in $15/20$. Two post-passage runs were stopped manually due to unreachable goal placement, while the three non-passing trials comprised two physical contacts in runs~04 and~19 and one non-contact manual stop at $47.7\text{ s}$ in run~16 following a U-turn replanning failure. Passage and completion ratios held steady even when excluding runs overlapping fine-tuning imagery or sunlight checkpoints. Meanwhile, Nav2 reported completion in all 20 baseline-model \texttt{DS-H2} hall runs (median $33.8\text{ s}$). Local costmap traces confirm direct obstacle coupling (Figs.~\ref{fig:pilot} and~\ref{fig:chair-scan}): within $0.25\m$ of projected scan points, $20/20$ cart cells in \texttt{DS-B1} bridge run~02 and $36/39$ chair cells in \texttt{DS-C1} corridor run~20 carried inscribed or lethal cost. In eight of nine corridor progress stalls, the local clear request followed the failure by $10$--$19\text{ ms}$; forward commands resumed $40$--$188\text{ ms}$ after that request (Fig.~\ref{fig:class5-recovery}).
 
 \begin{table}[htbp]
 \caption{Operator-observed bin passage versus Nav2 completion on \texttt{DS-B2} bridge runs.}\label{tab:bridge-subsets}
@@ -463,25 +460,25 @@ Baseline model only (excluding fine-tuned runs) & 13/15 (86.7\%) & 11/15 (73.3\%
 Frame-by-frame inspection isolated three failure mechanisms behind aborted and contact trials:
 \begin{enumerate}
 \item \textbf{Lateral FOV exit:} In \texttt{DS-B2} bridge obstacle run~04, the bin exited the $\pm31.5^\circ$ camera FOV $4.51\text{ s}$ before operator cancellation while the robot traveled $+1.28\m$. Background scans exceeded $10\m$ in $66/68$ scans, leaving motion governed solely by 1,456 retained costmap cells $18\text{ ms}$ before cancellation and wheel odometry.
-\item \textbf{Bottom-row clipping:} In \texttt{DS-B2} bridge obstacle run~19, the bin clipped below image row $255$ over the final $3.37\text{ s}$ and $+0.25\m$ of travel, pinning scan distances to the Eq.~\eqref{eq:ground-range} blind limit of $2.19$--$2.27\m$ over 1,811 retained cells $39\text{ ms}$ before cancellation. Similarly, in \texttt{DS-H3} hall obstacle run~02 lasting $129.6\text{ s}$ (Online Resource~1, Fig.~S11), the robot cleared the lectern, compared with a clean $34.3\text{ s}$ finish in run~01, but veered right near the blind zone before an operator stop.
+\item \textbf{Bottom-row clipping:} In \texttt{DS-B2} bridge obstacle run~19, the bin clipped below image row $255$ over the final $3.37\text{ s}$ and $+0.25\m$ of travel, pinning scan distances to the Eq.~\eqref{eq:ground-range} blind limit of $2.19$--$2.27\m$ over 1,811 retained cells $39\text{ ms}$ before cancellation.
 \item \textbf{Odometry stalls:} Four \texttt{DS-B1} bridge trials and \texttt{DS-C1} corridor run~19 logged nonzero wheel motion during static camera views, confirming vision-independent odometry faults. In the worst case, odometry logged $+2.49\m$ over $9.99\text{ s}$ against only $0.14\text{ px}$ of Lucas--Kanade optical flow.
 \end{enumerate}
 
 \section{Discussion}\label{sec:discussion}
 
 \paragraph{Filtering and blind-zone safety.}
-Two-frame confirmation and EMA smooth jitter at $\sim0.1\text{ s}$ latency, yet unclipped returns $>10\m$ in every bag pulled EMA backward, delaying obstacle entry to $368$--$468\text{ ms}$. Pre-filter $0.1$--$10\m$ gating is a simple bounds fix that removes far-field lag without slowing $5\m$ marking. Geometrically, flat-floor projection is pitch-sensitive, adding $+0.47\m$ at $5\m$ for a $+1^\circ$ error, and misses overhangs; because forward raytracing cannot clear obstacles inside $2.18\m$, tilting the camera downward to $12^\circ$ narrows the blind zone to $1.46\m$ at the expense of upper vertical visibility.
+All 57 field bags contained returns beyond $10\m$. In the single replay trace in Fig.~\ref{fig:filter-examples}(a), such a return persisted in the EMA state: the next near return entered the valid band after $368\text{ ms}$ and the marking band after $468\text{ ms}$. Pre-filter $0.1$--$10\m$ gating is a simple bounds fix that removes far-field lag with no later first $5\m$ output on jointly reported multi-frame episodes. Geometrically, flat-floor projection is pitch-sensitive, adding $+0.47\m$ at $5\m$ for a $+1^\circ$ error, and misses overhangs; because forward raytracing cannot clear obstacles inside $2.18\m$, tilting the camera downward to $12^\circ$ narrows the blind zone to $1.46\m$ at the expense of upper vertical visibility.
 
 \paragraph{Compute efficiency versus deployment tradeoffs.}
-V-LiDAR cuts latency by $1.8\times$--$34\times$ under default OpenVINO execution and by $2.8\times$--$58\times$ under the 4-thread cap, reducing cumulative CPU compute by $2.7\times$--$67\times$. It also requires $5.5\times$--$8.2\times$ less model storage and up to $300\text{ MB}$ less RAM. Replacing 2D LiDAR cuts hardware cost, but shifts effort to dataset curation, lighting retraining, and pitch calibration.
+V-LiDAR cuts latency by $1.8\times$--$34\times$ under default OpenVINO execution and by $2.8\times$--$58\times$ under the 4-thread cap, reducing cumulative CPU compute by 2.7\texttimes--67\texttimes{}. It also requires $5.5\times$--$8.2\times$ less model storage and up to $300\text{ MB}$ less RAM. The camera-only interface uses the existing RGB stream and requires a calibrated mount and floor masks suited to the deployment lighting.
 
 \paragraph{Limitations and future work.}
-Three limitations bound the current findings. First, nominal CAD offsets of $0.50\m$ for the camera and $0.55\m$ for the virtual scan relative to the base, together with five odometry stalls, motivate lens surveying and wheel-joint logging. Second, while we separate obstacle passage, Nav2 completion, and surveyed arrival \cite{anderson2018evaluation} alongside the 36-frame segmentation audit, elevated casters left lectern floor-contact alignment unverified and hall run~02 contact status unknown. Third, metric range errors against physical LiDAR and closed-loop A/B trials remain future work.
+Three limitations bound the current findings. First, nominal CAD offsets of $0.50\m$ for the camera and $0.55\m$ for the virtual scan relative to the base, motivate surveying the lens position; the five odometry stalls motivate wheel-joint logging. Second, while we separate obstacle passage, Nav2 completion, and surveyed arrival \cite{anderson2018evaluation} alongside the 36-frame segmentation audit, elevated casters left lectern floor-contact alignment unverified. Third, metric range errors against physical LiDAR and closed-loop A/B trials remain future work.
 \pending{R4}{Check the physical endpoints and reviewed denominators.}
 
 \section{Conclusion}\label{sec:conclusion}
 
-V-LiDAR converts monocular floor segmentation into planar Nav2 scans in $14.22\text{ ms}$ offline and $7.86\text{ ms}$ at 4 threads, cutting 4-thread compute by $2.7\times$--$67\times$ over dense MDE at $0.881$ mean and $0.959$ median IoU across 36 frames. Pre-filter $0.1$--$10\m$ gating removes EMA lag without slowing $5\m$ marking, while stops followed FOV exit or clipping inside $2.18\m$; metric accuracy against physical LiDAR and closed-loop A/B trials remain future work.
+V-LiDAR converts monocular floor segmentation into planar Nav2 scans in $14.22\text{ ms}$ offline and $7.86\text{ ms}$ at 4 threads, cutting 4-thread compute by 2.7\texttimes--67\texttimes{} over dense MDE at $0.888$ mean and $0.959$ median IoU across 36 frames. Pre-filter $0.1$--$10\m$ gating removes EMA lag with no later first $5\m$ output on jointly reported multi-frame episodes, while stops followed FOV exit or clipping inside $2.18\m$; metric accuracy against physical LiDAR and closed-loop A/B trials remain future work.
 
 \bmhead{Supplementary information}
 Online Resource~1 (\texttt{ESM\_1.pdf}) gives scenes, CPU CDFs (Fig.~S2), and runs (Figs.~S3--S11). Online Resource~2 (\texttt{ESM\_2.zip}) archives CSV/NPZ logs, scripts, pose/resource audits, 300-frame checks, and 36-frame floor ground-truth tables.

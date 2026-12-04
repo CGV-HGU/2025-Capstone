@@ -6,7 +6,6 @@
   ],
   "scan_band_y_min_320x256": 120,
   "prefill_model": "facebook/mask2former-swin-base-IN21k-ade-semantic",
-  "exported_at_iso": "2026-12-03T12:55:37.756Z",
   "frames": [
     {
       "sample_id": "01_DS-C1_nav_class5_01_f0411",
@@ -1940,157 +1939,164 @@
       "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
     },
     {
-      "sample_id": "17_DS-H2_nav_day_light_21_f0288",
+      "sample_id": "17_DS-H2_nav_day_light_20_f0281",
       "cohort_id": "DS-H2",
-      "bag_name": "nav_day_light_21",
-      "frame_index": 288,
-      "file": "images/17_DS-H2_nav_day_light_21_f0288.png",
+      "bag_name": "nav_day_light_20",
+      "frame_index": 281,
+      "file": "images/17_DS-H2_nav_day_light_20_f0281.png",
       "orig_width": 640,
       "orig_height": 480,
       "polygons": [
         [
           [
-            0,
-            409
+            639.0,
+            294.0
           ],
           [
-            0,
-            479
+            572.0,
+            292.0
           ],
           [
-            639,
-            479
+            569.0,
+            325.0
           ],
           [
-            639,
-            293
+            551.0,
+            303.0
           ],
           [
-            503,
-            292
+            529.0,
+            301.0
           ],
           [
-            500,
-            301
+            513.0,
+            314.0
           ],
           [
-            500,
-            319
+            517.0,
+            321.0
           ],
           [
-            453,
-            322
+            515.0,
+            326.0
           ],
           [
-            446,
-            326
+            506.0,
+            330.0
           ],
           [
-            444,
-            333
+            504.0,
+            321.0
           ],
           [
-            441,
-            328
+            508.0,
+            311.0
           ],
           [
-            444,
-            297
+            501.0,
+            292.0
           ],
           [
-            439,
-            290
+            348.0,
+            286.0
           ],
           [
-            334,
-            289
+            345.0,
+            313.0
           ],
           [
-            292,
-            285
+            337.0,
+            320.0
           ],
           [
-            289,
-            310
+            297.0,
+            319.0
           ],
           [
-            282,
-            319
+            137.0,
+            386.0
           ],
           [
-            246,
-            318
+            0.0,
+            401.0
           ],
           [
-            161,
-            358
+            0.0,
+            479.0
           ],
           [
-            149,
-            360
+            639.0,
+            479.0
+          ]
+        ],
+        [
+          [
+            509.0,
+            344.0
           ],
           [
-            88,
-            388
+            512.0,
+            355.0
           ],
           [
-            44,
-            392
+            510.0,
+            371.0
           ],
           [
-            14,
-            400
+            503.0,
+            367.0
           ]
         ]
       ],
       "hole_flags": [
-        false
+        false,
+        true
       ],
       "annotated": true,
-      "edited_by_human": false,
-      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic",
+      "edited_by_human": false
     },
     {
-      "sample_id": "18_DS-H2_nav_day_light_21_f0864",
+      "sample_id": "18_DS-H2_nav_day_light_20_f0845",
       "cohort_id": "DS-H2",
-      "bag_name": "nav_day_light_21",
-      "frame_index": 864,
-      "file": "images/18_DS-H2_nav_day_light_21_f0864.png",
+      "bag_name": "nav_day_light_20",
+      "frame_index": 845,
+      "file": "images/18_DS-H2_nav_day_light_20_f0845.png",
       "orig_width": 640,
       "orig_height": 480,
       "polygons": [
         [
           [
-            639,
-            346
+            639.0,
+            331.0
           ],
           [
-            571,
-            335
+            614.0,
+            324.0
           ],
           [
-            497,
-            316
+            495.0,
+            329.0
           ],
           [
-            413,
-            325
+            381.0,
+            327.0
           ],
           [
-            233,
-            328
+            183.0,
+            332.0
           ],
           [
-            0,
-            339
+            0.0,
+            329.0
           ],
           [
-            0,
-            479
+            0.0,
+            479.0
           ],
           [
-            639,
-            479
+            639.0,
+            479.0
           ]
         ]
       ],
@@ -2098,8 +2104,8 @@
         false
       ],
       "annotated": true,
-      "edited_by_human": false,
-      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
+      "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic",
+      "edited_by_human": false
     },
     {
       "sample_id": "19_DS-H3_vlidar_hall_range_01_check_20261130_164635_f0076",
@@ -4264,5 +4270,7 @@
       "edited_by_human": false,
       "prefill_source": "facebook/mask2former-swin-base-IN21k-ade-semantic"
     }
-  ]
+  ],
+  "original_export_at_iso": "2026-12-03T12:55:37.756Z",
+  "replacement_review": "2026-12-04: author accepted the displayed floor outlines without edits on nav_day_light_20 frames 281 and 845."
 }

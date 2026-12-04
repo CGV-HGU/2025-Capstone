@@ -2,8 +2,9 @@
 """Export numerical evidence for the JINT timing, filter, and trial results."""
 
 import argparse
+import csv
 import inspect
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -58,6 +59,8 @@ def retained_goal_rows():
     columns = ("trial_id", "goal_accepted_kst", "goal_end_kst", "nav2_status",
                "loaded_model_dir", "process_interval_evidence")
     for row in csv_rows(EVIDENCE / "navigation_2026-11-28_29_model_log_audit.csv"):
+        if row["trial_id"] == "day_light_21":
+            continue
         yield {column: row[column] for column in columns}
 
 
@@ -75,7 +78,7 @@ def source_timing_rows(bags):
     return rows
 
 
-def build(destination, bags, precheck):
+def build(destination, bags):
     cpu_frames = []
     for run in ("run01", "run02"):
         source = EVIDENCE / f"pytorch_comparison_{run}.csv"
@@ -85,7 +88,6 @@ def build(destination, bags, precheck):
                                    "method": method, "latency_ms": frame[column]})
 
     clips = (
-        ("bridge_precheck", precheck, 0.0, 12.0, False),
         ("reflective_hall", bags / "vlidar_run01", 0.0, 12.0, False),
         ("bridge_pilot_1", bags / "nav_bridge_01", 11.078, 62.062, True),
         ("bridge_pilot_2", bags / "nav_bridge_02", 6.296, 45.940, True),
@@ -140,6 +142,22 @@ def _english_filter_source(source):
 
 
 def write_package(destination, contents):
+    contents.pop("bridge_precheck.npz", None)
+    windows = csv.DictReader(StringIO(contents["filter_windows.csv"].decode()))
+    buf = StringIO()
+    writer = csv.DictWriter(buf, fieldnames=windows.fieldnames, lineterminator="\n")
+    writer.writeheader()
+    selected = [r for r in windows if r["clip"] in CLIPS]
+    if [r["clip"] for r in selected] != list(CLIPS):
+        raise ValueError("replay window list differs from selected clips")
+    writer.writerows(selected)
+    contents["filter_windows.csv"] = buf.getvalue().encode()
+    goals = list(retained_goal_rows())
+    buf = StringIO()
+    writer = csv.DictWriter(buf, fieldnames=goals[0], lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(goals)
+    contents["retained_goal_status.csv"] = buf.getvalue().encode()
     required = {"cpu_frames.csv", "filter_windows.csv", "scan_messages.csv", "retained_goal_status.csv"}
     required.update(clip + ".npz" for clip in CLIPS)
     missing = required.difference(contents)
@@ -213,7 +231,7 @@ Numerical data for offline CPU timing, recorded scan cadence, paired temporal
 filter results, and the recorded navigation diagnostics.
 
 Unzip this archive and run `python3 recompute_numeric_supplement.py` with NumPy
-installed. It creates seven recomputed_*.csv files beside the script.
+installed. It creates 13 recomputed_*.csv files beside the script.
 
 cpu_frames.csv contains the retained per-frame processing times in milliseconds.
 The first sample from each of the two recordings was excluded before export.
@@ -254,7 +272,7 @@ recomputed_filter_timing.csv counts confirmation while the bypass remains valid,
 loss of the bypass return before confirmation, and right censoring at clip end.
 Episode delays use only confirmed returns. An episode occupies one angular bin.
 
-filter_setting_sensitivity.csv reports 12 combinations on each of four clips.
+filter_setting_sensitivity.csv reports 12 combinations on each of three clips.
 Confirmation is varied from one to three consecutive finite inputs. Clearing
 requires two consecutive nonfinite inputs in all settings. The first 30 stored
 frames initialize each replay. The deployed setting reproduces enabled_m on the
@@ -369,8 +387,8 @@ recomputed_bridge_subsets.csv counts passage and Nav2 completion for all retaine
 runs, after removing the three source runs above, and for the original model
 directory alone. The subsets overlap and the denominators exclude discarded takes.
 retained_goal_status.csv gives the client status, model directory and timestamp
-evidence for the 20 bridge and 21 daylight records of November 28-29. The
-daylight logs contain no corresponding operator classification. All 21 returned
+evidence for the 20 bridge and 20 baseline daylight records of November 28-29. The
+daylight logs contain no corresponding operator classification. All 20 returned
 Nav2 success. Neither the number of retained files nor a success returned by
 the goal client establishes the number of physical successes across all starts.
 The 57 runs above and this retained set have different inclusion and outcome rules.
@@ -395,14 +413,12 @@ recomputation counts within-clip pairs with strictly different widths above the
 specified margin and with increasing cue for the larger image. Pairs share
 frames. The resulting counts describe these two approaches.
 
-lectern_goals.csv lists the 21 retained November 29 Palgakjeong goals and the two
-November 30 goals. Time runs from goal acceptance to success or cancellation.
-The date in hallcheck_20261128 is part of a reserved ID. Both starts occurred
-on November 30. The last four columns summarize wheel odometry during those
-two active goals. They do not measure chassis position independently.
-lectern_field.csv records the operator's observations for the two actual starts.
-The intervention in run 02 establishes a composite failure. In run 01 the
-composite outcome is unassessable because physical endpoint distance is unknown.
+lectern_goals.csv lists the 20 baseline daylight hall goals (DS-H2). The
+sunlight-tuned run 21 is identifiable in the source model log. The two Nov. 30
+driving observations are retained separately in lectern_field.csv for provenance;
+they are outside the v9 navigation and scan-audit cohorts. Both passed the
+lectern. Run 02 was cancelled after intervention, contact status was unknown,
+and neither physical endpoint was measured.
 lectern_ranges.csv uses one channel per stationary placement from bag seconds
 2 through 12 (end excluded). The tape origin was the floor projection of the
 lens. The lectern panel was elevated on wheels. The alignment flag describes
@@ -430,8 +446,8 @@ sampled-frame CSVs.
 
 retained_field_scan_ranges.csv summarizes all /scan finite returns, > 10 m
 unclipped counts, map-to-odom transform identity checks, and >= 1.0 s stationary
-zero-command checks across all 60 retained Nov. 27--30 field bags; recomputed into
-recomputed_retained_field_scans.csv. bridge_failure_forensics.csv records pre-cancel
+zero-command checks across the 57 selected Nov. 27--29 field bags; recomputed into
+recomputed_retained_field_scans.csv. Blank displacement or yaw denotes no evaluable\nstop. The maximum displacement uses distance from the start of each interval;\nyaw span is the unwrapped maximum minus minimum. bridge_failure_forensics.csv records pre-cancel
 scan, odometry, LUT bottom-row saturation bounds, and last costmap cell counts
 for the two physical contact bridge runs (c_bridge_04 and c_bridge_19).
 projection_pose_sensitivity.csv, projection_pitch_tradeoff.csv, and
@@ -479,15 +495,13 @@ isolated subprocess Peak RSS (VmHWM), and 198-frame CPU compute under matched
 floor_segmentation_gt_frames.csv and floor_segmentation_gt_summary.csv record
 per-frame and per-cohort IoU, Precision, Recall, and F1 across 36 human-verified
 frames (6 per RGB cohort; ADE20K Mask2Former initial drafts reviewed and refined
-by an author) for both full-frame raw masks and deployed y>=120 scan-band masks.
+by an author) for both full-frame raw masks and deployed y>=120 scan-band masks.\nRecomputed GT summaries use the integer pixel counts of each frame before rounding.
 """
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bags", type=Path, default=Path.home() / "data/bags")
-    parser.add_argument("--bridge-precheck", type=Path,
-                        default=Path.home() / "data/jint_sources/bridge_static_20261126")
     parser.add_argument("--output", type=Path, default=EVIDENCE / "ESM_2.zip")
     parser.add_argument("--from-archive", type=Path,
                         help="reuse the original timing samples and replay arrays from Online Resource 2")
@@ -497,7 +511,7 @@ def main():
             contents = {name: archive.read(name) for name in archive.namelist()}
         write_package(args.output, contents)
     else:
-        build(args.output, args.bags, args.bridge_precheck)
+        build(args.output, args.bags)
 
 
 if __name__ == "__main__":

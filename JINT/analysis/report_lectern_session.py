@@ -2,18 +2,14 @@
 import argparse
 import csv
 import json
-import math
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 from PIL import Image, ImageOps
-from nav_msgs.msg import Odometry
-from rclpy.serialization import deserialize_message
 
-from bag_sqlite import bag_metadata, bag_messages
+from bag_sqlite import bag_metadata
 from chair_session_results import PUBLIC, read_runs
 from recompute_numeric_supplement import write_rows
 from render_archive_figures import METADATA, bag_frame
@@ -43,26 +39,7 @@ def goal_record(bag, result, model):
                 goal_accepted_ns=accepted, terminal_ns=end, goal_interval_s=(end-accepted)/1e9)
 
 
-def odometry(bag, goal):
-    start, end = goal["goal_accepted_ns"], goal["terminal_ns"]
-    samples = []
-    for stamp, _, payload in bag_messages(bag, bag_metadata(bag), ("/odom",), (start, end + 1)):
-        pose = deserialize_message(payload, Odometry).pose.pose
-        q = pose.orientation
-        yaw = math.atan2(2*(q.w*q.z + q.x*q.y), 1-2*(q.y*q.y + q.z*q.z))
-        samples.append(((stamp-start)/1e9, pose.position.x, pose.position.y, yaw))
-    if len(samples) < 2:
-        raise ValueError(f"{bag}: insufficient odometry")
-    t, x, y, yaw = np.asarray(samples).T
-    # Forward displacement along the initial heading in the odometry frame.
-    forward = (x-x[0])*np.cos(yaw[0]) + (y-y[0])*np.sin(yaw[0])
-    goal.update(odom_samples=len(t), last_forward_m=round(forward[-1], 5),
-                max_odom_step_m=round(np.hypot(np.diff(x), np.diff(y)).max(), 5),
-                max_abs_yaw_step_deg=round(np.rad2deg(abs(np.diff(np.unwrap(yaw))).max()), 5))
-    return t, forward
-
-
-def plot(bag, traces, output):
+def plot(bag, output):
     image, _ = bag_frame(bag, 7)
     photo_path = JINT/"planning/field/photos/2026-11-30_palgakjeong_static_range_setup.jpg"
     with Image.open(photo_path) as raw:
@@ -72,25 +49,11 @@ def plot(bag, traces, output):
         setup = upright.crop((int(.10*w), int(.545*h), int(.98*w), int(.94*h)))
         setup.thumbnail((1100, 900))
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "pdf.fonttype": 42})
-    fig = plt.figure(figsize=(6.2, 1.90))
-    grid = fig.add_gridspec(1, 4, width_ratios=(1, 1, .15, 1.72))
-    fig.subplots_adjust(left=.01, right=.985, bottom=.25, top=.86, wspace=.10)
-    for axis, frame, title in ((fig.add_subplot(grid[0]), setup, "(a)  Tape setup"),
-                               (fig.add_subplot(grid[1]), image, "(b)  Camera view")):
+    fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.45), constrained_layout=True)
+    for axis, frame, title in zip(axes, (setup, image), ("(a)  Tape setup", "(b)  Camera view")):
         axis.imshow(frame, aspect="equal")
         axis.axis("off")
-        axis.set_title(title, loc="left", fontsize=8)
-    ax = fig.add_subplot(grid[3])
-    ax.set_title("(c)  Two 10 m goals", loc="left", fontsize=8)
-    ax.axhline(10, color=".55", linewidth=.8, linestyle=":")
-    for (t, forward), (label, color, style, marker) in zip(traces, [
-            ("01  Completed", "#126673", "-", "o"), ("02  Canceled", "#993e25", "--", "s")]):
-        ax.plot(t, forward, color=color, lw=1.5, ls=style, label=label)
-        ax.plot(t[-1], forward[-1], marker, color=color, ms=4)
-    ax.set(xlim=(-2, 135), ylim=(-.4, 11), xticks=[0, 30, 60, 90, 120], yticks=[0, 5, 10],
-           xlabel="Time after goal acceptance (s)", ylabel="Forward (m)")
-    ax.spines[["top","right"]].set_visible(False)
-    ax.legend(loc="lower right", fontsize=7.5, frameon=False)
+        axis.set_title(title, loc="left", fontsize=9)
     fig.savefig(output, metadata=METADATA)
     plt.close(fig)
 
@@ -123,9 +86,10 @@ def main():
     field = read_runs(session/"field_log.csv")
     model_audit = read_csv(EVIDENCE/"navigation_2026-11-28_29_model_log_audit.csv")
     goals = []
+    baseline_ids = {f"day_light_{i:02d}" for i in range(1, 21)}
     for prior in model_audit:
         trial = prior["trial_id"]
-        if not trial.startswith("day_light_"):
+        if trial not in baseline_ids:
             continue
         row = goal_record(bags/("nav_"+trial), data/"trial_outcomes"/(trial+".json"), prior["loaded_model_dir"])
         if row["bag_start_ns"] != int(prior["bag_start_ns"]) or row["nav2_status"] != prior["nav2_status"]:
@@ -133,20 +97,13 @@ def main():
         goals.append(row)
     if [r["trial_id"] for r in field] != ["hallcheck_20261128_01", "hallcheck_20261128_02"]:
         raise ValueError("expected the two field starts used in the November 30 case study")
-    traces = []
-    for r in field:
-        trial = r["trial_id"]
-        bag = bags/("nav_"+trial)
-        if r["configuration_id"] != "original-openvino-cpu-maskstab-off":
-            raise ValueError(f"{trial}: verify model before rendering")
-        row = goal_record(bag, data/"trial_outcomes"/(trial+".json"), "best_openvino_model")
-        if row["nav2_status"] != r["nav2_status"]:
-            raise ValueError(f"{trial}: field sheet and goal client disagree")
-        traces.append(odometry(bag, row))
-        goals.append(row)
+    if {row["trial_id"] for row in goals} != baseline_ids or len(goals) != 20:
+        raise ValueError("expected 20 distinct baseline daylight runs")
+    if any(row["model_directory"] != "best_openvino_model" for row in goals):
+        raise ValueError("daylight model directory disagrees with the baseline criterion")
     placements = {r["scene_id"]: r for r in read_csv(session/"static_range.csv")}
     photo = bags/placements["hall_range_02"]["bag_id"]
-    plot(photo, traces, JINT/"manuscript/figures/lectern_field.pdf")
+    plot(photo, JINT/"manuscript/figures/lectern_field.pdf")
     (JINT/"manuscript/lectern_range_rows.tex").write_text(range_table(static), encoding="utf-8")
     write_rows(EVIDENCE/"lectern_ranges.csv", static)
     write_rows(EVIDENCE/"lectern_goals.csv", goals)

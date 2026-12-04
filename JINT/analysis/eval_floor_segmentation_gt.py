@@ -9,6 +9,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from recompute_numeric_supplement import floor_segmentation_summary
+
 JINT = Path(__file__).resolve().parents[1]
 ROOT = JINT.parent
 DEFAULT_ANNOTATIONS = JINT / "analysis/floor_gt_labeling/floor_gt_annotations.json"
@@ -101,37 +103,6 @@ def compute_binary_metrics(pred: np.ndarray, gt: np.ndarray) -> dict[str, float]
     }
 
 
-def summarize_group(rows: list[dict], prefix: str) -> dict[str, float]:
-    """Compute macro mean/std/median/IQR and pooled micro IoU/P/R for a cohort or all frames."""
-    vals_iou = np.array([r[f"{prefix}_iou"] for r in rows], dtype=float)
-    vals_p = np.array([r[f"{prefix}_precision"] for r in rows], dtype=float)
-    vals_r = np.array([r[f"{prefix}_recall"] for r in rows], dtype=float)
-
-    tp_sum = sum(int(r[f"{prefix}_tp"]) for r in rows)
-    fp_sum = sum(int(r[f"{prefix}_fp"]) for r in rows)
-    fn_sum = sum(int(r[f"{prefix}_fn"]) for r in rows)
-    micro_iou = tp_sum / (tp_sum + fp_sum + fn_sum) if (tp_sum + fp_sum + fn_sum) > 0 else 1.0
-    micro_p = tp_sum / (tp_sum + fp_sum) if (tp_sum + fp_sum) > 0 else 0.0
-    micro_r = tp_sum / (tp_sum + fn_sum) if (tp_sum + fn_sum) > 0 else 0.0
-
-    def iqr(arr: np.ndarray) -> float:
-        return float(np.percentile(arr, 75) - np.percentile(arr, 25))
-
-    return {
-        f"{prefix}_iou_mean": round(float(vals_iou.mean()), 4),
-        f"{prefix}_iou_std": round(float(vals_iou.std(ddof=1)) if len(vals_iou) > 1 else 0.0, 4),
-        f"{prefix}_iou_median": round(float(np.median(vals_iou)), 4),
-        f"{prefix}_iou_iqr": round(iqr(vals_iou), 4),
-        f"{prefix}_precision_mean": round(float(vals_p.mean()), 4),
-        f"{prefix}_precision_std": round(float(vals_p.std(ddof=1)) if len(vals_p) > 1 else 0.0, 4),
-        f"{prefix}_recall_mean": round(float(vals_r.mean()), 4),
-        f"{prefix}_recall_std": round(float(vals_r.std(ddof=1)) if len(vals_r) > 1 else 0.0, 4),
-        f"{prefix}_micro_iou": round(float(micro_iou), 4),
-        f"{prefix}_micro_precision": round(float(micro_p), 4),
-        f"{prefix}_micro_recall": round(float(micro_r), 4),
-    }
-
-
 def run_self_test() -> None:
     """Verify polygon rasterization and metric calculations on a synthetic square without modifying files."""
     poly = [[[100.0, 128.0], [300.0, 128.0], [300.0, 256.0], [100.0, 256.0]]]
@@ -184,6 +155,8 @@ def main() -> None:
     for row in manifest_rows:
         sid = row["sample_id"]
         ann = ann_by_id[sid]
+        if any(str(ann[k]) != str(row[k]) for k in ("bag_name", "frame_index", "file")):
+            raise ValueError(f"{sid}: polygon source disagrees with RGB manifest")
         bgr = cv2.imread(str(args.images_root / row["file"]), cv2.IMREAD_COLOR)
         if bgr is None:
             raise FileNotFoundError(args.images_root / row["file"])
@@ -215,20 +188,7 @@ def main() -> None:
                 rec[f"{prefix}_{k}"] = round(v, 4) if isinstance(v, float) else v
         frame_results.append(rec)
 
-    cohorts = []
-    seen = set()
-    for r in frame_results:
-        if r["cohort_id"] not in seen:
-            seen.add(r["cohort_id"])
-            cohorts.append(r["cohort_id"])
-
-    summary_rows = []
-    for cid in cohorts + ["ALL"]:
-        subset = frame_results if cid == "ALL" else [r for r in frame_results if r["cohort_id"] == cid]
-        srow = {"cohort_id": cid, "n_frames": len(subset)}
-        srow.update(summarize_group(subset, "raw_full"))
-        srow.update(summarize_group(subset, "deployed_band"))
-        summary_rows.append(srow)
+    summary_rows = floor_segmentation_summary(frame_results)
 
     args.out_frames.parent.mkdir(parents=True, exist_ok=True)
     with args.out_frames.open("w", encoding="utf-8", newline="") as f:
