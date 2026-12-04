@@ -293,15 +293,14 @@ def navigation_panel(figure, grid, path, odom, transform, endpoint):
 
 
 def platform_photo(figure):
-    photo = (Path(__file__).resolve().parents[1] / "planning/field/photos/2026-11-30_palgakjeong_static_range_setup.jpg")
+    photo = Path(__file__).resolve().parents[1] / "planning/field/photos/omo_r1_platform.jpg"
     with PILImage.open(photo) as source:
-        archived = ImageOps.exif_transpose(source).convert("RGB")
-    if archived.size != (4284, 5712):
-        raise ValueError("unexpected November 30 setup photograph")
-    crop = archived.crop((2310, 3350, 4284, 5570))
-    shadow_lift = [round(255 * (level / 255) ** .75) for level in range(256)]
+        upright = ImageOps.exif_transpose(source).convert("RGB")
+    w, h = upright.size
+    crop = upright.crop((round(w * 133 / 1500), round(h * 93 / 2000),
+                         round(w * 1440 / 1500), round(h * 1980 / 2000)))
     ax = figure.add_axes((.807, .010, .175, .192))
-    ax.imshow(crop.point(shadow_lift * 3))
+    ax.imshow(crop)
     ax.set_axis_off()
 
 
