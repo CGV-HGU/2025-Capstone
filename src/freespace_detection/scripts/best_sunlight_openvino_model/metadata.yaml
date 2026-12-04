@@ -11,8 +11,8 @@ imgsz:
 - 256
 - 320
 names:
-  0: person
-  1: floor
+  0: floor
+  1: unused
 args:
   data: null
   batch: 1

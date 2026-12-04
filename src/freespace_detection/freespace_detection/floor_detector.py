@@ -49,8 +49,7 @@ class RoiChecker(Node):
         )
 
         # YOLO Confidence & 클래스 파라미터
-        # NOTE: best.pt / best_openvino_model 메타데이터(names={0:'person', 1:'floor'})와 달리
-        # 실제 학습된 바닥 폴리곤 라벨은 cls=0으로 예측됨(cls=1 미검출).
+        # 모델 메타데이터 names={0:'floor', 1:'unused'}; 바닥 폴리곤 라벨은 cls=0으로 예측됨(cls=1 미사용).
         self.declare_parameter('conf_threshold', 0.15)
         self.conf_threshold = self.get_parameter('conf_threshold').get_parameter_value().double_value
         self.declare_parameter('floor_class_id', 0)
