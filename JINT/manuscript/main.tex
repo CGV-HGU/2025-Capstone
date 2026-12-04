@@ -93,7 +93,7 @@ Earlier monocular virtual-scan studies showed corridor following and heuristic o
 
 Expanding upon \cite{lee2026iccas}, this paper contributes three findings grounded in deployed robot recordings and matched CPU benchmarks:
 \begin{enumerate}
-\item \textbf{Geometric bounds and class-output verification:} We formalize the $320\times256$ ground-plane lookup table over a $2.18$--$5.00\m$ centerline band ($\pm31.5^\circ$), quantify mounting height and pitch sensitivity alongside DWB stopping margins, and verify floor-mask consistency on channel~0 across all six RGB cohorts.
+\item \textbf{Geometric formulation and field segmentation accuracy:} We formalize the $320\times256$ ground-plane lookup table over a $2.18$--$5.00\m$ centerline band ($\pm31.5^\circ$), quantify mounting height and pitch sensitivity alongside DWB stopping margins, and benchmark lightweight monocular floor segmentation across six field environments (mean IoU $0.881$, median $0.959$ over 36 human-verified frames).
 \item \textbf{CPU efficiency, memory footprint, and range-gated filtering:} Under identical onboard CPU conditions with 141-channel projection, we compare V-LiDAR against relative and metric MDE baselines (latency, model size, memory, and 4-thread CPU time). We also show in paired replays that gating raw ranges to $0.1$--$10\m$ before EMA filtering removes far-field carryover delays.
 \item \textbf{Real-world performance versus failure mechanisms:} By separating obstacle passage, Nav2 completion, and surveyed physical arrival across halls, bridges, and corridors, we trace floor masks into costmap cells and isolate horizontal field-of-view (FOV) exit, blind-zone clipping, and odometry stalls.
 \end{enumerate}
@@ -113,7 +113,7 @@ Choi et al.\ fused camera detections with 2D LiDAR in the Nav2 obstacle layer \c
 
 \section{System and method}\label{sec:method}
 
-\subsection{Floor segmentation and class-mapping verification}\label{sec:floor-segmentation}
+\subsection{Floor segmentation and obstacle-edge extraction}\label{sec:floor-segmentation}
 
 The OMO-R1 robot mounts a fixed forward RGB camera and an onboard Intel Core Ultra~7 155H CPU (32~GB RAM). The detector resizes each image to $320\times256$ and runs a YOLO11n-seg model \cite{ultralytics834} at confidence threshold $0.15$ (Fig.~\ref{fig:pipeline}). Instance masks with at least 50 pixels in the lower scan band ($y \ge 120$) are combined by bitwise union and smoothed with two passes of $7\times7$ rectangular closing. In each image column, the lowest non-floor pixel inside $y \ge 120$ maps to its angular scan bin, keeping the shortest finite distance per bin.
 
@@ -124,7 +124,7 @@ The OMO-R1 robot mounts a fixed forward RGB camera and an onboard Intel Core Ult
   \label{fig:pipeline}
 \end{figure}
 
-The deployed runtime sets \texttt{floor\_class\_id=0} to extract floor masks from the OpenVINO FP16 model (converted from \texttt{best.pt}, trained October~24, 2024 for 100 epochs at $320\times320$ and exported at $256\times320$). Because legacy YAML metadata inside \texttt{best.pt} carried inverted label strings (\{\texttt{0:\,person, 1:\,floor}\}), we verified both the PyTorch and OpenVINO models on 300 frames across all six retained RGB cohorts (\texttt{DS-C1}, \texttt{DS-B2}, \texttt{DS-H2}, \texttt{DS-H3}, \texttt{DS-P1}, and \texttt{DS-M1}). Channel~0 detected floor polygons inside $y \ge 120$ in all 300/300 sampled frames, whereas channel~1 fired in 0/300 frames. In separate recorded-bag replays, channel~0 reproduced archived \texttt{/scan} outputs within $0.1\text{ mm}$ across 1,055/1,057 frames (Setup~1) and 390/423 frames (Bridge~02) in \texttt{DS-P1} (Online Resource~2). Note that column-wise lowest non-floor selection (\texttt{max\_y}) skips holes larger than the $7\times7$ closing kernel and pins ranges to the bottom-row blind limit ($2.18\m$) if close obstacles occlude the entire column. On the original training split, epoch-100 validation reached precision $0.805$, recall $0.761$, $\text{mAP}_{50}=0.802$, and $\text{mAP}_{50\text{--}95}=0.562$; because original split files are absent locally (the source dataset lists one floor class \cite{floorproject}), we complement those figures with human-verified field ground truth below.
+The deployed runtime exports OpenVINO FP16 inference ($256\times320$) from a 100-epoch YOLO11n-seg checkpoint (epoch-100 validation: precision $0.805$, recall $0.761$, $\text{mAP}_{50}=0.802$, $\text{mAP}_{50\text{--}95}=0.562$; source floor dataset \cite{floorproject}). Because legacy checkpoint metadata carried swapped label names (\{\texttt{0:\,person, 1:\,floor}\}) and original training splits were not archived, we verified deployed channel~0 directly on field recordings: it detected floor inside $y \ge 120$ in 300/300 sampled frames across all six RGB cohorts (\texttt{DS-C1}, \texttt{DS-B2}, \texttt{DS-H2}, \texttt{DS-H3}, \texttt{DS-P1}, and \texttt{DS-M1}; 0/300 on channel~1) and reproduced archived \texttt{/scan} outputs within $0.1\text{ mm}$ in \texttt{DS-P1} replays (1,055/1,057 Setup~1 and 390/423 Bridge~02 frames; Online Resource~2). Column-wise lowest non-floor pixel selection skips holes wider than the $7\times7$ closing kernel and saturates at $2.18\m$ when close obstacles occlude an entire column; pixel-level field accuracy is evaluated below on human-verified ground truth.
 \pending{R3}{Recover the original dataset version, annotation procedure, label map, and split counts.}
 
 \subsection{Calibrated planar projection, pose sensitivity, and visibility}\label{sec:projection}
@@ -170,7 +170,7 @@ $\Delta\gamma=+2.0^\circ$ & $+0.267$ & $+0.373$ & $+0.656$ & $+1.041$ & $+0.353$
 
 \subsection{Temporal filtering, Nav2 integration, and stopping margins}\label{sec:deployed-setup}
 
-Before publishing \texttt{/scan}, each angular bin passes a two-frame confirmation/clearing gate and an EMA filter ($\alpha=0.6$). However, the deployed node checks only finiteness rather than \texttt{LaserScan} bounds ($0.1$--$10\m$) and outputs unclipped EMA values. As a result, distant floor detections ($>10\m$) enter the filter state and delay later close-range readings. In the TF tree, \texttt{lidar\_link} sits at $(-0.55,0,0)\m$ and \texttt{camera\_link} at $(-0.50,0,0.20)\m$ relative to \texttt{base\_link}; physical axle-to-lens survey offsets were not measured.
+Before publishing \texttt{/scan}, each angular bin passes a two-frame confirmation/clearing gate and an EMA filter ($\alpha=0.6$). However, the deployed node checks only finiteness rather than \texttt{LaserScan} bounds ($0.1$--$10\m$) and outputs unclipped EMA values. As a result, distant floor detections ($>10\m$) enter the filter state and delay later close-range readings. In the kinematic transform tree, the virtual scan frame sits at $(-0.55,0,0)\m$ and the camera optical mount at $(-0.50,0,0.20)\m$ relative to the robot base origin (nominal CAD mounting offsets were used rather than physical axle-to-lens surveying).
 
 Nav2 plans paths using NavFn A* and a DWB local controller \cite{fox1997dynamic} over a $7\times7\m$ rolling costmap ($0.10\m$/cell). It marks obstacles out to $5.0\m$ and ray-clears free space between $2.18$ and $6.0\m$ (inflation radius $0.75\m$ in nominal runs; $0.65\m$ in early \texttt{DS-B2} setup). Because no visual SLAM runs online, a TF bridge publishes identity \texttt{map}-to-\texttt{odom} transforms, and the wheel driver halts odometry integration $0.25\text{ s}$ after stale feedback unless nonzero velocity commands keep arriving.
 
@@ -180,25 +180,25 @@ A $2.82\m$ forward sensing band lies between the $2.18\m$ blind limit and the $5
 
 \subsection{Dataset cohorts and outcome metrics}\label{sec:cohorts}
 
-Table~\ref{tab:cohort-overview} defines compact cohort IDs and recording dates across all test sessions (Fig.~\ref{fig:site-views}). Formal outcome counts cover 57 runs across \texttt{DS-H1}, \texttt{DS-B1}, and \texttt{DS-C1}, while the 60-bag scan range study combines \texttt{DS-C1}, \texttt{DS-B2}, \texttt{DS-H2}, and the two active starts in \texttt{DS-H3}. Setup and pilot clips (\texttt{DS-P0}, \texttt{DS-P1}), stationary-box clips (\texttt{DS-M1}), and four static lectern placements in \texttt{DS-H3} isolate filter replay, CPU efficiency, and precision tests. Throughout this paper, datasets are cited by cohort ID.
+Table~\ref{tab:cohort-overview} organizes all evaluation cohorts by environment type, recording size, and study role (Fig.~\ref{fig:site-views}). Formal Nav2 outcome evaluation covers 57 runs across \texttt{DS-H1}, \texttt{DS-B1}, and \texttt{DS-C1}, while the 60-run scan range analysis combines \texttt{DS-C1}, \texttt{DS-B2}, \texttt{DS-H2}, and the two active starts in \texttt{DS-H3}. Short clips (\texttt{DS-P0}, \texttt{DS-P1}), object-approach clips (\texttt{DS-M1}), and four static lectern placements in \texttt{DS-H3} isolate filter replay, CPU benchmarking, and static precision tests. Throughout this paper, datasets are cited by cohort ID.
 
 \begin{table}[htbp]
-\caption{Evaluated dataset cohorts, capture dates, study membership, recorded topics, and primary roles. Cohort \texttt{DS-C1} appears in both the 57-run and 60-bag sets; \texttt{DS-H3} comprises 2 active + 4 static lectern bags, and \texttt{DS-P1} comprises 5 bridge + 2 setup clips.}\label{tab:cohort-overview}
+\caption{Evaluated dataset cohorts by environment type, size, recorded signals, and evaluation role. Cohort \texttt{DS-C1} contributes to both navigation outcomes and range distribution; \texttt{DS-H3} comprises 2 active obstacle starts and 4 static lectern placements, and \texttt{DS-P1} comprises 5 bridge and 2 setup clips.}\label{tab:cohort-overview}
 \centering\scriptsize
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{@{}llrl p{.19\linewidth} p{.22\linewidth}@{}}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llrll@{}}
 \toprule
-Cohort ID & Dates & Bags & Set & Signals recorded & Primary role \\
+Cohort ID & Environment & Runs & Signals recorded & Evaluation role \\
 \midrule
-\texttt{DS-H1} & Sep.~21 & 20 & 57-run & \texttt{/scan}, \texttt{/odom} & Hall paths, 60~s Nav2 \\
-\texttt{DS-B1} & Nov.~27 & 20 & 57-run & RGB, \texttt{/scan}, \texttt{/odom}, map & Cart/bin passage, odom \\
-\texttt{DS-C1} & Nov.~27 & 17 & 57 \& 60 & RGB, \texttt{/scan}, \texttt{/odom}, map & Corridor clears, stalls \\
-\texttt{DS-B2} & Nov.~28--29 & 20 & 60-bag & RGB, \texttt{/scan}, \texttt{/odom}, map & Bridge passage, 2 contacts \\
-\texttt{DS-H2} & Nov.~29 & 21 & 60-bag & RGB, \texttt{/scan}, \texttt{/odom}, map & Daylight hall ranges \\
-\texttt{DS-H3} & Nov.~30 & 2+4 & 60 + stat. & RGB, \texttt{/scan}, \texttt{/odom}, tape & Lectern IQR \& 2 starts \\
-\texttt{DS-P1} & Nov.~26 & 5+2 & Cad./filt. & RGB, \texttt{/scan}, \texttt{/odom} & Cadence, replay, 5~m gate \\
-\texttt{DS-M1} & Oct.~2 & 2 & MDE/CPU & RGB, \texttt{/odom} & CPU timing, box cue \\
-\texttt{DS-P0} & Nov.~26 & 1 & Precheck & RGB, \texttt{/scan} & Static filter bypass check \\
+\texttt{DS-H1} & Hall & 20 & \texttt{/scan}, \texttt{/odom} & Navigation paths (60~s limit) \\
+\texttt{DS-B1} & Bridge & 20 & RGB, \texttt{/scan}, \texttt{/odom}, map & Cart/bin nav.\ \& odom.\ audit \\
+\texttt{DS-C1} & Corridor & 17 & RGB, \texttt{/scan}, \texttt{/odom}, map & Nav.\ outcomes \& range dist. \\
+\texttt{DS-B2} & Bridge & 20 & RGB, \texttt{/scan}, \texttt{/odom}, map & Bin passage, range \& contacts \\
+\texttt{DS-H2} & Hall (day.) & 21 & RGB, \texttt{/scan}, \texttt{/odom}, map & Daylight nav.\ \& range dist. \\
+\texttt{DS-H3} & Hall (obs.) & 2+4 & RGB, \texttt{/scan}, \texttt{/odom}, tape & Obstacle runs (2) \& static (4) \\
+\texttt{DS-P1} & Bridge/hall & 7 & RGB, \texttt{/scan}, \texttt{/odom} & Cadence, replay \& 5~m gate \\
+\texttt{DS-M1} & Hall & 2 & RGB, \texttt{/odom} & CPU timing, cues \& glare \\
+\texttt{DS-P0} & Bridge & 1 & RGB, \texttt{/scan} & Static filter bypass check \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -223,8 +223,8 @@ To measure field accuracy without self-labeling, we sampled 36 midpoint frames a
 \paragraph{Filter replay and 60-bag field analysis.}
 We replayed the deployed filter ($\alpha=0.6$, two-frame gate) against filter bypass on identical projected arrays from \texttt{DS-P0}, a reflective hall clip (\texttt{DS-M1}), and two moving clips in \texttt{DS-P1} (12 settings across $1$--$3$ confirmation frames and $\alpha \in \{0.3,0.6,0.8,1.0\}$). Pre-filter gating ($0.1$--$10\m$ masking before EMA) was evaluated on the same arrays over $0.1$--$10\m$ and $0.1$--$5\m$ Nav2 episodes, plus goal-active checks in \texttt{DS-B2} run~14 and \texttt{DS-C1} run~20 (Online Resource~2). Across all 60 follow-up bags, we measured scan range shares ($\le 5\m$, $(5,10]\m$, $>10\m$), \texttt{map}-to-\texttt{odom} drift, costmap clears, Lucas--Kanade optical-flow consistency \cite{lucas1981iterative}, and pre-stop visibility in the two \texttt{DS-B2} contact runs.
 
-\paragraph{Analysis tooling and operator labels.}
-Analysis scripts and checks were prepared with AI-assisted coding tools; the authors verified all code, raw logs, and reported numbers. The human operator supplied the bridge passage labels for \texttt{DS-B2} and field notes for \texttt{DS-H3} (Online Resource~2).
+\paragraph{Operator labels.}
+An independent human operator supplied the bridge passage labels for \texttt{DS-B2} and field observations for \texttt{DS-H3} (Online Resource~2).
 
 \section{Results}\label{sec:results}
 
@@ -305,25 +305,7 @@ DA-V2 Met.\ ($518{\times}686$) & OV & 0.0195\% & 475.11 & 489.30 & 478.08 & 492.
 
 \subsection{Scan cadence, temporal filtering, and pre-filter range screening}\label{sec:filter-results}\label{sec:bag-range-audit}
 
-Across the seven \texttt{DS-P1} clips (Table~\ref{tab:recorder-timing}), RGB streamed at $18.16$--$30.00\text{ Hz}$ while \texttt{/scan} updated at $6.72$--$8.50\text{ Hz}$ (median gap $\approx 132\text{ ms}$; p95 $136\text{ ms}$ in six runs and $300\text{ ms}$ in Bridge~03; Online Resource~2).
-
-\begin{table}[htbp]
-\caption{Runtime virtual scan cadence and timestamp matches across \texttt{DS-P1}. Scan-first pairs reflect ROS topic recorder arrival order differences.}\label{tab:recorder-timing}
-\centering\small
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Pilot & Rate (Hz) & Gap p95 (ms) & Matched / scan & Scan-first pairs \\
-\midrule
-Setup 1 & 8.47 & 136 & 1,066 / 1,066 & 0 \\
-Setup 2 & 8.45 & 136 & 775 / 787 & 0 \\
-Bridge 01 & 8.45 & 136 & 717 / 717 & 0 \\
-Bridge 02 & 8.02 & 136 & 432 / 459 & 30 \\
-Bridge 03 & 6.72 & 300 & 314 / 472 & 289 \\
-Bridge 04 & 8.44 & 136 & 804 / 810 & 0 \\
-Bridge 05 & 8.50 & 136 & 724 / 737 & 0 \\
-\bottomrule
-\end{tabular}
-\end{table}
+Across the seven \texttt{DS-P1} clips, RGB streamed at $18.16$--$30.00\text{ Hz}$ while \texttt{/scan} updated at $6.72$--$8.50\text{ Hz}$ (median gap $\approx 132\text{ ms}$; p95 $136\text{ ms}$ in six runs and $300\text{ ms}$ in one bridge clip; per-clip recorder timing is archived in Online Resource~2).
 
 In paired replay (Table~\ref{tab:filter}), deployed filtering ($\alpha=0.6$, two-frame gate) cut adjacent-frame range steps by $41\%$ and $43\%$ in stationary clips and $26\%$ and $23\%$ in moving runs, while reducing validity transitions by $43\%$ and $41\%$. Roughly half to two-thirds of withheld episodes ($109/228$ and $107/166$) cleared before confirmation, and valid returns entered after median delays of $136$ and $100\text{ ms}$. However, Fig.~\ref{fig:filter-examples}(a) shows a side effect of unclipped inputs: a $327.74\m$ raw return seeded the EMA at $199.78\m$, forcing later $2.33\m$ obstacle returns to take $368\text{ ms}$ to cross $10\m$ and $468\text{ ms}$ to enter the $5\m$ Nav2 band (Online Resource~2 covers all 12 parameter settings).
 
@@ -434,8 +416,8 @@ In the operator-labeled \texttt{DS-B2} bridge cohort (Table~\ref{tab:bridge-subs
 Retained subset & Bin passage & Nav2 completion \\
 \midrule
 All retained runs & 17/20 (85.0\%) & 15/20 (75.0\%) \\
-Excluding runs 18--20 (sunlight source overlap) & 15/17 (88.2\%) & 13/17 (76.5\%) \\
-Original model directory only & 13/15 (86.7\%) & 11/15 (73.3\%) \\
+Excluding fine-tuning overlap (runs 18--20) & 15/17 (88.2\%) & 13/17 (76.5\%) \\
+Baseline model only (excluding fine-tuned runs) & 13/15 (86.7\%) & 11/15 (73.3\%) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -473,7 +455,7 @@ Frame-by-frame inspection isolated three failure mechanisms across trials:
 \section{Discussion}\label{sec:discussion}
 
 \paragraph{Range-gated filtering and blind-zone safety.}
-Two-frame confirmation and EMA smooth jitter at $\sim0.1\text{ s}$ delay, yet unclipped $>10\m$ returns in every bag pulled EMA backward to delay obstacle entry ($368$--$468\text{ ms}$). Pre-filter $0.1$--$10\m$ gating is a simple bounds fix rather than a new algorithm, but it clears that lag without delaying $5\m$ marking (closed-loop gains need paired runs). Ground projection is pitch-sensitive ($+1^\circ$ adds $+0.47\m$ at $5\m$) and misses overhangs; because \texttt{raytrace\_min\_range}$=2.18\m$ blocks close clearing, a short-range ultrasonic fallback below $2.18\m$ is needed.
+Two-frame confirmation and EMA smooth jitter at $\sim0.1\text{ s}$ delay, yet unclipped $>10\m$ returns in every bag pulled EMA backward to delay obstacle entry ($368$--$468\text{ ms}$). Pre-filter $0.1$--$10\m$ gating is a simple bounds fix rather than a new algorithm, but it clears that lag without delaying $5\m$ marking (closed-loop gains need paired runs). Ground projection is pitch-sensitive ($+1^\circ$ adds $+0.47\m$ at $5\m$) and misses overhangs; because the $2.18\m$ minimum raytrace clearance range blocks close clearing, a short-range ultrasonic fallback below $2.18\m$ is needed.
 
 \paragraph{Compute efficiency, deployment cost, and limits.}
 Under OpenVINO FP16 CPU limits, V-LiDAR runs $1.8\times$--$34\times$ faster than dense MDE with $5.5\times$--$8.2\times$ smaller models and up to $300\text{ MB}$ less RAM, trading sensor hardware cost for dataset upkeep, retraining, and calibration. Nominal TF offsets ($0.51$--$0.55\m$) and odometry stalls motivate lens surveying and wheel-joint logging. Separating passage, Nav2 completion, and surveyed arrival \cite{anderson2018evaluation} prevents timeouts from hiding contact; metric target error (MAE/RMSE) and closed-loop LiDAR/MDE comparisons remain future work.
@@ -484,7 +466,7 @@ Under OpenVINO FP16 CPU limits, V-LiDAR runs $1.8\times$--$34\times$ faster than
 V-LiDAR turns monocular floor segmentation into planar Nav2 scans in $14.22\text{ ms}$ on an onboard CPU ($7.86\text{ ms}$ at 4 threads), cutting 4-thread compute $2.7\times$--$67\times$ over dense MDE while reaching $0.881$ mean IoU ($0.959$ median) across 36 verified frames. Pre-filter $0.1$--$10\m$ gating removes far-field EMA lag without slowing $5\m$ marking, while stops followed FOV exit or bottom-row clipping inside $2.18\m$. Pairing gated filtering with short-range proximity sensing and conducting surveyed metric and closed-loop baseline trials remain future work.
 
 \bmhead{Supplementary information}
-Online Resource~1 (\texttt{ESM\_1.pdf}) gives scenes, CPU CDFs (Fig.~S2), hall paths (Figs.~S3, S10), pilots (Figs.~S4--S9), and \texttt{DS-H3} runs (Fig.~S11). Online Resource~2 (\texttt{ESM\_2.zip}) archives CSV/NPZ data, \texttt{recompute\_numeric\_supplement.py}, pose audits, 4-thread resource logs, 300-frame class checks, and 36-frame floor GT tables.
+Online Resource~1 (\texttt{ESM\_1.pdf}) gives scenes, CPU CDFs (Fig.~S2), hall paths (Figs.~S3, S10), pilots (Figs.~S4--S9), and \texttt{DS-H3} runs (Fig.~S11). Online Resource~2 (\texttt{ESM\_2.zip}) archives CSV/NPZ data, the supplementary reproduction script, pose audits, 4-thread resource logs, 300-frame class checks, and 36-frame floor GT tables.
 
 \section*{Statements and Declarations}
 \label{sec:declarations}
@@ -496,6 +478,8 @@ Online Resource~1 (\texttt{ESM\_1.pdf}) gives scenes, CPU CDFs (Fig.~S2), hall p
 
 \noindent\textbf{Data availability.} Online Resource~2 provides the derived datasets and analysis scripts. \ifdefined\JINTPairedPairs The source archive includes \texttt{paired\_trials.csv}. \fi ROS~2 node source code, deployed model checkpoints, and retained raw rosbags are available from the corresponding author upon reasonable request; original rosbags are absent for the five bridge pilots in \texttt{DS-P1} and 19 of 20 runs in \texttt{DS-B1}, whose extracted CSV/NPZ audits remain preserved.
 \pending{R6}{Confirm the corresponding-author access terms for the underlying recordings before submission.}
+
+\noindent\textbf{Use of AI-assisted tools.} Analysis scripts and verification checks were prepared with AI-assisted coding tools; the authors verified all code, raw logs, and reported numbers.
 
 \noindent\textbf{Author contributions.} All authors contributed equally to this work.
 
