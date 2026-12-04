@@ -1,90 +1,143 @@
-# JINT 초안 7 (`V-lidar초안_7.pdf`) 전수 검수 및 최종 수정 계획 · 2026-12-04
+# JINT 초안 7 (`1b9cad5`) 통합 잔여 수정 및 가독성 개선안 · 2026-12-04
 
-- **작성·최종 검증일**: 2026-12-04 (커밋 `1b9cad5` 반영 후 재검증 완료)
-- **검수 대상**:
-  - [`V-lidar초안_7.pdf`](../V-lidar%EC%B4%88%EC%95%88_7.pdf) (`1b9cad5`, 19쪽 전체 텍스트·주요 페이지 시각 검수)
-  - [`main.tex`](../manuscript/main.tex) (491행), [`references.bib`](../manuscript/references.bib) (24편), [`JINT_draft_source.zip`](../manuscript/JINT_draft_source.zip)
-  - [`ESM_1.pdf`](../analysis/evidence/ESM_1.pdf) (11쪽), [`ESM_2.zip`](../analysis/evidence/ESM_2.zip) (65파일 무결성·원자료 CSV 재계산 대조)
-  - [`cover_letter_draft.md`](submission/cover_letter_draft.md), [`JINT/README.md`](../README.md)
-- **이전 계획과의 관계**: [12월 3일 초안 6 개편 계획](2026-12-03_v6_professor_feedback_revision_plan.md)의 핵심 항목과 이후 초안 7 추가 보완(`b7f34ab`, `1b9cad5`)까지 반영된 상태를 기준으로, **해결 확인 항목**과 **커밋 `1b9cad5`에도 아직 남아 있거나 새로 발견된 수정 사항**을 분리 정리한다.
+- **기준 커밋**: `1b9cad5` ([`main.tex`](../manuscript/main.tex) 491행, [`V-lidar초안_7.pdf`](../V-lidar%EC%B4%88%EC%95%88_7.pdf) 19쪽)
+- **문서 목적**: 기존 초안 4·초안 6 감사 문서의 미반영 잔여 항목과 초안 7(`1b9cad5`) 신규 발견 항목을 **단일 교차검증 목록**으로 통합 정리한다. 이미 반영 완료된 항목은 제외했다.
 
 ---
 
-## 1. `V-lidar초안_7.pdf` (`0e0467d` → `1b9cad5`) 검수 통과 · 해결 확인 항목
+## 1. 🔴 필수 수정 — 내용·사실관계·신뢰성·문맥 오류 (3건)
 
-- ✅ **신규 실증 데이터 2종 및 원자료 무결성**:
-  - 36프레임 인간 검수 바닥 분할 GT (`Table 3`, scan-band Mean IoU `0.881`, Median `0.959`, Precision `0.929`, Recall `0.921`) — `floor_segmentation_gt_frames.csv` 원시 픽셀(`TP/(TP+FP+FN)`) 재계산 대조 완료 (`DS-P1` Median `0.956494` → `0.956` 정확; 단 `DS-B2` Mean `0.892508` 이중 반올림 0.001건은 §2.3에 별도 기재).
-  - 4스레드 OpenVINO 리소스·메모리 벤치마크 (`Table 5`, `5.86 MB` IR, `639.01 MB` RSS, 기본 OpenVINO `1.8×–34×` 및 4스레드 `2.8×–58×` 지연·`2.7×–67×` CPU 연산 절감) — `bench_jint_cpu_openvino_resources.csv`·`e2e.csv` 전수 일치.
-  - `ESM_2.zip` 65파일 CRC 오류 `0`건, `JINT_draft_source.zip`은 `main.tex`에서 내부 `%<*authorreview>`·`\pending`만 정확히 제거되고 `references.bib` 바이트 일치.
-- ✅ **`b7f34ab`..`1b9cad5`에서 추가 해결된 항목**:
-  - **`Ref [1]` (`macenski_2022_robot`) 잘림 해소**: [`references.bib` L6](../manuscript/references.bib#L6)을 `number = {66, eabm6074}`로 수정하여 `V-lidar초안_7.pdf` p.17에 `Sci. Robot. 7(66, eabm6074) (2022)`로 정상 출력됨(시각 검수 확인).
-  - **`Table 2` `Dates` 열 복원**: `ID | Dates | Env. | Runs | Signals | Evaluation role` 6열로 복원(`Sep. 21`–`Nov. 30`), p.6 마진 내 수납 확인.
-  - **해상도 표기 `$W\times H$` 전면 통일**: `main.tex` 전역(`L127`, `L218`, `Table 3`, `Table 5`)을 `$320\times256$`, `$256\times192$`, `$686\times518$`으로 통일(잔존 `H×W` 표기 `0`건).
-  - **`DS-P0` 및 6개 다중 클립 RGB 코호트 표현 일치**: Abstract, `§3.1`, `§4.2`, `§5.1`, `Table 3`, [`cover_letter_draft.md`](submission/cover_letter_draft.md) 전반에서 `six retained multi-clip RGB cohorts`로 통일(`DS-P0` 단일 정지 클립·`DS-B1` 원본 bag 누락과 명확히 구분).
-  - **세부 수치·인용 정비**: `§5.2`(`L270`)·`§6`(`L461`)에 4스레드 속도·연산 배수 병기, `§5.4`(`L409`)에 `DS-B2` 비통과 3건 내역(`runs 04, 19` 접촉 + `run 16` 비접촉 유턴 `47.7 s`) 명시, `§5.5`(`L451`) `Online Resource 1, Fig. S11` 명시, `§6`(`L464`) CAD 오프셋(`0.50 m camera, 0.55 m virtual scan`)을 `L173`과 일치시킴.
-- ✅ **양식·구조·참조 무결성**:
-  - 표지 `\subtitle` 제거 (p.1), `§6 Discussion` 3소주제 분리 (p.15–16), `Statements and Declarations` (`Use of AI-assisted tools` 포함)를 `References` 앞으로 배치 (p.17).
-  - LaTeX 라벨 40개·참조 21건 중 미해결 `0`건, 참고문헌 24편 전수 인용(미사용·누락 `0`건, `Ref [8]`=`lee2026iccas` 커버레터 일치), `ESM_1.pdf`(11쪽) 제목·저자·`S1`–`S11` 본문 일치, PDF 내 `??` `0`건, `this article` `0`건.
-
----
-
-## 2. 🔴 `1b9cad5` 기준 아직 남아 있거나 새로 발견된 수정 항목 (3건)
-
-### 수정 1. 🔴 [미해결 · 사실관계 정반대] `main.tex` L127 (p.3) — `max_y` 구멍(gap) 동작 설명 오류
-- **발견 위치**: [`main.tex` L127](../manuscript/main.tex#L127) (`V-lidar초안_7.pdf` p.3 하단)
-- **현재 상태 (`1b9cad5`)**: `b7f34ab`에서 L127 앞부분의 해상도(`$320\times256$, $W\times H$`)와 코호트 문구는 수정됐으나, 마지막 문장은 그대로 남아 있다.
+### 1-1. [`main.tex` L127](../manuscript/main.tex#L127) (p.3 `§3.1`) — `max_y` 구멍(gap) 동작 설명 정반대 오류
+- **현재 문장**:
   > `Column-wise selection of the lowest non-floor pixel skips gaps wider than the $7\times7$ closing kernel and saturates at the $2.18\m$ blind limit when close obstacles fill an entire column; pixel-level accuracy is evaluated below against human-verified ground truth.`
-- **문제 원인**: 실제 코드(`obs_rows = np.where(sub_mask == 0, row_indices, -1); max_y = obs_rows.max(axis=0)`)와 **180도 정반대**이다.
+- **문제 원인**: 실제 코드(`obs_rows = np.where(sub_mask == 0, row_indices, -1); max_y = obs_rows.max(axis=0)`)와 **180도 정반대**다.
   - `7×7` morphological closing이 메워(무시해) 주는 것은 커널보다 **작은** 구멍이다.
   - 커널보다 **큰(`wider`)** 반사·그림자 구멍(`mask == 0`)은 closing을 통과해 살아남으므로, `max_y`가 건너뛰는(`skips`) 것이 아니라 **오히려 근거리 유령 장애물로 잘못 선택**한다.
-- **권장 수정안**:
+- **수정안**:
   ```latex
-  Morphological closing bridges small mask gaps within the $7\times7$ kernel, whereas wider glare or shadow gaps survive and produce spurious near-field returns; close obstacles filling an entire column saturate at the $2.18\m$ blind limit. Pixel-level accuracy is evaluated below against human-verified ground truth.
+  Morphological closing bridges small mask gaps within the $7\times7$ kernel, whereas wider glare or shadow gaps survive and create spurious near-field returns. Close obstacles filling an entire column saturate at the $2.18\m$ blind limit, and pixel-level accuracy is evaluated below against human-verified ground truth.
   ```
 
 ---
 
-### 수정 2. 🟠 [부분 잔존 · 문장 주어 엉킴] `main.tex` L464 (p.16 §6 `Limitations and future work`)
-- **발견 위치**: [`main.tex` L464](../manuscript/main.tex#L464) (`V-lidar초안_7.pdf` p.16)
-- **현재 상태 (`1b9cad5`)**: `b7f34ab`에서 문구를 압축했으나 주어가 여전히 엉켜 있다.
+### 1-2. [`main.tex` L464](../manuscript/main.tex#L464) (p.16 `§6 Limitations`) — `[21]` 문맥 주어 엉킴
+- **현재 문장**:
   > `Second, although the 36-frame audit measures segmentation accuracy and separates Nav2 outcomes \cite{anderson2018evaluation}, elevated casters left lectern floor-contact alignment unverified and hall run~02 contact status unknown.`
-- **문제 원인**: `the 36-frame audit`이 여전히 `separates Nav2 outcomes \cite{anderson2018evaluation}`의 주어로 걸려 있다. 36프레임 바닥 분할 감사가 Nav2 결과를 분리하는 것이 아니라, 현장 주행 평가 기준(`§4.1`)이 obstacle passage / Nav2 completion / surveyed arrival을 분리하는 것이다(`[21]`).
-- **권장 수정안**:
+- **문제 원인**: `the 36-frame audit`이 `separates Nav2 outcomes \cite{anderson2018evaluation}`의 주어로 걸려 있다. 36프레임 바닥 분할 감사가 Nav2 결과를 분리하는 것이 아니라, 현장 주행 평가 기준(`§4.1`)이 obstacle passage / Nav2 completion / surveyed arrival을 분리하는 것이다(`[21]`).
+- **수정안**:
   ```latex
   Second, while we separate obstacle passage, Nav2 completion, and surveyed arrival \cite{anderson2018evaluation} alongside the 36-frame segmentation audit, elevated casters left lectern floor-contact alignment unverified and hall run~02 contact status unknown.
   ```
 
 ---
 
-### 수정 3. 🟡 [신규 발견 · 0.001 이중 반올림 오차] `main.tex` L249 (`Table 3`, p.9) — `DS-B2` Scan-band Mean IoU
-- **발견 위치**: [`main.tex` L249](../manuscript/main.tex#L249) (`Table 3`, `DS-B2 (Bridge)` 행 `Deployed scan band IoU Mean`)
-- **현재 표기 vs 원자료 재계산**:
-  - 현재 `Table 3`: **`0.892`**
-  - [`floor_segmentation_gt_frames.csv`](../analysis/evidence/floor_segmentation_gt_frames.csv) 원시 픽셀 합(`TP/(TP+FP+FN)`) 기준 6프레임 평균: **`0.892508`** (`> 0.8925`이므로 사사오입·짝수반올림 모두 **`0.893`**)
-- **원인**: [`floor_segmentation_gt_summary.csv`](../analysis/evidence/floor_segmentation_gt_summary.csv)에 소수 넷째 자리 `0.8925`로 1차 반올림 저장된 값을 다시 `:.3f`(round-half-to-even)로 2차 반올림해 `0.892`가 출력된 미세 오차다. (반면 `DS-P1` Median은 원시 픽셀 기준 `0.956494`이므로 `0.956`이 정확하다.)
-- **권장 수정안**: `L249` `DS-B2` Deployed scan band IoU Mean을 `0.892` → **`0.893`**으로 수정(필수 수정 1·2 반영 시 함께 교정).
+### 1-3. [`main.tex` L127](../manuscript/main.tex#L127) & [`metadata.yaml`](../../src/freespace_detection/scripts/best_openvino_model/metadata.yaml) — Segmentation Class 오표기(`{0: person, 1: floor}`) 아티팩트 교정 및 본문 노출 여부 (교수님 12/3 직접 지적)
+- **현재 상태**:
+  - 저장소 배포 아티팩트 [`src/freespace_detection/scripts/best.pt`](../../src/freespace_detection/scripts/best.pt) 및 [`best_openvino_model/metadata.yaml`](../../src/freespace_detection/scripts/best_openvino_model/metadata.yaml#L14-L16)에 여전히 `names: {0: person, 1: floor}`가 남아 있다.
+  - 본문 [`main.tex` L127](../manuscript/main.tex#L127)에도 `Because legacy checkpoint metadata carried swapped class names (\{\texttt{0:\,person, 1:\,floor}\}) and raw splits were unarchived, we verified output channel~0...`처럼 내부 디버깅 고백이 그대로 노출되어 있다.
+- **교차검증 및 조치안**:
+  - **방안 A (교수님 피드백 정면 해결 권장)**: NUC에서 신경망 가중치는 유지한 채 `best.pt`/`metadata.yaml`의 오기입 `names` 딕셔너리만 `0: floor`로 교정(재내보내기 후 기존 `/scan` `0.0 mm` 재현 재확인)하고, `main.tex` L127에서는 `{0: person, 1: floor}` 언급을 제거한 뒤 *"output channel 0 detects traversable floor in 300/300 sampled frames and reproduces archived `/scan` within 0.1 mm"* 형태로 깔끔하게 서술한다.
+  - **방안 B (기존 아티팩트 유지 시)**: 아티팩트를 그대로 두고 현재 `L127`의 투명 공개 서술을 유지할지 교수님께 최종 확인받는다.
 
 ---
 
-## 3. 🟡 제출 직전 확인 · 선택 보강 항목 (4건)
+## 2. 🟠 수치 정합성 수정 (1건)
 
-1. **Table 2 (p.6) 열 간격 미세 여백 (선택)**: `Dates` 열 복원 과정에서 `\setlength{\tabcolsep}{1.8pt}`로 줄어 `2+4`–`RGB` 및 `tape`–`Runs (2)` 사이 간격이 다소 좁다(`Overfull \hbox = 0`으로 판독엔 지장 없음). 최종 재빌드 시 `2.0pt` 조정 또는 `Evaluation role` 약어 소폭 축약으로 여백을 조금 늘리면 더 깔끔하다.
-2. **TF `z = 0.20 m` vs LUT `1.05 m` 보충 1구절 (`main.tex` L173, 선택)**: `nominal CAD mounting offsets`로 많이 자연스러워졌으나, LUT가 물리 바닥 기준 렌즈 높이 `1.05 m`를 독립 사용한다는 짧은 구절을 덧붙이면 심사위원의 85 cm 차이 질문을 사전에 차단할 수 있다.
-3. **`ESM_1.pdf` 캡션 코호트 ID 병기 (선택)**: `Table 2`에 `Dates`가 복원되어 날짜 매칭은 가능하나, `ESM_1.pdf`의 `S3`·`S4–S9`·`S10`·`S11` 캡션은 `DS-H1`/`DS-P1`/`DS-H3` ID 대신 날짜·환경명만 표기하고 있다. 추후 `ESM_1.pdf` 재빌드 시 코호트 ID를 괄호 병기하면 일관성이 높아진다.
-4. **최종 제출 직전 행정 항목 (필수 절차)**:
-   - `\pending{R3..R7}` 5건 최종 확정 (`R3`는 36프레임 GT로 실질 해소, `R7` ICCAS 서지·`R5`/`R6` 공저자 확인)
-   - `Author contributions` ([`main.tex` L487](../manuscript/main.tex#L487)) CRediT 역할 구체화
-   - [`cover_letter_draft.md`](submission/cover_letter_draft.md) 공저자·교수님 최종 승인(새 논문 제목, 단독 투고 선언, 제어로봇시스템학회지 비중복 확인) 후 `prepare_upload.py --approved-for-submission YYYY-MM-DD` 실행
-   - (시간 여유 시) `Fig. 1(c)` (p.4) 우하단 `OMO-R1` 인셋 사진 교체 및 초음파 근거리 안전 보완 검증 문헌 1편 추가
+### 2-1. [`main.tex` L249](../manuscript/main.tex#L249) (`Table 3`, p.9) — `DS-B2` Scan-band Mean IoU 이중 반올림 오차 (`0.892` → `0.893`)
+- **현재 표기**: `DS-B2 (Bridge)` Deployed scan band IoU Mean = **`0.892`**
+- **원자료 재계산**: [`floor_segmentation_gt_frames.csv`](../analysis/evidence/floor_segmentation_gt_frames.csv)의 원시 픽셀 합(`TP/(TP+FP+FN)`) 기준 6프레임 평균은 **`0.892508`** (`> 0.8925`이므로 사사오입·짝수반올림 모두 **`0.893`**).
+- **원인**: [`floor_segmentation_gt_summary.csv`](../analysis/evidence/floor_segmentation_gt_summary.csv)에 소수 넷째 자리 `0.8925`로 1차 반올림 저장된 값을 다시 `:.3f`(round-half-to-even)로 2차 반올림하며 `0.892`가 출력됨. (참고: `DS-P1` Median은 원시 픽셀 기준 `0.956494`이므로 `0.956`이 정확함.)
+- **수정안**: `L249` `0.892` → **`0.893`**.
 
 ---
 
-## 4. 최종 실행 체크리스트
+## 3. 🟡 가독성 개선 — 초록 간결화 및 과밀 장문 분할 (검증 후 채택, 8건)
 
-- [x] ~~**해결됨 (`b7f34ab`)**: `references.bib` L6 `macenski_2022_robot` `number = {66, eabm6074}` 수정 및 p.17 `[1]` 출력 확인~~
-- [x] ~~**해결됨 (`b7f34ab`..`1b9cad5`)**: `Table 2` `Dates` 열 복원, `$W\times H$` 표기 통일, `DS-P0` / 6개 다중 클립 RGB 코호트 문구 통일~~
-- [ ] **필수 1**: [`main.tex` L127](../manuscript/main.tex#L127) `max_y` 구멍 설명 수정 (`skips gaps wider than` 정반대 오류 교정)
-- [ ] **필수 2**: [`main.tex` L464](../manuscript/main.tex#L464) `[21]` 문맥 주어 분리 (`the 36-frame audit ... separates Nav2 outcomes` 해소)
-- [ ] **권장 3**: [`main.tex` L249](../manuscript/main.tex#L249) `Table 3` `DS-B2` Scan-band Mean IoU `0.892` → `0.893` (이중 반올림 교정)
-- [ ] **재빌드**: NUC에서 `V-lidar초안_7.pdf` 재빌드 + `JINT_draft_source.zip` · `JINT_author_review.pdf` 동기화
-- [ ] **최종 승인**: 교수님께 새 제목·커버레터 단독 투고 선언·`R3–R7`·CRediT 최종 확인 후 `prepare_upload.py --approved-for-submission` 패키징
+> 아래 8건은 의미와 핵심 수치를 100% 유지하면서, 지나치게 긴 장문(39~55단어)·과도한 초록 스펙 나열·축약 표현을 읽기 편하게 다듬는 제안이다.
+
+### 3-1. [`main.tex` L48](../manuscript/main.tex#L48) (`Abstract`) — 구현 스펙·소수 둘째 자리·내부 코호트 용어 간결화
+- **검토 사유**:
+  - `On an Intel Core Ultra 7 155H CPU under OpenVINO FP16 and 141-channel projection`까지 한 문장(44단어)에 몰려 있어 초록이 무겁다(정확한 모델명·FP16·141채널은 `§4.2`/`§5.2` 본문에 충분함).
+  - 소수 둘째 자리(`14.22 ms`, `25.51 ms`) 및 초록 독자가 아직 모르는 내부 용어(`six retained multi-clip RGB cohorts`)를 덜어내면 ~198단어 → ~168단어로 훨씬 깔끔해진다.
+- **수정안**:
+  ```latex
+  \abstract{A forward-facing monocular camera can supply ROS~2 Navigation2 (Nav2) with virtual 2D obstacle scans from floor segmentation. However, indoor deployments face practical limits from camera tilt sensitivity, filter lag, wheel-odometry faults, and a near-field blind zone. We evaluate V-LiDAR---combining YOLO11n-seg floor masks, a ground-plane lookup table, and exponential moving average (EMA) filtering---as a lightweight alternative to dense monocular depth estimation (MDE). On the robot's onboard CPU, V-LiDAR runs in 14.2~ms per frame ($1.8\times$--$34\times$ faster than MiDaS and Depth Anything V2 baselines) and cuts 4-thread CPU compute by $2.7\times$--$67\times$. Across 36 human-verified frames from six indoor environments, it achieves 0.881 mean intersection-over-union (IoU) inside the active scan band. In moving-robot replays, gating raw ranges before EMA eliminates far-field carryover lag (368 to 100~ms) without delaying local obstacle marking. Across 20 bridge trials, V-LiDAR cleared obstacles in 17 runs (15 Nav2 completions), whereas both contact runs involved lateral field-of-view exit or clipping inside the 2.18~m blind zone. These findings support pairing pre-filter range gating with a short-range proximity sensor fallback.\JINTPairedAbstract}
+  ```
+
+### 3-2. [`main.tex` L127](../manuscript/main.tex#L127) (`§3.1`, 45단어) — 채널 0 검증 문장 간결화
+- **현재**: `...we verified output channel~0 directly on field recordings across all six retained multi-clip RGB cohorts (\S\ref{sec:lectern}, reporting 300/300 sampled floor detections and 0/300 on channel~1).`
+- **수정안** *(항목 1-3 결정과 함께 통합 수정)*: `...we verified output channel~0 directly across all six retained multi-clip RGB cohorts (\S\ref{sec:lectern}: 300/300 floor detections on channel~0, 0/300 on channel~1).`
+
+### 3-3. [`main.tex` L218](../manuscript/main.tex#L218) (`§4.2`, 39단어) — 4스레드 격리 프로세스 2문장 분리 + `peak RSS` 풀어쓰기
+- **현재**: `To ensure fair storage, memory, and compute comparison, each OpenVINO FP16 pipeline also ran in an isolated subprocess capped at 4 threads, one stream, and passive OpenMP waiting, logging IR size (\texttt{.xml+.bin}), peak RSS (\texttt{VmHWM}), and 198-frame CPU time.`
+- **수정안**:
+  ```latex
+  For fair resource comparison, each OpenVINO FP16 pipeline also ran in an isolated subprocess capped at 4 threads, one stream, and passive OpenMP waiting. From each subprocess we logged IR size (\texttt{.xml+.bin}), peak resident memory (\texttt{VmHWM}), and 198-frame CPU time.
+  ```
+
+### 3-4. [`main.tex` L221](../manuscript/main.tex#L221) (`§4.2`, 41단어) — 바닥 GT 검수 규칙과 결과 2문장 분리
+- **현재**: `Initial ADE20K Mask2Former drafts (\texttt{floor} class) \cite{cheng2022masked,zhou2017scene} were inspected frame-by-frame by one author under three rules: cover all traversable floor with glare/shadows, trim obstacle floor-contact boundaries, and keep review independent of deployed outputs (30 unchanged, 6 vertex-edited; $+0.0004$ mean IoU shift).`
+- **수정안**:
+  ```latex
+  One author reviewed initial ADE20K Mask2Former floor drafts \cite{cheng2022masked,zhou2017scene} frame by frame under three rules: cover all traversable floor including glare and shadows, trim obstacle floor-contact edges, and stay blind to deployed outputs. Thirty drafts remained unchanged and six received minor vertex edits, shifting mean IoU by $+0.0004$.
+  ```
+
+### 3-5. [`main.tex` L236](../manuscript/main.tex#L236) (`§5.1`, 41단어 & 본문 최장 55단어) — 300프레임 검출·코호트별 실패 원인 분리
+- **현재 1 (41단어)**: `Deployed channel~0 detected traversable floor inside $y \ge 120$ in all 300/300 strided frames across the six retained multi-clip RGB cohorts, with mean floor coverage spanning $30.04\%$ in corridors (\texttt{DS-C1}) to $57.06\%$ in reflective halls (\texttt{DS-M1}) and 0/300 detections on channel~1.`
+- **수정안 1 (2문장)**:
+  ```latex
+  Across the six retained multi-clip RGB cohorts, deployed channel~0 detected floor inside $y \ge 120$ in all 300/300 strided frames (0/300 on channel~1). Mean floor coverage ranged from $30.04\%$ in corridors (\texttt{DS-C1}) to $57.06\%$ in reflective halls (\texttt{DS-M1}).
+  ```
+- **현재 2 (55단어)**: `Mean IoU dropped below the median in two cohorts for specific reasons: one reflective-tile frame in \texttt{DS-M1} suffered a confidence dropout missed by the 300-frame grid ($\text{conf}=0.12 < 0.15$; $0.000$ IoU despite $0.980$ cohort median), and one sharp corridor turn in \texttt{DS-C1} misclassified bright locker and wall panels ($0.348$ IoU despite $0.995$ recall and $0.945$ cohort median).`
+- **수정안 2 (3문장)**:
+  ```latex
+  Mean IoU fell below the median in two cohorts because of isolated frame failures. In \texttt{DS-M1}, one reflective-tile frame dropped below the confidence threshold ($\text{conf}=0.12 < 0.15$), yielding $0.000$ IoU despite a $0.980$ cohort median. In \texttt{DS-C1}, one sharp corridor turn misclassified bright lockers and walls ($0.348$ IoU despite $0.995$ recall and a $0.945$ median).
+  ```
+
+### 3-6. [`main.tex` L310](../manuscript/main.tex#L310) (`§5.3`, 39단어) — `Fig. 5(a)` EMA carryover 설명 2문장 분리
+- **현재**: `However, Fig.~\ref{fig:filter-examples}(a) reveals a carryover failure caused by unclipped inputs: a $327.74\m$ raw detection seeded the EMA state at $199.78\m$, delaying subsequent $2.33\m$ obstacle returns by $368\text{ ms}$ to cross $10\m$ and $468\text{ ms}$ to enter the $5\m$ Nav2 band.`
+- **수정안**:
+  ```latex
+  However, Fig.~\ref{fig:filter-examples}(a) reveals a carryover failure from unclipped inputs. A single $327.74\m$ raw reading seeded the EMA state at $199.78\m$, delaying subsequent $2.33\m$ obstacle returns by $368\text{ ms}$ to fall below $10\m$ and $468\text{ ms}$ to enter the $5\m$ Nav2 band.
+  ```
+
+### 3-7. [`main.tex` L450–L451](../manuscript/main.tex#L450-L451) (`§5.5`) — 축약 표현 `pre-cancel` 풀어쓰기
+- **현재**: `($18\text{ ms}$ pre-cancel)`, `($39\text{ ms}$ pre-cancel)`
+- **수정안**: `($18\text{ ms}$ before cancellation)`, `($39\text{ ms}$ before cancellation)`
+
+### 3-8. [`main.tex` L461](../manuscript/main.tex#L461) (`§6 Discussion`, 40단어) — 연산 배수와 메모리·저장공간 절감 2문장 분리
+- **현재**: `V-LiDAR outperforms dense MDE baselines by $1.8\times$--$34\times$ in latency under default OpenVINO execution, and by $2.8\times$--$58\times$ in latency ($2.7\times$--$67\times$ in cumulative CPU compute) under the strict 4-thread cap, while using $5.5\times$--$8.2\times$ less model storage and up to $300\text{ MB}$ less RAM.`
+- **수정안**:
+  ```latex
+  V-LiDAR cuts latency by $1.8\times$--$34\times$ under default OpenVINO execution and by $2.8\times$--$58\times$ under the 4-thread cap ($2.7\times$--$67\times$ lower cumulative CPU compute). It also requires $5.5\times$--$8.2\times$ less model storage and up to $300\text{ MB}$ less RAM.
+  ```
+
+---
+
+## 4. 🟡 보강 · 조판 · 시각 자료 선택 항목 (검증 후 채택, 4건)
+
+1. **TF `z = 0.20 m` vs LUT `h_0 = 1.05 m` 보충 1구절 ([`main.tex` L173](../manuscript/main.tex#L173))**:
+   - 현재 `nominal CAD mounting offsets` 뒤에 `; the ground-plane lookup table independently uses the floor-referenced lens height $h_0=1.05\m$.`를 덧붙여 URDF/TF 마운트 높이(`0.20 m`)와 LUT 바닥 기준 높이(`1.05 m`)의 85 cm 차이에 대한 심사 질문을 사전 차단.
+2. **`Table 2` 열 간격 미세 여백 ([`main.tex` L188](../manuscript/main.tex#L188), p.6)**:
+   - `\setlength{\tabcolsep}{1.8pt}` → `2.0pt`로 소폭 완화해 `Runs`–`Signals`–`Evaluation role` 사이 조밀함 해소(재빌드 시 `Overfull \hbox = 0` 확인).
+3. **`ESM_1.pdf` 캡션 및 `Fig. S11(a)` 정비 (선택)**:
+   - `S3`·`S4–S9`·`S10`·`S11` 캡션에 `DS-H1`/`DS-P1`/`DS-H3` ID 괄호 병기.
+   - `Fig. S11(a)` (p.11) 좌상단 팀원 노출 스냅샷을 깔끔하게 크롭하거나 현장 구도 사진으로 교체.
+4. **시각·문헌 보강 (시간 여유 시 선택)**:
+   - `Fig. 1(c)` (p.4) 우하단 `OMO-R1` 인셋 사진을 전체 차체·카메라 마운트가 보이는 사진으로 교체.
+   - 초음파 근거리 안전 보완(`short-range ultrasonic safety fallback`) 관련 검증 문헌 1–2편 추가.
+
+*(※ 현장 추가 실험 항목인 Phase B 정지 15배치 + `Lite-Mono` 실측 + 빈 바닥 10초 FPR 및 폐루프 A/B 주행은 12/3 교수님 지침에 따라 1차 투고 범위에서 보류하며, 심사 Major Revision 요청 시 수행한다.)*
+
+---
+
+## 5. 📋 최종 실행 체크리스트 (검증 → 적용 → 재빌드 → 제출)
+
+- [ ] **교차검증**: §1(필수 3건), §2(수치 1건), §3(초록·과밀 문장 8건), §4(선택 4건) 채택 여부 확정
+- [ ] **필수 1**: [`main.tex` L127](../manuscript/main.tex#L127) `max_y` 구멍 설명 정반대 오류 교정
+- [ ] **필수 2**: [`main.tex` L464](../manuscript/main.tex#L464) `[21]` 문맥 주어 분리
+- [ ] **필수 3**: [`best.pt`](../../src/freespace_detection/scripts/best.pt) / [`metadata.yaml`](../../src/freespace_detection/scripts/best_openvino_model/metadata.yaml) `names: {0: person, 1: floor}` 교정 및 `L127` 본문 노출 정리 여부 확정
+- [ ] **수치 4**: [`main.tex` L249](../manuscript/main.tex#L249) `Table 3` `DS-B2` Scan-band Mean IoU `0.892` → `0.893`
+- [ ] **가독성·선택 반영**: 교차검증 통과한 §3·§4 항목 [`main.tex`](../manuscript/main.tex)에 적용
+- [ ] **재빌드 (NUC)**: `bash JINT/manuscript/build_manuscript.sh` 실행 → PDF(19쪽 유지, `Overfull \hbox = 0` 확인) + `JINT_draft_source.zip` · `JINT_author_review.pdf` 동기화
+- [ ] **최종 행정 승인**: `\pending{R3..R7}` 확정, `Author contributions` ([`main.tex` L487](../manuscript/main.tex#L487)) CRediT 구체화, [`cover_letter_draft.md`](submission/cover_letter_draft.md) 교수님·공저자 최종 승인(새 논문 제목·단독 투고 선언·제어로봇시스템학회지 비중복 확인) 후 `prepare_upload.py --approved-for-submission YYYY-MM-DD` 실행
