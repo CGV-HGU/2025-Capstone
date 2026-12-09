@@ -45,7 +45,7 @@
 \affil[1]{\orgdiv{School of Artificial Intelligence, Computer and Electrical Engineering},
 \orgname{Handong Global University}, \orgaddress{\city{Pohang}, \postcode{37554}, \country{Republic of Korea}}}
 
-\abstract{Reliable obstacle perception is essential for autonomous mobile robot navigation. While monocular depth estimation provides an alternative to dedicated range sensors, dense depth prediction imposes substantial computational overhead that may be unnecessary for obstacle avoidance in structured indoor environments. This paper presents V-LiDAR, a lightweight, task-oriented perception framework that generates virtual 2D laser scans directly from traversable floor boundaries using a single RGB camera. Rather than estimating dense scene depth, V-LiDAR exploits calibrated ground-plane geometry to extract navigation-relevant obstacle distances and combines temporal filtering with offline-validated pre-filter range screening to improve scan stability and responsiveness. The generated scans are directly integrated into ROS~2 Navigation2 without modifying its planning and control architecture. Experimental results show that V-LiDAR achieves an average offline processing time of 14.22~ms per frame on an onboard CPU, cutting 4-thread CPU computation by \textnormal{2.7\texttimes--67\texttimes} compared with representative monocular depth estimation methods while maintaining 0.888 mean intersection-over-union for floor segmentation within the active scan band on human-verified indoor frames. Field deployments across multiple indoor environments confirm the feasibility of virtual-scan-based navigation, reaching an 85\% (17/20) passage rate in bridge obstacle trials. Furthermore, quantitative analyses of camera mounting geometry, sensing coverage, and temporal filtering characterize the operational limits of monocular virtual scans and provide practical deployment guidelines. These findings highlight the potential of task-oriented geometric perception as a computationally efficient alternative to dense depth estimation for indoor mobile robot navigation.\JINTPairedAbstract}
+\abstract{Reliable obstacle perception is essential for autonomous mobile robot navigation. While monocular depth estimation provides an alternative to dedicated range sensors, dense depth prediction imposes substantial computational overhead unnecessary for obstacle avoidance in structured indoor environments. This paper presents V-LiDAR, a lightweight, task-oriented perception framework that generates virtual 2D laser scans directly from traversable floor boundaries using a single RGB camera. Exploiting calibrated ground-plane geometry, V-LiDAR extracts navigation-relevant obstacle distances and combines temporal filtering with offline-validated pre-filter range screening for scan stability and responsiveness. The generated scans integrate directly into ROS~2 Navigation2 without modifying planning or control. On an onboard CPU, V-LiDAR runs in 14.22~ms per frame offline, cutting 4-thread CPU computation by \textnormal{2.7\texttimes--67\texttimes} over representative monocular depth baselines while achieving 0.888 mean intersection-over-union within the active scan band on human-verified indoor floor masks. Field deployments across multiple indoor environments confirm virtual-scan navigation feasibility, reaching an 85\% (17/20) passage rate in bridge obstacle trials. Furthermore, quantitative analyses of camera mounting geometry, sensing coverage, and temporal filtering characterize the operational limits of monocular virtual scans and provide practical deployment guidelines. These findings highlight task-oriented geometric perception as a computationally efficient alternative to dense depth estimation for indoor robot navigation.\JINTPairedAbstract}
 
 \keywords{Monocular vision, Virtual scan, Floor segmentation, Mobile robot, Obstacle avoidance, ROS 2}
 \pacs[MSC Classification]{68T40, 68T45}
@@ -181,9 +181,9 @@ A $2.82\m$ forward sensing band spans the $2.18\m$ blind limit and the $5.00\m$ 
 
 \section{Experimental setup and evaluation metrics}\label{sec:evaluation}
 
-\subsection{Dataset cohorts and outcome metrics}\label{sec:cohorts}
+\subsection{Evaluation datasets and outcome metrics}\label{sec:cohorts}
 
-Table~\ref{tab:cohort-overview} summarizes the evaluation datasets by environment, recording count, analyzed streams, and study role (Fig.~\ref{fig:site-views}). Formal Nav2 outcome evaluation covers 57 runs across \texttt{DS-H1}, \texttt{DS-B1}, and \texttt{DS-C1}, whereas the 57-recording scan range distribution uses \texttt{DS-C1}, \texttt{DS-B2}, and the 20 baseline-model runs of \texttt{DS-H2}. Only the 17 corridor trials contribute to both sets, retaining 17 of 20 corridor attempts with original run indices preserved (exclusion details in Online Resource~2). Short clips in \texttt{DS-P1}, object-approach clips in \texttt{DS-M1}, and four stationary lectern placements in \texttt{DS-H3} isolate filter replay, CPU benchmarking, and fixed-placement precision.
+Table~\ref{tab:cohort-overview} groups the evaluation datasets into three roles (Fig.~\ref{fig:site-views}): initial timeout-controlled navigation sessions (\texttt{DS-H1}, \texttt{DS-B1}, and \texttt{DS-C1}; 57 formal runs), subsequent field deployments assessing obstacle passage, daylight navigation, and scan range distribution (\texttt{DS-C1}, \texttt{DS-B2}, and 20 baseline-model \texttt{DS-H2} runs; 57 field recordings sharing only the 17 \texttt{DS-C1} corridor runs with original indices preserved; exclusion details in Online Resource~2), and dedicated diagnostic sets isolating filter replay (\texttt{DS-P1}), CPU benchmarking (\texttt{DS-M1}), and fixed-placement precision (\texttt{DS-H3}).
 
 \begin{table}[htbp]
 \caption{Evaluation datasets by environment type, size, primary analyzed signals, and study role. \texttt{DS-C1} contributes to both navigation outcomes and range distribution; \texttt{DS-P1} comprises 5 bridge and 2 setup clips. Two additional \texttt{DS-H3} driving starts (archived in Online Resource~2) and one extra \texttt{DS-H2} check run using a fine-tuned model were excluded from the 57-recording range distribution.}\label{tab:cohort-overview}
@@ -243,7 +243,7 @@ Across real-world indoor scenes, V-LiDAR achieved strong floor segmentation accu
 \toprule
  & Raw full & \multicolumn{5}{c}{Deployed scan band ($y \ge 120$)} \\
 \cmidrule(lr){2-2}\cmidrule(lr){3-7}
-Cohort ID & Mean IoU & Mean IoU & Median & IQR & Precision & Recall \\
+Dataset & Mean IoU & Mean IoU & Median & IQR & Precision & Recall \\
 \midrule
 \texttt{DS-C1} (Corridor) & 0.838 & 0.849 & 0.945 & 0.042 & 0.877 & 0.970 \\
 \texttt{DS-B2} (Bridge) & 0.889 & 0.893 & 0.936 & 0.123 & 0.969 & 0.919 \\
@@ -376,20 +376,20 @@ Pilot & Raw length & Episodes & Both & Deployed only & Screened only & Neither \
 The 57-recording field distribution confirms that unclipped far-field returns occur routinely in practice (Table~\ref{tab:bag-range-audit}). Every retained recording contained scan returns $>10.0\m$, spanning $48.27\%$ of all frames, and $42.00\%$ of finite returns fell beyond the $5.0\m$ Nav2 marking limit. All 57 recordings maintained identity \texttt{map}-to-\texttt{odom} transforms, with stationary zero-command drift bounded within $1.85\text{ mm}$ and $0.84^\circ$ across all evaluable stops.
 
 \begin{table}[htbp]
-\caption{Published \texttt{/scan} range distribution across 57 follow-up bags (25,384 scans, 3,212,464 finite returns). Every bag contained returns $>10\m$.}\label{tab:bag-range-audit}
+\caption{Published \texttt{/scan} range distribution across 57 field recordings (25,384 scans, 3,212,464 finite returns). Every recording contained returns $>10\m$.}\label{tab:bag-range-audit}
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 & & & \multicolumn{3}{c}{Finite returns (\%)} \\
 \cmidrule(lr){4-6}
-Cohort ID & Bags & Frames $>10\m$ (\%) & $\le 5.0\m$ & $(5,10]\m$ & $>10\m$ \\
+Dataset & Runs & Frames $>10\m$ (\%) & $\le 5.0\m$ & $(5,10]\m$ & $>10\m$ \\
 \midrule
 \texttt{DS-C1} (Corridor) & 17 & 36.70 & 68.40 & 27.15 & 4.45 \\
 \texttt{DS-B2} (Bridge) & 20 & 63.18 & 63.68 & 27.97 & 8.35 \\
 \texttt{DS-H2} (Hall) & 20 & 44.79 & 30.08 & 57.11 & 12.82 \\
 \midrule
-\textbf{All retained} & \textbf{57} & \textbf{48.27} & \textbf{58.00} & \textbf{34.22} & \textbf{7.78} \\
+\textbf{Total} & \textbf{57} & \textbf{48.27} & \textbf{58.00} & \textbf{34.22} & \textbf{7.78} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -404,7 +404,7 @@ Virtual scans reliably populated local costmap obstacles and supported autonomou
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
-Cohort ID & Deadline & Runs & Completed & Timeout & Interrupted & Median time (s) \\
+Dataset & Deadline & Runs & Completed & Timeout & Interrupted & Median time (s) \\
 \midrule
 \texttt{DS-H1} (Hall) & 60~s & 20 & 18 & 2 & 0 & 43.2 \\
 \texttt{DS-B1} (Bridge) & 90~s & 20 & 7 & 3 & 10 & 41.1 \\
