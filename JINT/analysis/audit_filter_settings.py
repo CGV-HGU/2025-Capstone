@@ -131,7 +131,7 @@ def range_gate_episodes(clip, arrays):
 
 
 def delayed_example(arrays):
-    """Fig. 9(a): compare recorded and range-gated channel output."""
+    """Fig. 5(a): compare recorded and range-gated channel output."""
     raw = arrays["bypass_m"]
     archived = arrays["enabled_m"]
     stamps = arrays["acquisition_elapsed_ns"]

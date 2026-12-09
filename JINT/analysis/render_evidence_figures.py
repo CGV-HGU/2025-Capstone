@@ -31,8 +31,8 @@ PDF_METADATA = {"CreationDate": None, "ModDate": None}
 BLUE, ORANGE = "#175676", "#a14c12"
 
 # Match the title page in manuscript/main.tex.
-SUPPLEMENT_TITLE = ("V-LiDAR: Lightweight Monocular Virtual Scan\n"
-                    "Generation for Indoor Mobile Robot Navigation")
+SUPPLEMENT_TITLE = ("V-LiDAR: Task-Oriented Monocular Virtual Scanning\n"
+                    "for Efficient Indoor Robot Navigation")
 SUPPLEMENT_AUTHORS = "Hyunwoo Gu, Gunmin Yoo, Hyunseo Lee, Hyunmo Kang, Minseok Lee, and Sung Soo Hwang"
 SUPPLEMENT_JOURNAL = "Journal of Intelligent & Robotic Systems"
 SUPPLEMENT_AFFILIATION = ("School of Artificial Intelligence, Computer and Electrical Engineering,\n"
@@ -281,7 +281,7 @@ def supplementary_pages(archive, bags, destination):
         figure, (position, dwell) = plt.subplots(2, 1, sharex=True, figsize=(7.1, 5.4))
         figure.subplots_adjust(top=.78, bottom=.14, left=.14, right=.96, hspace=.20)
         figure.suptitle("S3. Odometry diagnostics from 20 archived runs (DS-H1)", y=.97, fontsize=14)
-        figure.text(.5, .865, "The September recordings have wheel odometry and scans.\n"
+        figure.text(.5, .865, "Archived DS-H1 hall runs have wheel odometry and scans.\n"
                     "Independent goal-arrival and contact labels are unavailable.", ha="center", fontsize=10)
         indices = [int(run["bag"].rsplit("run", 1)[1]) for run in runs]
         position.bar(indices, [run["end_x_m"] for run in runs], color=BLUE)
@@ -315,20 +315,20 @@ def append_navigation_pages(base, destination):
     import pymupdf
 
     pages = (
-        ("S8. Camera view, local costmap and path (DS-C1)", "archive_nav2_view.pdf",
+        ("S8. Camera view, local costmap and path (DS-P1)", "archive_nav2_view.pdf",
          "At 37.062 s the camera and virtual scan share an acquisition stamp. "
          "The costmap and local path were recorded 61.2 and 36.1 ms after the image, "
          "respectively. Left and right follow the camera view."),
         ("S9. Command and wheel feedback in two bridge pilots (DS-P1)", "pilot_command_odometry.pdf",
          "The lower traces show the nearest finite range within 10 degrees of the center ray. "
-         "This can include surfaces other than the test obstacle. The shaded interval in the "
-         "fifth recording marks repeated identical nonzero turning feedback."),
-        ("S10. Archived September hall wheel-odometry trajectories (DS-H1)", "hall_goal_paths.pdf",
+         "This can include surfaces other than the test obstacle. The shaded interval in "
+         "Bridge pilot 5 (DS-P1) marks repeated identical nonzero turning feedback."),
+        ("S10. Archived DS-H1 hall wheel-odometry trajectories (DS-H1)", "hall_goal_paths.pdf",
          "Wheel-odometry trajectories from goal acceptance to the client result across 20 "
-         "archived September hall runs. Crosses mark the two 60 s timeout endpoints and the "
+         "archived DS-H1 hall runs. Crosses mark the two 60 s timeout endpoints and the "
          "star marks the nominal 10 m forward goal."),
         ("S11. Hall stationary lectern setup (DS-H3)", "lectern_field.pdf",
-         "Palgakjeong Hall on November 30 under mixed daylight and indoor lighting. (a) Setup "
+         "Daylight hall under mixed daylight and indoor lighting (DS-H3). (a) Setup "
          "photograph showing the measuring tape and robot wheel base; (b) 3 m stationary image at "
          "7.04 s from recorder start."),
     )

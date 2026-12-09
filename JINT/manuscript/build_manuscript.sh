@@ -30,7 +30,6 @@ staging=$(mktemp -d)
 trap 'rm -rf -- "$staging"' EXIT
 mkdir "$staging/source"
 cp lectern_range_rows.tex references.bib sn-jnl.cls sn-mathphys-num.bst figures/orcid_mark.png "$staging/source/"
-cp ../analysis/evidence/lectern_{ranges,field,goals}.csv "$staging/source/"
 # The flattened submission archive uses only figures referenced by this manuscript.
 while IFS= read -r figure; do
   cp "figures/$figure" "$staging/source/"
@@ -39,7 +38,7 @@ done < <(sed -n 's/.*\\includegraphics\[[^]]*\]{\([a-zA-Z0-9_]*\.pdf\)}.*/\1/p' 
 if [[ -n $range_log ]]; then
   python3 ../analysis/static_range_results.py "$range_log" \
     --tex "$staging/source/static_range.tex" --public-csv "$staging/source/static_ranges.csv"
-  if cmp -s "$staging/source/static_ranges.csv" "$staging/source/lectern_ranges.csv"; then
+  if cmp -s "$staging/source/static_ranges.csv" "$manuscript/../analysis/evidence/lectern_ranges.csv"; then
     rm "$staging/source/static_range.tex"  # This session is already in the main text.
   fi
 fi
@@ -47,7 +46,7 @@ fi
 if [[ -n $chair_log ]]; then
   python3 ../analysis/chair_session_results.py "$chair_log" \
     --tex "$staging/source/chair_session.tex" --public-csv "$staging/source/chair_trials.csv"
-  if cmp -s "$staging/source/chair_trials.csv" "$staging/source/lectern_field.csv"; then
+  if cmp -s "$staging/source/chair_trials.csv" "$manuscript/../analysis/evidence/lectern_field.csv"; then
     rm "$staging/source/chair_session.tex"
   fi
 elif [[ -n $paired_log ]]; then

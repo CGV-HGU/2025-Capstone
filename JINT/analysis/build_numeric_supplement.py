@@ -233,11 +233,11 @@ filter results, and the recorded navigation diagnostics.
 Unzip this archive and run `python3 recompute_numeric_supplement.py` with NumPy
 installed. It creates 13 recomputed_*.csv files beside the script.
 
-cpu_frames.csv contains the retained per-frame processing times in milliseconds.
-The first sample from each of the two recordings was excluded before export.
-Frame numbers identify rows within their original clip. The recomputed CPU table
-counts processing times strictly over 100 ms for each implementation. These are
-offline times on decoded images.
+cpu_frames.csv contains legacy per-frame CPU processing times in milliseconds
+(first sample excluded per recording); the matched PyTorch vs. OpenVINO FP16
+benchmark reported in Table 5 is archived in bench_jint_cpu_openvino_e2e_frames.csv
+and summarized in recomputed_cpu_openvino_e2e.csv. These are offline times on
+decoded images.
 
 yolo11n_seg_train_results.csv preserves the 100 epochs stored with the original
 checkpoint. Section 3.1 uses the four mask (M) metrics in row 100. They summarize
@@ -246,7 +246,7 @@ Field RGB/scan replay checks a different quantity, recorded output agreement.
 
 scan_messages.csv contains relative nanosecond timestamps. The same origin was
 subtracted from both clocks within each recording. Blank source_ns denotes a
-zero acquisition stamp. For the November cadence table use the seven nav_* IDs.
+zero acquisition stamp. For the Section 5.3 cadence summary (DS-P1) use the seven nav_* IDs.
 Setup 1 and Setup 2 correspond to nav_test_11_26 and nav_trail_1_26. The two
 vlidar_run records support the historical source-stamp comparison in the text.
 
@@ -287,7 +287,7 @@ The per-clip nondominated flag uses mean range step, never_valid, and
 first_in_range_p95_ms. These metrics describe recorded channels.
 
 filter_case_trace.csv follows channel 28 (ROS bearing +21 degrees) relative to
-the onset in Fig. 9(a). The range-gated replay marks inputs outside 0.1 to 10 m
+the onset in Fig. 5(a). The range-gated replay marks inputs outside 0.1 to 10 m
 as missing before applying the same two-frame confirmation, two-frame clearing,
 and EMA. Times are measured between image acquisitions. The 5 m count in the
 11-bin window uses the reference marking limit. Adjacent returns can represent
@@ -296,9 +296,11 @@ same complete raw episodes as the setting comparison. start_frame and channel
 are zero-based indices in the stored arrays. A blank offset means no in-range
 output during the episode; zero means an in-range output on its first frame.
 An output can carry a previous track. The physical surface is unidentified.
-Table 6 groups these records by clip and raw duration (one or at least two
+Table 7 groups these records by clip and raw duration (one or at least two
 frames). recomputed_screening_duration.csv also compares the two nonblank
-first-frame offsets within each episode with output under both rules.
+first-frame offsets within each episode with output under both rules (showing
+1-frame onset shifts in 190/387 [49.1%] and 84/192 [43.8%] multi-frame episodes
+after >10 m resets in DS-P1 pilots 1 and 2, respectively).
 To reproduce the three CSVs in the extracted directory, run:
 python3 audit_filter_settings.py --supplement . --output recomputed_settings.csv --example recomputed_case.csv --episodes recomputed_gate.csv
 The packaged replay module uses the original filter method and replay initializer
@@ -323,7 +325,7 @@ episodes bounded by raw ranges from 0.1 to 5 m, inclusive, after 30 warm-up
 frames. First output is the first value within those same bounds while the
 episode lasts. Missing times indicate no such output. Quartiles of B minus A
 use only episodes reported by both. Raw episodes, including one-frame episodes,
-use different boundaries than those in Table 6. Reproduce both CSVs with:
+use different boundaries than those in Table 7. Reproduce both CSVs with:
 python3 marking_range_replay.py --inputs . --output-dir reproduced
 
 floor_class_scan_replay.csv compares the scans reproduced using each candidate
@@ -336,15 +338,19 @@ nominal goals reconstructed from the first recorded odometry pose. Its entry
 times are relative to recording start. The corresponding hall nav_logs CSV
 joins goal client and navigator console results to the 20 bag intervals. Its
 result duration starts at acceptance. The bridge session CSVs contain client
-outcomes and RGB-odometry comparisons. The Fifth Reading Room session CSV
-contains client outcomes, odometric goal distances, and recovery events. The
+outcomes and RGB-odometry comparisons. The DS-C1 corridor session CSV
+contains client outcomes, odometric goal distances, and recovery events for the
+17 retained trials (from the original 20-trial corridor sequence, runs 04 and 12
+were discarded after operator interruption during pedestrian interference or
+contact after 60--65 s, and run 05 aborted at initialization without a saved
+recording; original run indices 01--20 are preserved). The
 run-20 costmap CSV gives pre/post grid counts and forward-motion timing. The
 chair scan CSV gives sample selection, recorder offsets, projected ranges and
 nearby grid costs for the two chair views. The corridor progress CSV covers all
 logged failures. The event times use goal acceptance; command and grid offsets
 use the local-clear time when present and the failure time otherwise. Blank
 entries indicate observations outside the stated time windows. Trial
-times for the bridge audit and Fifth Reading Room are relative to goal acceptance
+times for the bridge audit and DS-C1 corridor are relative to goal acceptance
 unless the column specifies otherwise. These trial tables contain recorded
 navigation diagnostics. External field assessments are separate.
 
@@ -414,9 +420,10 @@ specified margin and with increasing cue for the larger image. Pairs share
 frames. The resulting counts describe these two approaches.
 
 lectern_goals.csv lists the 20 baseline daylight hall goals (DS-H2). The
-sunlight-tuned run 21 is identifiable in the source model log. The two Nov. 30
-driving observations are retained separately in lectern_field.csv for provenance;
-they are outside the v9 navigation and scan-audit cohorts. Both passed the
+sunlight-tuned run 21 (excluded from ESM_2) is identifiable in the source model
+log. The two Nov. 30 driving observations are retained separately in
+lectern_field.csv for provenance; they are outside the navigation and scan-audit
+cohorts. Both passed the
 lectern. Run 02 was cancelled after intervention, contact status was unknown,
 and neither physical endpoint was measured.
 lectern_ranges.csv uses one channel per stationary placement from bag seconds
@@ -424,10 +431,10 @@ lectern_ranges.csv uses one channel per stationary placement from bag seconds
 lens. The lectern panel was elevated on wheels. The alignment flag describes
 physical target correspondence, not the availability of time-matched RGB.
 The minimum, lower quartile, upper quartile, and maximum describe the published
-scan within each fixed placement. Quartiles use linear interpolation. Table 7
+scan within each fixed placement. Quartiles use linear interpolation. Table 4
 reports 100 times the difference between the upper and lower quartiles in cm.
 Blank range-error columns indicate that physical correspondence was unverified.
-For the model sensitivity in the Discussion, use the stored distance_lut_2d.npy
+For the model sensitivity in Section 3.2 and Table 1, use the stored distance_lut_2d.npy
 in meters, column 159 (nearest the principal point) on the resized 320 x 256
 grid. Nearest to the frontal tape distances of 2.50, 3.00, and 4.00 m are rows
 238, 220, and 196 respectively, indexed from zero. The centered difference
@@ -478,8 +485,12 @@ bench_jint_cpu_openvino_e2e_frames.csv and bench_jint_cpu_openvino_e2e.csv recor
 and summarize the 198-frame matched CPU benchmark (PyTorch vs. OpenVINO FP16,
 including pure inference and end-to-end 141-channel LaserScan projection across
 V-LiDAR, MiDaS v2.1 Small, Depth Anything V2 Small relative, and Depth Anything
-V2 Metric Indoor Small under PyTorch 4 / interop 1 / OpenCV 4 threads; rendered
-in Online Resource 1 Fig. S2 and recomputed into recomputed_cpu_openvino_e2e.csv).
+V2 Metric Indoor Small under PyTorch 4 / interop 1 / OpenCV 4 threads; reported
+in Table 5, rendered in Online Resource 1 Fig. S2, and recomputed into
+recomputed_cpu_openvino_e2e.csv). Note on evaluation node configuration:
+default launch parameters in floor_detector.py were updated after the evaluated
+field deployments; reproducing the evaluated pipeline requires setting
+model_variant:=default and enable_mask_stabilizer:=false.
 
 floor_class_cohort_check.csv records channel 0 vs channel 1 activation counts
 across 300 sampled frames spanning all six retained RGB cohorts (DS-C1, DS-B2,

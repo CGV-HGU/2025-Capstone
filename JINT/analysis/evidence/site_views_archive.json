@@ -3,7 +3,7 @@
     "bag": "~/data/bags/nav_day_light_01",
     "seconds": 13.0,
     "recorder_ns": 1795932300557504298,
-    "label": "Palgakjeong Hall",
+    "label": "Daylight hall",
     "crop": [8, 6, 632, 474],
     "callout": {"text": "Lectern", "target": [474, 325], "position": [332, 350]}
   },

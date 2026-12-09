@@ -91,6 +91,10 @@ def write_csv(path, header, rows):
 def plot_traces(path, selected):
     fig, axes = plt.subplots(3, len(selected), squeeze=False, sharex="col",
                              sharey="row", figsize=(7.2, 4.7), layout="constrained")
+    title_map = {
+        "nav_bridge_02": "Bridge pilot 2 (DS-P1)",
+        "nav_bridge_05": "Bridge pilot 5 (DS-P1)",
+    }
     for column, (name, (odometry, commands, ranges, repeated)) in enumerate(selected):
         for series, color, label in [(odometry, "#0072b2", "Wheel odom"),
                                      (commands, "#d55e00", "Command")]:
@@ -104,11 +108,11 @@ def plot_traces(path, selected):
         if repeated and repeated[0] >= 1.0:
             for ax in (axes[0, column], axes[1, column], axes[2, column]):
                 ax.axvspan(repeated[1], repeated[2], color="#cab2d6", alpha=0.40, zorder=0)
-        axes[0, column].set_title(name)
+        axes[0, column].set_title(title_map.get(name, name))
         axes[2, column].set_xlabel("Time from bag start (s)")
         for ax in axes[:, column]:
             ax.grid(color="0.91", linewidth=0.55)
-    axes[0, 0].legend(frameon=False, fontsize=8, loc="upper right")
+    axes[0, min(1, len(selected) - 1)].legend(frameon=False, fontsize=8, loc="upper right")
     axes[0, 0].set_ylabel("Forward speed (m/s)")
     axes[1, 0].set_ylabel("Yaw rate (rad/s)")
     axes[2, 0].set_ylabel("Center scan min. (m)")
