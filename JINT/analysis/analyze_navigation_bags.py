@@ -109,7 +109,7 @@ def plot_traces(path, selected):
             for ax in (axes[0, column], axes[1, column], axes[2, column]):
                 ax.axvspan(repeated[1], repeated[2], color="#cab2d6", alpha=0.40, zorder=0)
         axes[0, column].set_title(title_map.get(name, name))
-        axes[2, column].set_xlabel("Time from bag start (s)")
+        axes[2, column].set_xlabel("Time from recording start (s)")
         for ax in axes[:, column]:
             ax.grid(color="0.91", linewidth=0.55)
     axes[0, min(1, len(selected) - 1)].legend(frameon=False, fontsize=8, loc="upper right")

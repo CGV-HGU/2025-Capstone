@@ -422,9 +422,8 @@ frames. The resulting counts describe these two approaches.
 lectern_goals.csv lists the 20 baseline daylight hall goals (DS-H2). The
 sunlight-tuned run 21 (excluded from ESM_2) is identifiable in the source model
 log. The two Nov. 30 driving observations are retained separately in
-lectern_field.csv for provenance; they are outside the navigation and scan-audit
-cohorts. Both passed the
-lectern. Run 02 was cancelled after intervention, contact status was unknown,
+lectern_field.csv. Neither run is counted in the two sets of 57. The robot passed
+the lectern in both runs. Run 02 was cancelled after intervention, contact status was unknown,
 and neither physical endpoint was measured.
 lectern_ranges.csv uses one channel per stationary placement from bag seconds
 2 through 12 (end excluded). The tape origin was the floor projection of the
@@ -454,7 +453,9 @@ sampled-frame CSVs.
 retained_field_scan_ranges.csv summarizes all /scan finite returns, > 10 m
 unclipped counts, map-to-odom transform identity checks, and >= 1.0 s stationary
 zero-command checks across the 57 selected Nov. 27--29 field bags; recomputed into
-recomputed_retained_field_scans.csv. Blank displacement or yaw denotes no evaluable\nstop. The maximum displacement uses distance from the start of each interval;\nyaw span is the unwrapped maximum minus minimum. bridge_failure_forensics.csv records pre-cancel
+recomputed_retained_field_scans.csv. Blank displacement or yaw means no stop could be evaluated.
+Displacement is measured from the start of each interval. Yaw span is the maximum
+minus the minimum after unwrapping. bridge_failure_forensics.csv records pre-cancel
 scan, odometry, LUT bottom-row saturation bounds, and last costmap cell counts
 for the two physical contact bridge runs (c_bridge_04 and c_bridge_19).
 projection_pose_sensitivity.csv, projection_pitch_tradeoff.csv, and
@@ -493,7 +494,7 @@ field deployments; reproducing the evaluated pipeline requires setting
 model_variant:=default and enable_mask_stabilizer:=false.
 
 floor_class_cohort_check.csv records channel 0 vs channel 1 activation counts
-across 300 sampled frames spanning all six retained RGB cohorts (DS-C1, DS-B2,
+across 300 sampled frames spanning all six RGB datasets (DS-C1, DS-B2,
 DS-H2, DS-H3, DS-P1, DS-M1; produced by audit_floor_class_cohorts.py for both
 PyTorch best.pt and OpenVINO FP16 best_openvino_model), confirming 300/300 frames
 with class-0 floor detections and 0/300 on class 1.
@@ -504,8 +505,8 @@ isolated subprocess Peak RSS (VmHWM), and 198-frame CPU compute under matched
 (relative), and DA-V2 Metric Indoor Small.
 
 floor_segmentation_gt_frames.csv and floor_segmentation_gt_summary.csv record
-per-frame and per-cohort IoU, Precision, Recall, and F1 across 36 human-verified
-frames (6 per RGB cohort; ADE20K Mask2Former initial drafts reviewed and refined
+per-frame and per-dataset IoU, Precision, Recall, and F1 across 36 human-verified
+frames (6 per RGB dataset; ADE20K Mask2Former initial drafts reviewed and refined
 by an author) for both full-frame raw masks and deployed y>=120 scan-band masks.\nRecomputed GT summaries use the integer pixel counts of each frame before rounding.
 """
 

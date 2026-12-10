@@ -343,10 +343,10 @@ def append_navigation_pages(base, destination):
                 height = (width - 48) * source[0].rect.height / source[0].rect.width
                 page = document.new_page(width=width, height=height + 130)
                 page.insert_text((24, 29), title, fontname="hebo", fontsize=13)
-                page.show_pdf_page(pymupdf.Rect(24, 45, width - 24, 45 + height), source, 0)
                 box = pymupdf.Rect(24, height + 58, width - 24, height + 120)
                 if page.insert_textbox(box, caption, fontsize=10) < 0:
                     raise ValueError(f"Caption does not fit: {filename}")
+                page.show_pdf_page(pymupdf.Rect(24, 45, width - 24, 45 + height), source, 0)
         document.save(destination, garbage=3, deflate=True)
 
 
