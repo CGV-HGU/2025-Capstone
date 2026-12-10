@@ -49,9 +49,14 @@
 
 ## 3. 최종 빌드·승인·업로드 마감 (`12/11` 투고 직전)
 
-- [x] **1) 섹션 1 수정 반영 후 독립 클린 빌드**: `bash JINT/manuscript/build_manuscript.sh` 실행 → `19쪽` 이내, **1쪽 `MSC Classification` 유지**, `Overfull \hbox = 0`, 미해결 참조/인용 `0`, [`JINT_draft_source.zip`](../../manuscript/JINT_draft_source.zip) 독립 컴파일 통과 확인.
+- [x] **1) 섹션 1 수정 반영 후 독립 클린 빌드**: `bash JINT/manuscript/build_manuscript.sh` 실행 → `19쪽` 유지([`V-lidar초안_12.pdf`](../../V-lidar%EC%B4%88%EC%95%88_12.pdf)), **1쪽 `MSC Classification` 유지**, `Overfull \hbox = 0`, 미해결 참조/인용 `0`, [`JINT_draft_source.zip`](../../manuscript/JINT_draft_source.zip) 독립 컴파일 통과 확인.
+- [x] **1-b) 초안 12 교차감사 패치 반영 (12/10 오후)**:
+  - `§5.3` `Table 7` 오인용 분리(`pilot 2` 11건→`Table 7`, 1프레임 지연→`Online Resource 2`), `§5.4` `DS-B2` 15+5 모델/3회 학습중복 맥락 복원 및 `unassessable` 연결, `§5.5` `interrupted runs`→`non-completed runs`(run 01 `TIMEOUT` 정합)·소제목 전환 및 마침표 통일, `§3.1` `nc=2` 검증 배경 및 `§3.2` `v=y` 명시, `§4.1` `DS-C1` 제외 3건 설명, `Table 2`·`§4.2` `range distribution` 통일, 초록 `human-verified` 통일 및 `retained`/단문 다듬기.
+  - `\usepackage{xurl}` 추가 및 `references.bib` `[19]` `Roboflow Universe` 중복·`[8]` 날짜 형식 교정으로 p.19 내 단정 마감.
+  - `ESM_1.pdf` `S9`(`pilot_command_odometry.pdf`) 범례 위치 우측 빈 영역으로 벡터 교정(원 bag 부재 가드: `pilot_trace_summary.csv` 미변동), 본문 내 `S3–S6, S8–S9` 개별 인용 추가.
+  - `cover_letter_draft.md` `This paper adds...` 교정 및 `retained` 제거.
 - [ ] **2) [`main.tex`](../../manuscript/main.tex#L487) `Author contributions` & 공저자 최종 승인 확정**:
-  - `"All authors contributed equally to this work."` 유지 vs 6인 저자 CRediT 역할 분담 기재 여부 확정.
+  - **공저자 36장 GT 오버레이 육안 최종 확인(`§4.2 reviewed frame by frame by an author` 문구 검증)** 및 `"All authors contributed equally to this work."` 유지 vs 6인 저자 CRediT 역할 분담 기재 여부 확정.
   - `R3`(학습 데이터 미보존 문구), `R4`(실측 종점 및 결과 분모의 해석), `R5`(이해충돌 없음), `R6`(보관 rosbag 제공 조건), `R7`(ICCAS 2026 서지; [`cover_letter_draft.md`](cover_letter_draft.md)) 최종 확인.
 - [ ] **3) 제출 패키지 생성**: 전원 승인 확인 뒤 아래 명령으로 최종 업로드 디렉터리 생성
   ```bash

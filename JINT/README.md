@@ -1,6 +1,6 @@
 # JINT 원고 · 팀 공유 현황
 
-**12월 11일(금) JINT 투고를 목표로 교수님 검토용 초안 11을 만들었다.** 기준 브랜치는 `paper/jint-2026-12`다. [12월 10일 체크리스트 및 검증 결과](planning/submission/2026-12-10_final_submission_checklist.md) · [비교용 초안 10](V-lidar초안_10.pdf). [최종 확정 통합 계획서](planning/2026-12-09_v10_unified_submission_plan.md) · [교수님 직접 코멘트와 항목별 반영 상태](planning/submission/2026-12-02_professor_feedback.md) · [현재 원고 PDF](V-lidar초안_11.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [제출 파일과 재빌드 방법](planning/submission/2026-12-01_handoff.md#제출-파일과-재빌드)
+**12월 11일(금) JINT 투고를 목표로 교수님 검토용 초안 12를 만들었다.** 기준 브랜치는 `paper/jint-2026-12`다. [12월 10일 체크리스트 및 검증 결과](planning/submission/2026-12-10_final_submission_checklist.md) · [비교용 초안 10](V-lidar초안_10.pdf). [최종 확정 통합 계획서](planning/2026-12-09_v10_unified_submission_plan.md) · [교수님 직접 코멘트와 항목별 반영 상태](planning/submission/2026-12-02_professor_feedback.md) · [현재 원고 PDF](V-lidar초안_12.pdf) · [공동저자 검토본](planning/submission/JINT_author_review.pdf) · [제출 파일과 재빌드 방법](planning/submission/2026-12-01_handoff.md#제출-파일과-재빌드)
 
 다음 담당자·팀원은 [초안 9 통합 수정 계획서](planning/2026-12-04_v9_revision_plan.md), [정지 15배치 기록표](planning/field/screening_ab/static_log.csv), [12월 3일 초안 6 개편 보고](conversation/2026-12-03_v6_draft_overhaul.md)에서 수정 내역과 마감 절차를 확인한다.
 
@@ -18,11 +18,11 @@ Table 8의 57개 bag(복도 17, 구름다리 20, 주간 홀 20)과 Table 9의 57
 
 ## 완성도 평가
 
-아래 표는 현재 최신 **`V-lidar초안_11.pdf`(그림 9개·표 9개)** 기준의 내부 점검 기록이다. 교수님·팀원 감사 대조 내역은 [최종 확정 통합 계획서](planning/2026-12-09_v10_unified_submission_plan.md), [탈보고서투 감사](planning/2026-12-08_de_reporting_and_consistency_audit.md), [12월 2일 대조표](planning/submission/2026-12-02_professor_feedback.md)에 있다.
+아래 표는 현재 최신 **`V-lidar초안_12.pdf`(19쪽, 그림 9개·표 9개)** 기준의 내부 점검 기록이다. 교수님·팀원 감사 대조 내역은 [최종 확정 통합 계획서](planning/2026-12-09_v10_unified_submission_plan.md), [탈보고서투 감사](planning/2026-12-08_de_reporting_and_consistency_audit.md), [12월 2일 대조표](planning/submission/2026-12-02_professor_feedback.md)에 있다.
 
 | 항목 | 판정 | 확인한 근거와 남은 일 |
 | --- | --- | --- |
-| 1. 원고와 소스 패키지 일치 | 충족 | 제출용 ZIP에서 내부 `R3–R7` 메모를 제거했다. ZIP만 풀어 독립 컴파일한 결과 `V-lidar초안_11.pdf`(`Overfull \hbox = 0`, 미해결 인용·참조 0건)와 일치했다. 본문 그림은 **9개**, 표는 **9개**, 참고문헌은 **24편**이다. [소스 ZIP](manuscript/JINT_draft_source.zip) |
+| 1. 원고와 소스 패키지 일치 | 충족 | 제출용 ZIP에서 내부 `R3–R7` 메모를 제거했다. ZIP만 풀어 독립 컴파일한 결과 `V-lidar초안_12.pdf`(`19`쪽, `Overfull \hbox = 0`, 미해결 인용·참조 0건)와 일치했다. 본문 그림은 **9개**, 표는 **9개**, 참고문헌은 **24편**이다. [소스 ZIP](manuscript/JINT_draft_source.zip) |
 | 2. 핵심 수치 재현 | 충족 | `ESM_2.zip`의 코드·배열로 MDE 4종 자원 비교(`Table 5`, 4T `2.8×`–`58×` 지연·`2.7×`–`67×` 연산량 절감), 36장 정수 픽셀 집계 기반 바닥 GT(`Table 3`, scan-band Mean IoU `0.888`, Median `0.959`), 필터 재생(`26%`·`23%`, `368→100 ms`), 300프레임 클래스 검사를 확인했다. GT 표는 ZIP에서 재계산할 수 있으며, 클래스 검출 재실행에는 원본 RGB와 모델이 필요하다. [수치 ZIP](analysis/evidence/ESM_2.zip) · [보충 그림 PDF](analysis/evidence/ESM_1.pdf) |
 | 3. 주행 결과의 출처 구분 | 충족 | `DS-H1..DS-M1` 코호트 ID 기준으로 보관 `57`회차(`DS-H1`/`DS-B1`/`DS-C1`), `DS-B2` `20`회(`17/20` 통과, `15/20` Nav2 완료, 접촉 2회+비접촉 유턴 1회), `DS-H2` 기본 모델 주행 20회·`DS-H3` 정지 4배치 및 §5.4 구름다리 모델별 부분집합을 분리 제시한다. |
 | 4. 원래 모델 재현 정보 | 부분 | 300프레임 클래스 ID 0 검출, `nav_test_11_26`·`nav_bridge_02`의 `/scan` 재생 일치(`1,055/1,057`, `390/423`), 36장 현장 바닥 IoU(`0.888`)를 확보했다. 원 학습셋 분할 수·라벨 정의(`R3`)만 공저자 확인이 남았다. [클래스 재생 수치](analysis/evidence/floor_class_scan_replay.csv) |

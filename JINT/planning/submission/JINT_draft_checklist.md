@@ -2,7 +2,7 @@
 
 12월 현행 제출 순서와 회신 문안은 [투고 인계서](2026-12-01_handoff.md)에 있다. 아래에는 검증 근거와 선행 원고 이력을 보관한다.
 
-[현재 투고 판단](../../README.md) · [투고 형식 초안 PDF](../../V-lidar초안_11.pdf) · [내부 검토본 PDF](JINT_author_review.pdf) · [LaTeX 원고](../../manuscript/main.tex) · [소스 ZIP](../../manuscript/JINT_draft_source.zip) · [커버레터 초안](cover_letter_draft.md)
+[현재 투고 판단](../../README.md) · [투고 형식 초안 PDF](../../V-lidar초안_12.pdf) · [내부 검토본 PDF](JINT_author_review.pdf) · [LaTeX 원고](../../manuscript/main.tex) · [소스 ZIP](../../manuscript/JINT_draft_source.zip) · [커버레터 초안](cover_letter_draft.md)
 
 현재 원고는 **기존 rosbag 분석, 동일 RGB 재생, 11월 28–29일 구름다리 보관본 20회의 실험자 사후 판정**을 연구 범위로 삼는다. 제출 전에는 기록의 출처·실행 설정·데이터 선언을 교신저자와 대조한다. 내부 검토본의 주황색 표시로 확인 위치를 찾을 수 있다.
 
@@ -21,7 +21,7 @@
 
 IJCAS 원고의 ORCID 4개를 공개 등록 이름과 대조하고, Hyunmo Kang의 공개 ORCID는 이름과 한동대 소속을 확인해 연결했으며, Minseok Lee는 본인 확인 번호를 반영해 6인 전원 제목 페이지에 연결했다. [Hyunwoo Gu](https://orcid.org/0009-0008-2779-648X) · [Gunmin Yoo](https://orcid.org/0009-0001-6453-8075) · [Hyunseo Lee](https://orcid.org/0009-0004-8217-7201) · [Hyunmo Kang](https://orcid.org/0009-0004-7846-649X) · [Minseok Lee](https://orcid.org/0009-0008-5641-2721) · [Sung Soo Hwang](https://orcid.org/0000-0002-0863-7503)
 
-**12/10 초안 11 PDF 교정.** 첫 페이지에서 제목(`V-LiDAR: Task-Oriented Monocular Virtual Scanning for Efficient Indoor Robot Navigation`), 저자 6인 전원 ORCID 아이콘, 새 논문형 초록(200단어, 4스레드 누적 CPU 시간 비교), 키워드 및 MSC 분류까지 1쪽에 완결 배치됨을 확인했다. 본문은 **19쪽 이내, 그림 1–9, 표 1–9, 참고문헌 24편**과 보충자료 1·2(`ESM_1.pdf`, `ESM_2.zip`)로 구성되며, 참고문헌 `[8]`이 ICCAS 2026 `FrBT3.1` 프로그램으로 연결된다. 중복 투고 검토 결과 제어로봇시스템학회지(ICROS)는 V-LiDAR와 무관한 별도 논문이며, IJCAS(`JCAS-D-26-00860`) 및 IEEE Access(`Access-2026-51740`)는 모두 거절 종결로 블로커가 없다. [ICCAS 프로그램](https://ras.papercept.net/conferences/conferences/ICCAS2026/program/ICCAS2026_ContentListWeb_4.html#frbt3_01)
+**12/10 초안 12 PDF 교정.** 첫 페이지에서 제목(`V-LiDAR: Task-Oriented Monocular Virtual Scanning for Efficient Indoor Robot Navigation`), 저자 6인 전원 ORCID 아이콘, 초록(199단어, 4스레드 누적 CPU 시간 비교), 키워드, 분야 번호 `(3), (6), (7)` 및 MSC 분류까지 1쪽에 완결 배치됨을 확인했다. 본문은 **19쪽, 그림 1–9, 표 1–9, 참고문헌 24편**과 보충자료 1·2(`ESM_1.pdf`, `ESM_2.zip`)로 구성되며, 참고문헌 `[8]`이 ICCAS 2026 `FrBT3.1` 프로그램으로 연결된다. 중복 투고 검토 결과 제어로봇시스템학회지(ICROS)는 V-LiDAR와 무관한 별도 논문이며, IJCAS(`JCAS-D-26-00860`) 및 IEEE Access(`Access-2026-51740`)는 모두 거절 종결로 블로커가 없다. [ICCAS 프로그램](https://ras.papercept.net/conferences/conferences/ICCAS2026/program/ICCAS2026_ContentListWeb_4.html#frbt3_01)
 
 **저자 확인.** Methods에 AI가 수행한 표본 이미지 검토와 실험자가 제공한 구름다리 사후 통과 판정의 출처를 밝혔다. 공저자가 직접 확인한 이미지·수치의 범위와 근거를 대조한 뒤 최종 문구를 확정한다. 사사는 ICCAS 승인 문구를 반영했다. 공저자에게 이해충돌·동등 기여·최종본 승인을, 교신저자에게 보관 rosbag 제공 조건을 확인한다. [JINT 투고 지침](https://link.springer.com/journal/10846/submission-guidelines)
 
