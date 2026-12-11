@@ -82,7 +82,7 @@ The OMO-R1 robot mounts a fixed forward RGB camera and an onboard Intel Core Ult
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.76\textwidth]{pipeline.pdf}
+  \includegraphics[width=0.66\textwidth]{pipeline.pdf}
   \caption{V-LiDAR processing pipeline in \texttt{DS-B2} run~14: (a) RGB input and floor mask with scan-band line (dashed) and selected edge (ring); (b) ground-plane ray projection and temporal filtering; (c) scan return overlaid on the Nav2 local costmap (Free~0, Graded~1--98, Inscribed~99, Lethal~100) and plan (inset shows the OMO-R1 robot platform and camera mount).}
   \label{fig:pipeline}
 \end{figure*}
@@ -170,7 +170,7 @@ ID & Environment & Runs & Signals & Evaluation role \\
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.76\textwidth]{site_views_archive.pdf}
+  \includegraphics[width=0.70\textwidth]{site_views_archive.pdf}
   \caption{Representative onboard camera views: (a) wheeled lectern in \texttt{DS-H2} (run~01), (b) blue bin on bridge in \texttt{DS-B2} (run~14), and (c) chair in corridor \texttt{DS-C1} (run~20); \texttt{DS-H1} has no RGB.}
   \label{fig:site-views}
 \end{figure*}
@@ -195,12 +195,12 @@ The deployed temporal filter ($\alpha=0.6$, two-frame confirmation gate) was rep
 
 \subsection{Field floor segmentation accuracy and stationary lectern precision}\label{sec:lectern}
 
-Table~\ref{tab:seg-gt} reports field segmentation accuracy across 36 human-verified frames. Across all verified frames, the deployed scan band ($y \ge 120$, 50-px filter, two $7\times7$ closings) achieved $0.888$ mean and $0.959$ median IoU, outperforming raw full-frame masks ($0.872$ mean IoU) with $0.929$ precision and $0.929$ recall. Performance remained high in sunlit scenes (\texttt{DS-H2}: $0.897$ mean IoU; \texttt{DS-H3}: $0.966$), while glare in glossy \texttt{DS-M1} reflections lowered mean IoU to $0.818$ (median $0.980$).
+Across real-world indoor scenes, V-LiDAR achieved strong floor segmentation accuracy inside the active scan band, with lower means in two datasets tracing to isolated glare or sharp-turn failures (Table~\ref{tab:seg-gt}). Over the 36 human-verified frames spanning six indoor RGB datasets, the deployed $y \ge 120$ scan-band pipeline reached $0.888$ mean IoU, $0.959$ median IoU (IQR $0.064$), $0.929$ precision, and $0.929$ recall, improving over full-frame raw masks ($0.872$ mean, $0.948$ median IoU); a broader 300-frame strided check likewise confirmed active floor detection on every sampled frame ($30.04\%$--$57.06\%$ floor coverage). Scan-band gating yielded the largest gain in the mixed pilots (\texttt{DS-P1}), raising mean IoU from $0.853$ to $0.904$ by excluding upper-window glare. Mean IoU fell below the median in two datasets because of single-frame outliers: one reflective-tile frame in \texttt{DS-M1} dropped below the $0.15$ confidence threshold ($0.000$ IoU despite a $0.980$ median), and one sharp corridor turn in \texttt{DS-C1} misclassified bright lockers and walls ($0.348$ IoU despite $0.995$ recall and a $0.945$ median). These isolated frame errors motivate evaluating temporal confirmation on projected scan outputs.
 
-\begin{table*}[t]
+\begin{table}[t]
 \caption{Floor segmentation accuracy on 36 human-verified frames (6 per retained RGB dataset; $320\times256$ $W{\times}H$ grid). Raw is full-frame floor mask; Scan band applies $y \ge 120$, 50-px, and $7\times7$ closing.}\label{tab:seg-gt}
-\centering\footnotesize
-\setlength{\tabcolsep}{5.5pt}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
  & Raw full & \multicolumn{5}{c}{Deployed scan band ($y \ge 120$)} \\
@@ -217,7 +217,7 @@ Dataset & Mean IoU & Mean IoU & Median & IQR & Precision & Recall \\
 \textbf{All verified ($\mathbf{n=36}$)} & \textbf{0.872} & \textbf{0.888} & \textbf{0.959} & \textbf{0.064} & \textbf{0.929} & \textbf{0.929} \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 In \texttt{DS-H3} stationary lectern tests over a $10\text{ s}$ window ($2\le t < 12\text{ s}$), V-LiDAR maintained tight scan-to-scan precision across all 340 target-bearing scans (Table~\ref{tab:lectern-ranges} and Online Resource~1, Fig.~S11). Along the centerline from $2.50\m$ to $4.00\m$, scan IQR grew modestly from $0.54$ to $3.30\text{ cm}$, consistent with coarser ground-plane pixel spacing from $2.26$ to $5.72\text{ cm/px}$. Because wheels lifted the lectern's lower panel clear of the floor, physical alignment to the tape baseline remained unverified, so the observed median offsets of $-5.0$ to $+1.7\text{ cm}$ measure fixed-placement repeatability rather than surveyed distance accuracy.
 
@@ -238,7 +238,7 @@ We repeated the benchmark with four OpenVINO threads and passive OpenMP waiting 
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.74\textwidth]{box_approach.pdf}
+  \includegraphics[width=0.64\textwidth]{box_approach.pdf}
   \caption{Offline box-approach comparison on \texttt{DS-M1}: (a,b) annotated RGB crops; (c,d) monotonic rank of each perception cue versus apparent box width.}
   \label{fig:box-cues}
 \end{figure*}
@@ -274,10 +274,10 @@ The rate at which the node published new scans set the time scale for temporal f
 
 In paired filter replay (Table~\ref{tab:filter}), deployed filtering ($\alpha=0.6$, two-frame gate) reduced frame-to-frame range steps by $43\%$ in the stationary reflective hall clip and by $26\%$ and $23\%$ in moving runs. It also cut validity transitions by $43\%$ and $41\%$, suppressing $109/228$ and $107/166$ brief withheld episodes before confirmation while admitting valid returns at median delays of $136$ and $100\text{ ms}$. However, Fig.~\ref{fig:filter-examples}(a) reveals a carryover failure from unclipped inputs: a single $327.74\m$ raw reading seeded the EMA state at $199.78\m$, delaying subsequent $2.33\m$ obstacle returns by $368\text{ ms}$ to fall below $10\m$ and $468\text{ ms}$ to enter the $5\m$ Nav2 band (results across all 12 tested filter settings appear in Online Resource~2).
 
-\begin{table*}[t]
+\begin{table}[t]
 \caption{Temporal filtering in paired replay across \texttt{DS-M1} and \texttt{DS-P1}.}\label{tab:filter}
-\centering\footnotesize
-\setlength{\tabcolsep}{6pt}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 \multicolumn{6}{@{}l}{\textbf{(a) Stability and validity transitions}} \\
@@ -300,7 +300,7 @@ Bridge pilot 1 & 228 & 119 & 109 & 136 & 368 \\
 Bridge pilot 2 & 166 & 59 & 107 & 100 & 136 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 \begin{figure}[t]
   \centering
@@ -311,10 +311,10 @@ Bridge pilot 2 & 166 & 59 & 107 & 100 & 136 \\
 
 In the replay shown in Fig.~\ref{fig:filter-examples}(a), screening inputs before smoothing shortened the wait for a valid return from $368$ to $100\text{ ms}$. Screening also recovered 11 multi-frame episodes beyond $5\m$ in pilot~2 (Table~\ref{tab:screen-duration}), although it delayed the first valid output by one frame in other episodes (Online Resource~2). Within the $5\m$ marking range, we compared episodes lasting at least two frames in which both filters produced an in-band output: screening advanced that output in 74 of 1,168 episodes in pilot~1 and 13 of 613 in pilot~2, whereas all remaining paired episodes shared identical onset times. In the goal-active replays of bridge run~14 (171 matched frames) and corridor run~20 (1,240), raw returns remaining within $5\m$ for one or two frames could leave the deployed filter output above $5\m$, though no miss lasted three frames (Online Resource~2). Outside the scan band, Fig.~\ref{fig:floor-reflection} shows how vertical gating ($y \ge 120$) prevents upper-window glare from entering projection.
 
-\begin{table*}[t]
+\begin{table}[t]
 \caption{Pre-filter $0.1$--$10\m$ range screening versus deployed filtering across raw $0.1$--$10\m$ episode lengths (\texttt{DS-P1}).}\label{tab:screen-duration}
-\centering\footnotesize
-\setlength{\tabcolsep}{6pt}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
  & & & \multicolumn{4}{c}{Episodes admitted by} \\
@@ -328,7 +328,7 @@ Pilot & Raw length & Episodes & Both & Deployed only & Screened only & Neither \
 2 & $\ge 2$ frames & 203 & 192 & 0 & \textbf{11} & 0 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 \begin{figure}[t]
   \centering
@@ -339,10 +339,10 @@ Pilot & Raw length & Episodes & Both & Deployed only & Screened only & Neither \
 
 The 57-recording field distribution confirms that unclipped far-field returns occur routinely in practice (Table~\ref{tab:bag-range-audit}). Every retained recording contained scan returns $>10.0\m$, spanning $48.27\%$ of all frames, and $42.00\%$ of finite returns fell beyond the $5.0\m$ Nav2 marking limit. All 57 recordings maintained identity \texttt{map}-to-\texttt{odom} transforms, with stationary zero-command drift bounded within $1.85\text{ mm}$ and $0.84^\circ$ across all evaluable stops.
 
-\begin{table*}[t]
+\begin{table}[t]
 \caption{Published \texttt{/scan} range distribution across 57 field recordings (25,384 scans, 3,212,464 finite returns). Every recording contained returns $>10\m$.}\label{tab:bag-range-audit}
-\centering\footnotesize
-\setlength{\tabcolsep}{6pt}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 & & & \multicolumn{3}{c}{Finite returns (\%)} \\
@@ -356,19 +356,19 @@ Dataset & Runs & Frames $>10\m$ (\%) & $\le 5.0\m$ & $(5,10]\m$ & $>10\m$ \\
 \textbf{Total} & \textbf{57} & \textbf{48.27} & \textbf{58.00} & \textbf{34.22} & \textbf{7.78} \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 \subsection{Real-world navigation performance}\label{sec:archived-hall}\label{sec:class5-pilot}
 
 Nav2 reported goal completion in $18/20$ hall runs (\texttt{DS-H1}) and $7/20$ bridge runs (\texttt{DS-B1}), where operators interrupted ten runs (Table~\ref{tab:session-outcomes}). In the corridor (\texttt{DS-C1}), Nav2 completed one of eight runs with a 90~s deadline and eight of nine without a deadline. Entering the goal radius in wheel odometry did not guarantee a completed goal. Two interrupted bridge runs and one timed-out corridor run came within $0.50\m$ of the nominal goal; Online Resource~1, Figs.~S3 and~S10 summarize the hall trajectories and odometry diagnostics, while Fig.~S5 illustrates a pilot global-planning failure.
 
-\begin{table*}[t]
+\begin{table}[t]
 \caption{Nav2 outcomes across 57 formal runs (\texttt{DS-H1}, \texttt{DS-B1}, and \texttt{DS-C1}). Median completion time is computed over completed runs only.}\label{tab:session-outcomes}
-\centering\footnotesize
-\setlength{\tabcolsep}{5pt}
+\centering\scriptsize
+\setlength{\tabcolsep}{1.6pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
-Dataset & Deadline & Runs & Completed & Timeout & Interrupted & Median time (s) \\
+Dataset & Deadline & Runs & Completed & Timeout & Interrupted & \shortstack[r]{Median\\time (s)} \\
 \midrule
 \texttt{DS-H1} (Hall) & 60~s & 20 & 18 & 2 & 0 & 43.2 \\
 \texttt{DS-B1} (Bridge) & 90~s & 20 & 7 & 3 & 10 & 41.1 \\
@@ -377,32 +377,32 @@ Dataset & Deadline & Runs & Completed & Timeout & Interrupted & Median time (s) 
 \texttt{DS-C1} (Corridor) & None & 9 & 8 & 0 & 1 & 90.5 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 In the 20 bridge obstacle runs (\texttt{DS-B2}), the robot passed the blue bin 17 times and Nav2 reported 15 completed goals, as operators stopped two runs after passage upon judging the goal unreachable; physical arrival remained \emph{unassessable} across all navigation datasets because endpoints were not surveyed. The three runs without passage ended in contact (runs~04 and~19) or a manual stop after a U-turn and unsuccessful replanning (run~16, $47.7\text{ s}$). Of these 20 runs, 15 used the baseline floor detector and five (runs~05 and~17--20) used a sunlight-fine-tuned model, with three of those fine-tuned runs (runs~18--20, including contact run~19) later supplying fine-tuning images. Excluding those three runs gave 15 passages and 13 completions in 17 runs, and restricting the analysis to the 15 baseline-model runs gave 13 passages and 11 completions. Nav2 also completed all 20 baseline-model daylight hall runs (\texttt{DS-H2}, median $33.8\text{ s}$).
 
 The cart and chair recordings show where high-cost cells lay relative to the projected boundaries. In bridge run~02 (\texttt{DS-B1}), all 20 cells within $0.25\m$ of the median projected endpoint carried inscribed or lethal cost at each of two sampled times (Online Resource~1, Fig.~S7; trajectory in Fig.~\ref{fig:pilot}). In corridor run~20 (\texttt{DS-C1}), the corresponding counts were 17 of 20 and 19 of 19 cells (Fig.~\ref{fig:chair-scan}). In eight of nine corridor progress failures, a local costmap clear request was followed by a forward command (Fig.~\ref{fig:class5-recovery}).
 
-\begin{figure*}[t]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=0.66\textwidth]{bridge_session_examples.pdf}
+  \includegraphics[width=\columnwidth]{bridge_session_examples.pdf}
   \caption{Completed \texttt{DS-B1} bridge runs in wheel odometry: (a--c) open-frame cart (run~02) and (d--f) blue bin (run~08).}
   \label{fig:pilot}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}[b]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=0.62\textwidth]{class5_chair_scan.pdf}
+  \includegraphics[width=\columnwidth]{class5_chair_scan.pdf}
   \caption{Corridor \texttt{DS-C1} run~20: (a,c) below-seat boundary pixels (zoomed insets) and (b,d) filtered scan on local costmap.}
   \label{fig:chair-scan}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}[t]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=0.62\textwidth]{class5_pilot_recovery.pdf}
+  \includegraphics[width=\columnwidth]{class5_pilot_recovery.pdf}
   \caption{Corridor \texttt{DS-C1} run~20 recovery: (a) RGB frames; (b) wheel-odom goal distance; (c) speed and clear at 90~s.}
   \label{fig:class5-recovery}
-\end{figure*}
+\end{figure}
 
 \subsection{Failure cases and operational limits}\label{sec:failures}
 
@@ -508,17 +508,17 @@ Analysis scripts and checks were prepared with AI-assisted coding tools; the aut
 \bibitem{lucas1981iterative} B. D. Lucas and T. Kanade, ``An iterative image registration technique with an application to stereo vision,'' in \textit{Proc. 7th Int. Joint Conf. Artif. Intell. (IJCAI)}, vol. 2, pp. 674--679, 1981.
 \end{reference}
 
-\biography{hyunwoo.jpg}{Hyunwoo Gu}{was born in Seoul, South Korea, in 1999. He received the B.S. degree in computer science from Handong Global University, Pohang, South Korea, in 2025. He is currently pursuing the M.S. degree in the School of Computer Science and Electrical Engineering at Handong Global University. Since 2025, he has been with the Computer Graphics and Vision Laboratory (CGV Lab) under Prof. Sung Soo Hwang and a part-time research intern at the Korea Institute of Robot and Convergence (KIRO). His research interests include robotics, SLAM, artificial intelligence, and computer vision.}
+\biography{hyunwoo.jpg}{Hyunwoo Gu}{was born in Seoul, South Korea, in 1999. He received the B.S. degree in computer science from Handong Global University, Pohang, South Korea, in 2025. He is currently pursuing the M.S. degree in the School of Artificial Intelligence, Computer and Electrical Engineering at Handong Global University. Since 2025, he has been with the Computer Graphics and Vision Laboratory (CGV Lab) under Prof. Sung Soo Hwang and a part-time research intern at the Korea Institute of Robot and Convergence (KIRO). His research interests include robotics, SLAM, artificial intelligence, and computer vision.}
 
-\biography{gunmin.jpg}{Gunmin Yoo}{was born in Seoul, South Korea, in 2000. He received the B.S. degree in computer science from Handong Global University, Pohang, South Korea, in 2025. He is currently pursuing the M.S. degree in the School of Computer Science and Electrical Engineering at Handong Global University. Since 2025, he has been with CGV Lab under Prof. Sung Soo Hwang and a part-time research intern at the Korea Institute of Robot and Convergence (KIRO). His research interests include embodied artificial intelligence, vision-language navigation, and mobile robot perception.}
+\biography{gunmin.jpg}{Gunmin Yoo}{was born in Seoul, South Korea, in 2000. He received the B.S. degree in computer science from Handong Global University, Pohang, South Korea, in 2025. He is currently pursuing the M.S. degree in the School of Artificial Intelligence, Computer and Electrical Engineering at Handong Global University. Since 2025, he has been with CGV Lab under Prof. Sung Soo Hwang and a part-time research intern at the Korea Institute of Robot and Convergence (KIRO). His research interests include embodied artificial intelligence, vision-language navigation, and mobile robot perception.}
 
 \biography{hyunseo.jpg}{Hyunseo Lee}{was born in Busan, South Korea, in 2002. He is currently pursuing the B.S. degree in the School of Artificial Intelligence, Computer and Electrical Engineering at Handong Global University, Pohang, South Korea. Since 2025, he has been with CGV Lab under the supervision of Prof. Sung Soo Hwang. His research interests include mobile robotics, vision-based perception, SLAM, and autonomous navigation.}
 
 \biography{hyunmo.png}{Hyunmo Kang}{is currently pursuing the B.S. degree in the School of Artificial Intelligence, Computer and Electrical Engineering at Handong Global University, Pohang, South Korea. Since 2025, he has been with CGV Lab under the supervision of Prof. Sung Soo Hwang. His research interests include deep learning deployment, edge AI acceleration, autonomous robotics, and visual perception.}
 
-\biography{minseok.png}{Minseok Lee}{is currently pursuing the B.S. degree in the School of Artificial Intelligence, Computer and Electrical Engineering at Handong Global University, Pohang, South Korea. Since 2025, he has been with CGV Lab under the supervision of Prof. Sung Soo Hwang. His research interests include mobile robotics, visual SLAM, robust navigation, and sensor fusion.}
+\biography{minseok.png}{Minseok Lee}{was born in Incheon, South Korea, in 2000. He is currently pursuing the B.S. degree in the School of Artificial Intelligence, Computer and Electrical Engineering at Handong Global University, Pohang, South Korea. Since 2025, he has been with CGV Lab under the supervision of Prof. Sung Soo Hwang. His research interests include mobile robotics, visual SLAM, robust navigation, and sensor fusion.}
 
-\biography{sungsoo.png}{Sung Soo Hwang}{was born in Busan, South Korea, in 1983. He received the B.S. degree in computer science and electrical engineering from Handong Global University, Pohang, South Korea, in 2008 and the M.S. and Ph.D. degrees in electrical engineering from the Korea Advanced Institute of Science and Technology (KAIST), Daejeon, South Korea, in 2010 and 2015, respectively. He is currently an associate professor with the School of Computer Science and Electrical Engineering, Handong Global University, Pohang, South Korea. His research interests include robotics, artificial intelligence, visual SLAM, and neural-rendering-based 3D reconstruction.}
+\biography{sungsoo.png}{Sung Soo Hwang}{was born in Busan, South Korea, in 1983. He received the B.S. degree in computer science and electrical engineering from Handong Global University, Pohang, South Korea, in 2008 and the M.S. and Ph.D. degrees in electrical engineering from the Korea Advanced Institute of Science and Technology (KAIST), Daejeon, South Korea, in 2010 and 2015, respectively. He is currently an associate professor with the School of Artificial Intelligence, Computer and Electrical Engineering, Handong Global University, Pohang, South Korea. His research interests include robotics, artificial intelligence, visual SLAM, and neural-rendering-based 3D reconstruction.}
 
 \clearafterbiography
 \relax
