@@ -1,0 +1,21 @@
+Dear Editor,
+
+Please consider the substantially revised and expanded manuscript *V-LiDAR: Task-Oriented Monocular Virtual Scanning for Efficient Indoor Robot Navigation* for publication in the *International Journal of Control, Automation, and Systems* (IJCAS). This submission is a complete overhaul addressing the Associate Editor and Reviewer 1--2 comments on our prior submission (**Ms. No. JCAS-D-26-00860**, *Vision-Based 2D Scan Generation for Obstacle Avoidance Using Floor Segmentation*).
+
+In summary, the revised manuscript resolves every technical concern raised on JCAS-D-26-00860 through new onboard experiments, paired replays, and forensic field analyses:
+1. **ROI and Temporal-Filter Ablation:** Quantitative evaluation of the $y \ge 120$ scan band against glare and paired-replay ablations of the two-frame confirmation gate ($\alpha=0.6$) and pre-filter $0.1$--$10$ m range screening (`368` to `100` ms recovery delay).
+2. **Multi-Environment and Lighting Expansion:** Expansion from a single corridor box to three indoor environments (hall, skybridge, and corridor) and six RGB datasets spanning bright daylight glare, shadows, and glossy floor reflections, achieving **0.888 mean IoU** (0.959 median) across **36 human-verified frames**.
+3. **Geometric Sensitivity and Resolution Formulation:** Explicit ground-plane lookup equations with mounting height ($\Delta h$) and pitch ($\Delta\gamma$) sensitivity bounds, range-dependent spatial resolution (`2.26`--`5.72` cm/px), and kinematic stopping margins (`0.255`--`0.365` m).
+4. **Onboard CPU Comparison Against Dense MDE Baselines:** Matched onboard CPU benchmarks on 198 frames showing `14.22` ms per-frame offline latency under default execution and, under a matched four-thread cap, `2.7` to `67` times lower cumulative CPU time than MiDaS v2.1 Small and Depth Anything V2 Small alongside scan-to-scan approach cues and callback cadences.
+5. **Failure-Mode Forensics and Costmap Linkage:** Cell-level verification linking projected floor boundaries to Nav2 local costmap marking and quantitative diagnosis of three operational failure modes (lateral FOV exit, bottom-row clipping, and vision-independent wheel-odometry stalls).
+6. **Expanded Authorship (4 to 6 Authors):** Two additional coauthors (Hyunmo Kang and Minseok Lee) who contributed substantially to the expanded onboard benchmarking, field acquisition, and forensic costmap/replay analyses are added alongside the original four authors.
+
+In 20 bridge runs with the deployed filter, the robot passed the obstacle 17 times and Nav2 reported 15 completed goals, while the two contact cases expose how obstacle disappearance outside lateral or bottom image bounds leaves stale costmap cells. Our ICCAS 2026 extended abstract, *Vision-Based 2D Scan Generation for Obstacle Avoidance Using Floor Segmentation* (Ref. [8]), introduced the core scan concept in a single corridor; all expanded evaluations, dense MDE comparisons, paired filter replays, and costmap forensics in this manuscript are original contributions prepared exclusively for IJCAS.
+
+This manuscript is prepared as an original submission to IJCAS; exclusive-submission, competing-interests, and final author-approval declarations are pending coauthor review.
+
+Sincerely,
+
+Sung Soo Hwang\
+Handong Global University\
+sshwang@handong.edu
