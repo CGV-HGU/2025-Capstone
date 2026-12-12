@@ -99,7 +99,7 @@ The OMO-R1 robot mounts a fixed forward RGB camera and an onboard Intel Core Ult
   \label{fig:pipeline}
 \end{figure*}
 
-The deployed OpenVINO FP16 detector uses a 100-epoch YOLO11n-seg checkpoint trained for traversable-floor segmentation \cite{floorproject} (epoch-100 validation mask precision $0.805$, recall $0.761$, $\text{mAP}_{50}=0.802$, and $\text{mAP}_{50\text{--}95}=0.562$; original dataset split counts are unavailable in the public record) and extracts traversable-floor masks from output channel~0, whose class assignment matches recorded scans in replay verification (Online Resource~2). Morphological closing bridges small mask gaps within the $7\times7$ kernel, whereas wider glare or shadow gaps survive and create spurious near-field returns. Close obstacles filling an entire column saturate at the $2.18\m$ blind limit, and field pixel-level accuracy is evaluated below against human-verified ground truth.
+The deployed OpenVINO FP16 detector uses a 100-epoch YOLO11n-seg checkpoint trained for traversable-floor segmentation \cite{floorproject} (epoch-100 validation mask precision $0.805$, recall $0.761$, $\text{mAP}_{50}=0.802$, and $\text{mAP}_{50\text{--}95}=0.562$; the exported dataset version and split counts were not preserved in the training archive) and extracts traversable-floor masks from output channel~0, whose class assignment matches recorded scans in replay verification (Online Resource~2). Morphological closing bridges small mask gaps within the $7\times7$ kernel, whereas wider glare or shadow gaps survive and create spurious near-field returns. Close obstacles filling an entire column saturate at the $2.18\m$ blind limit, and field pixel-level accuracy is evaluated below against human-verified ground truth.
 
 \subsection{Calibrated planar projection, pose sensitivity, and visibility}\label{sec:projection}
 
@@ -110,7 +110,7 @@ Using calibrated intrinsics $f_x = 258.5994$, $f_y = 273.6966$, $c_x = 159.4597$
  x(v) &= \frac{h}{\tan(\phi(v)+\gamma)}, \\
  r(u,v) &= \frac{x(v)}{\cos\theta(u)} . \label{eq:ground-range}
 \end{align}
-To conform to the ROS~2 \texttt{LaserScan} convention, angular bins are ordered so that positive bearings point left. Over the $2.18$--$5.00\m$ marking band within $v \ge 120$, this lookup table agrees with 3D ray-plane intersection within $0.012\m$ in range and $0.414^\circ$ in bearing.
+To conform to the ROS~2 \texttt{LaserScan} convention, angular bins are ordered so that positive bearings point left. Over the $2.18$--$5.00\m$ marking band within $v \ge 120$, this lookup table agrees with 3D ray-plane intersection within $0.012\m$ in range and $0.414^\circ$ in bearing (Online Resource~2).
 
 Under nominal mounting with $h_0=1.05\m$ and $\gamma_0=2.0^\circ$, the bottom image row $v=255$ touches the floor at $2.18\m$ straight ahead and $2.56\m$ at the $\pm31.5^\circ$ edges (Fig.~\ref{fig:scan-visibility}). Any obstacle closer than $2.18\m$ enters a geometric blind zone. Active columns populate 127 of 141 nominal $0.5^\circ$ scan bins. Along the center column, vertical resolution $|\partial x/\partial v|=(x^2+h^2)/[h f_y(1+(v-c_y)^2/f_y^2)]$ coarsens quadratically with range, growing from $2.26\text{ cm/px}$ at $2.50\m$ to $3.19\text{ cm/px}$ at $3.00\m$ and $5.72\text{ cm/px}$ at $4.00\m$.
 
@@ -436,7 +436,7 @@ The contact runs illustrate two ways a floor boundary can leave the image, where
 
 \medskip
 \noindent\textbf{Task-oriented efficiency versus geometric tradeoffs.}
-An indoor planner can use a floor boundary without reconstructing the depth of the whole image. On the robot's CPU, the three dense depth pipelines took $2.8$--$58$ times as long per frame ($2.7$--$67$ times in cumulative 4-thread CPU time; Table~\ref{tab:timing} and Online Resource~2). V-LiDAR publishes its result as a standard \texttt{LaserScan}, which the existing planner and controller can use. The computational saving comes with a geometric constraint. A usable range needs a visible floor boundary on a locally planar surface. An overhang that leaves the floor visible can escape the scan entirely.
+An indoor planner can use a floor boundary without reconstructing the depth of the whole image. On the robot's CPU, the three dense depth pipelines took $2.8$--$58$ times as long per frame under a four-thread cap ($2.7$--$67$ times in cumulative CPU time; Table~\ref{tab:timing} and Online Resource~2). V-LiDAR publishes its result as a standard \texttt{LaserScan}, which the existing planner and controller can use. The computational saving comes with a geometric constraint. A usable range needs a visible floor boundary on a locally planar surface. An overhang that leaves the floor visible can escape the scan entirely.
 
 \medskip
 \noindent\textbf{Practical guidelines for filtering and blind-zone safety.}
