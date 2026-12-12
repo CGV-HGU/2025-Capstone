@@ -10,7 +10,14 @@ mkdir -p "$staging/source/figures"
 cp IJCAS.cls picins.sty orcid_mark.png lectern_range_rows.tex main.tex "$staging/source/"
 while IFS= read -r fig; do
   cp "figures/$fig" "$staging/source/figures/"
-done < <(sed -n -e 's/.*\\includegraphics\[[^]]*\]{\([^}]*\)}/\1/p' -e 's/.*\\biography{\([^}]*\)}.*/\1/p' main.tex | sort -u)
+done < <(python3 -c '
+import pathlib, re
+text = "\n".join(line.split("%", 1)[0] for line in pathlib.Path("main.tex").read_text().splitlines())
+figs = set(re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", text))
+figs |= set(re.findall(r"\\biography\{([^}]+)\}", text))
+for f in sorted(figs):
+    print(f)
+')
 
 cd "$staging/source"
 zip -qr "$staging/IJCAS_draft_source.zip" ./*
