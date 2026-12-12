@@ -6,6 +6,18 @@
 \usepackage{multicol}
 \usepackage{stfloats}
 \usepackage{placeins}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
 \graphicspath{{figures/}}
 \newcommand{\m}{\,\mathrm{m}}
 
@@ -82,7 +94,7 @@ The OMO-R1 robot mounts a fixed forward RGB camera and an onboard Intel Core Ult
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.66\textwidth]{pipeline.pdf}
+  \includegraphics[width=0.60\textwidth]{pipeline.pdf}
   \caption{V-LiDAR processing pipeline illustrated on a skybridge obstacle-avoidance trial: (a) RGB input and floor mask with scan-band line (dashed) and selected edge (ring); (b) ground-plane ray projection and temporal filtering; (c) scan return overlaid on the Nav2 local costmap (Free~0, Graded~1--98, Inscribed~99, Lethal~100) and plan (inset shows the OMO-R1 robot platform and camera mount).}
   \label{fig:pipeline}
 \end{figure*}
@@ -170,7 +182,7 @@ ID & Environment & Runs & Signals & Evaluation role \\
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.70\textwidth]{site_views_archive.pdf}
+  \includegraphics[width=0.65\textwidth]{site_views_archive.pdf}
   \caption{Representative onboard camera views: (a) wheeled lectern in \texttt{DS-H2} (run~01), (b) blue bin on bridge in \texttt{DS-B2} (run~14), and (c) chair in corridor \texttt{DS-C1} (run~20); \texttt{DS-H1} has no RGB.}
   \label{fig:site-views}
 \end{figure*}
@@ -232,16 +244,18 @@ In \texttt{DS-H3} stationary lectern tests over a $10\text{ s}$ stationary windo
 
 V-LiDAR preserves monotonic obstacle-approach ordering while running $1.8\times$--$34\times$ faster under default OpenVINO execution, or $2.8\times$--$58\times$ faster under a 4-thread cap, and using substantially less memory than dense MDE baselines on the robot's CPU. Over 27 \texttt{DS-M1} hall approach frames with box widths $43$--$68\text{ px}$ and $38$--$94\text{ px}$ (Fig.~\ref{fig:box-cues}), inverse V-LiDAR range and DA-V2 relative disparity both matched ground-truth width ordering in 35/35 and 118/118 pairs with $>4\text{ px}$ separation. Both methods outperformed MiDaS v2.1 Small, which scored 33/35 and 114/118 pairs.
 
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=0.94\columnwidth]{box_approach.pdf}
+  \caption{Offline box-approach comparison on \texttt{DS-M1}: (a,b) annotated RGB crops; (c,d) monotonic rank of each perception cue versus apparent box width.}
+  \label{fig:box-cues}
+\end{figure}
+
 Table~\ref{tab:timing} compares onboard CPU latency, OpenVINO IR size, and 4-thread isolated Peak RSS over 198 post-warmup frames, with latency CDFs plotted in Online Resource~1 (Fig.~S2). Under default OpenVINO FP16 execution with full 141-channel projection, V-LiDAR averaged $14.22\text{ ms}$ end-to-end (E2E) and $13.73\text{ ms}$ inference. It ran $1.8\times$ faster than OpenVINO MiDaS at $25.51\text{ ms}$ E2E (including $4.17\text{ ms}$ for dense projection) and $33$--$34\times$ faster than DA-V2 Small relative ($474.24\text{ ms}$) and Metric Indoor ($478.08\text{ ms}$). Across all four models, OpenVINO FP16 conversion altered outputs by $\le 0.26\%$ relative to PyTorch. While this $14.22\text{ ms}$ mean reflects isolated offline inference and projection per frame, online navigation admitted callbacks at most every $0.1\text{ s}$ while sharing the CPU with Nav2, yielding the $6.72$--$8.50\text{ Hz}$ scan cadence analyzed next.
 
 We repeated the benchmark with four OpenVINO threads and passive OpenMP waiting to compare CPU use. Every capped pipeline stayed within $3.23$--$3.87$ active cores, and V-LiDAR accelerated from $14.22\text{ ms}$ to $7.86\text{ ms}$ E2E while holding Peak RSS at $639.01\text{ MB}$ on $3.35$ active cores. Over the 198-frame sequence, V-LiDAR consumed $5.25\text{ s}$ of CPU compute time compared with $14.25\text{ s}$ for MiDaS at $22.16\text{ ms}$ E2E on $3.23$ cores, and $342.04$--$349.58\text{ s}$ for the two DA-V2 Small models at $444.57$--$454.43\text{ ms}$ E2E on $3.87$ cores. This represents a $2.7\times$ CPU compute reduction over MiDaS and $65$--$67\times$ over DA-V2 Small, alongside $5.5\times$--$8.2\times$ smaller model files.
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.64\textwidth]{box_approach.pdf}
-  \caption{Offline box-approach comparison on \texttt{DS-M1}: (a,b) annotated RGB crops; (c,d) monotonic rank of each perception cue versus apparent box width.}
-  \label{fig:box-cues}
-\end{figure*}
+
 
 \begin{table*}[t]
 \caption{Matched offline CPU latency (198 \texttt{DS-M1} frames, Intel Core Ultra~7 155H; default OpenVINO threading, PyTorch 4 threads, interop 1; OpenCV 4 threads), OpenVINO IR size, and isolated 4-thread subprocess Peak RSS (\texttt{VmHWM}) and cumulative CPU time (\texttt{CPU 4T}; $7.86$--$454.43\text{ ms}$ E2E under 4-thread capping). PT = PyTorch; OV = OpenVINO FP16; Met.\ = Metric Indoor; OV-vs.-PT mean error is $0.008\%$--$0.259\%$ (Online Resource~2).}\label{tab:timing}
@@ -274,7 +288,7 @@ The rate at which the node published new scans set the time scale for temporal f
 
 In paired filter replay (Table~\ref{tab:filter}), deployed filtering ($\alpha=0.6$, two-frame gate) reduced frame-to-frame range steps by $43\%$ in the stationary reflective hall clip and by $26\%$ and $23\%$ in moving runs. It also cut validity transitions by $43\%$ and $41\%$, suppressing $109/228$ and $107/166$ brief withheld episodes before confirmation while admitting valid returns at median delays of $136$ and $100\text{ ms}$. However, Fig.~\ref{fig:filter-examples}(a) reveals a carryover failure from unclipped inputs: a single $327.74\m$ raw reading seeded the EMA state at $199.78\m$, delaying subsequent $2.33\m$ obstacle returns by $368\text{ ms}$ to fall below $10\m$ and $468\text{ ms}$ to enter the $5\m$ Nav2 band (results across all 12 tested filter settings appear in Online Resource~2).
 
-\begin{table}[t]
+\begin{table}[tb]
 \caption{Temporal filtering in paired replay across \texttt{DS-M1} and \texttt{DS-P1}.}\label{tab:filter}
 \centering\scriptsize
 \setlength{\tabcolsep}{2.4pt}
@@ -302,7 +316,7 @@ Bridge pilot 2 & 166 & 59 & 107 & 100 & 136 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[tb]
   \centering
   \includegraphics[width=\columnwidth]{filter_examples.pdf}
   \caption{Withheld episodes in \texttt{DS-P1} moving replays: (a) EMA carryover from $327.74\m$ delaying entry until $368\text{ ms}$; (b) transient multi-frame episode dropped before confirmation in pilot~2.}
@@ -311,7 +325,7 @@ Bridge pilot 2 & 166 & 59 & 107 & 100 & 136 \\
 
 In the replay shown in Fig.~\ref{fig:filter-examples}(a), screening inputs before smoothing shortened the wait for a valid return from $368$ to $100\text{ ms}$. Screening also recovered 11 multi-frame episodes beyond $5\m$ in pilot~2 (Table~\ref{tab:screen-duration}), although it delayed the first valid output by one frame in other episodes. Within the $5\m$ marking range, we compared episodes lasting at least two frames in which both filters produced an in-band output: screening advanced that output in 74 of 1,168 episodes in pilot~1 and 13 of 613 in pilot~2, whereas all remaining paired episodes shared identical onset times. In the goal-active replays of bridge run~14 (171 matched frames) and corridor run~20 (1,240), raw returns remaining within $5\m$ for one or two frames could leave the deployed filter output above $5\m$, though no excursion lasted three frames (Online Resource~2). Outside the scan band, Fig.~\ref{fig:floor-reflection} shows how vertical gating ($y \ge 120$) prevents upper-window glare from entering projection.
 
-\begin{table}[t]
+\begin{table}[tb]
 \caption{Pre-filter $0.1$--$10\m$ range screening versus deployed filtering across raw $0.1$--$10\m$ episode lengths (\texttt{DS-P1}).}\label{tab:screen-duration}
 \centering\scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -330,7 +344,7 @@ Pilot & Raw length & Episodes & Both & Deployed only & Screened only & Neither \
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[tb]
   \centering
   \includegraphics[width=\columnwidth]{archive_floor_reflection.pdf}
   \caption{Reflective hall (\texttt{DS-M1}) replay: (a) full-frame union admits upper window glare (orange); (b) $y \ge 120$ scan-band gating blocks glare before projection.}
@@ -339,7 +353,7 @@ Pilot & Raw length & Episodes & Both & Deployed only & Screened only & Neither \
 
 The 57-recording field distribution confirms that unclipped far-field returns occur routinely in practice (Table~\ref{tab:bag-range-audit}). Every evaluated recording contained scan returns $>10.0\m$, spanning $48.27\%$ of all frames, and $42.00\%$ of finite returns fell beyond the $5.0\m$ Nav2 marking limit. All 57 recordings maintained identity \texttt{map}-to-\texttt{odom} transforms, with stationary zero-command drift bounded within $1.85\text{ mm}$ and $0.84^\circ$ across all stationary intervals.
 
-\begin{table}[t]
+\begin{table}[tb]
 \caption{Published \texttt{/scan} range distribution across 57 field recordings (25,384 scans, 3,212,464 finite returns). Every recording contained returns $>10\m$.}\label{tab:bag-range-audit}
 \centering\scriptsize
 \setlength{\tabcolsep}{2.8pt}
@@ -362,7 +376,7 @@ Dataset & Runs & Frames $>10\m$ (\%) & $\le 5.0\m$ & $(5,10]\m$ & $>10\m$ \\
 
 Nav2 reported goal completion in $18/20$ hall runs (\texttt{DS-H1}) and $7/20$ bridge runs (\texttt{DS-B1}), where operators interrupted ten runs (Table~\ref{tab:session-outcomes}). In the corridor (\texttt{DS-C1}), Nav2 completed one of eight runs with a 90~s deadline and eight of nine without a deadline. Entering the goal radius in wheel odometry did not guarantee a completed goal. Two interrupted bridge runs and one timed-out corridor run came within $0.50\m$ of the nominal goal; Online Resource~1, Figs.~S3 and~S10 summarize the hall trajectories and odometry diagnostics, while Fig.~S5 illustrates a pilot global-planning failure.
 
-\begin{table}[t]
+\begin{table}[tb]
 \caption{Nav2 outcomes across 57 formal runs (\texttt{DS-H1}, \texttt{DS-B1}, and \texttt{DS-C1}). Median completion time is computed over completed runs only.}\label{tab:session-outcomes}
 \centering\scriptsize
 \setlength{\tabcolsep}{1.6pt}
@@ -383,23 +397,23 @@ In the 20 retained bridge obstacle runs (\texttt{DS-B2}), the robot passed the b
 
 The cart and chair recordings show where high-cost cells lay relative to the projected boundaries. In bridge run~02 (\texttt{DS-B1}), all 20 cells within $0.25\m$ of the median projected endpoint carried inscribed or lethal cost at both sampled instants (Online Resource~1, Fig.~S7; trajectory in Fig.~\ref{fig:pilot}). In corridor run~20 (\texttt{DS-C1}), the corresponding counts were 17 of 20 and 19 of 19 cells (Fig.~\ref{fig:chair-scan}). In eight of nine corridor progress failures, a local costmap clear request was followed by a forward command (Fig.~\ref{fig:class5-recovery}).
 
-\begin{figure}[t]
+\begin{figure}[tb]
   \centering
-  \includegraphics[width=\columnwidth]{bridge_session_examples.pdf}
+  \includegraphics[width=0.95\columnwidth]{bridge_session_examples.pdf}
   \caption{Completed \texttt{DS-B1} bridge runs in wheel odometry: (a--c) open-frame cart (run~02) and (d--f) blue bin (run~08).}
   \label{fig:pilot}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[tb]
   \centering
-  \includegraphics[width=\columnwidth]{class5_chair_scan.pdf}
+  \includegraphics[width=0.95\columnwidth]{class5_chair_scan.pdf}
   \caption{Corridor \texttt{DS-C1} run~20: (a,c) below-seat boundary pixels (zoomed insets) and (b,d) filtered scan on local costmap.}
   \label{fig:chair-scan}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[tb]
   \centering
-  \includegraphics[width=\columnwidth]{class5_pilot_recovery.pdf}
+  \includegraphics[width=0.95\columnwidth]{class5_pilot_recovery.pdf}
   \caption{Corridor \texttt{DS-C1} run~20 recovery: (a) RGB frames; (b) wheel-odom goal distance; (c) speed and clear at 90~s.}
   \label{fig:class5-recovery}
 \end{figure}
