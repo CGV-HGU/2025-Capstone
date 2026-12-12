@@ -8,7 +8,9 @@ trap 'rm -rf -- "$staging"' EXIT
 
 mkdir -p "$staging/source/figures"
 cp IJCAS.cls picins.sty orcid_mark.png lectern_range_rows.tex main.tex "$staging/source/"
-cp figures/*.pdf figures/*.jpg figures/*.png "$staging/source/figures/"
+while IFS= read -r fig; do
+  cp "figures/$fig" "$staging/source/figures/"
+done < <(sed -n -e 's/.*\\includegraphics\[[^]]*\]{\([^}]*\)}/\1/p' -e 's/.*\\biography{\([^}]*\)}.*/\1/p' main.tex | sort -u)
 
 cd "$staging/source"
 zip -qr "$staging/IJCAS_draft_source.zip" ./*

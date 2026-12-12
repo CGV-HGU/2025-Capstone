@@ -3,8 +3,8 @@
 - **대상 브랜치**: `paper/ijcas-2026-12` (`JINT/` 원본 `1beb5e5` 무수정 보존)
 - **템플릿 버전**: IJCAS 공식 LaTeX 템플릿 (`IJCAS.cls`, `picins.sty`, `February 19, 2026` 배포판 — 기존 7월 저장소 커밋 `31344e8`에서 확보)
 - **생성 산출물**:
-  - 본문 PDF: [`IJCAS2027/V-lidar_IJCAS_초안_2.pdf`](../../V-lidar_IJCAS_초안_2.pdf) (**12쪽**, 2단 A4, `Overfull \hbox = 0`, `UNDEF = 0`)
-  - 편집 가능 소스 ZIP: [`IJCAS2027/manuscript/IJCAS_draft_source.zip`](../../manuscript/IJCAS_draft_source.zip)
+  - 본문 PDF: [`IJCAS2027/V-lidar_IJCAS_초안_3.pdf`](../../V-lidar_IJCAS_초안_3.pdf) (**12쪽**, 2단 A4, `Overfull \hbox = 0`, `UNDEF = 0`)
+  - 편집 가능 소스 ZIP: [`IJCAS2027/manuscript/IJCAS_draft_source.zip`](../../manuscript/IJCAS_draft_source.zip) (21개 참조 파일만 선별 패키징)
   - 보충자료 1·2: [`ESM_1.pdf`](../../analysis/evidence/ESM_1.pdf) (11쪽, IJCAS 표지·Subject 메타데이터 동기화 및 1쪽 기존 JINT 헤더 텍스트 완전 제거) · [`ESM_2.zip`](../../analysis/evidence/ESM_2.zip) (`README.txt` 2행 저널명만 IJCAS로 동기화, 모든 CSV/NPZ/스크립트 바이트 동일)
   - 커버레터: [`cover_letter_draft.md`](cover_letter_draft.md) (**Ms. No. JCAS-D-26-00860** 연계 + Reviewer 1–2 대응 6항목 + 4→6인 저자 확대 사유)
 
@@ -17,9 +17,9 @@
 | 단 구성 / 용지 | 2단 A4 권장 (`IJCAS.cls` 기본) | **충족** (2단, `table*`/`figure*` 전폭 배치 적용) |
 | 초록(Abstract) | 정규 논문 **300단어 이하**, 수식·참고문헌·각주 없음 | **충족** (199단어, 수식·참고문헌·각주 0건) |
 | 키워드 | **4개 이상, 알파벳순**, 쉼표 구분 | **충족** (`Floor segmentation, Mobile robot, Monocular vision, Obstacle avoidance, ROS 2, Virtual scan.`) |
-| 저자 소속 / ORCID / 교신 | 1쪽 저자 전원 소속 번호·ORCID·교신저자(`*`) 및 이메일 | **충족** (6인 전원 `¹`, ORCID 배지, `sshwang@handong.edu`) |
+| 저자 소속 / ORCID / 교신 | 1쪽 저자 전원 소속 번호·ORCID·교신저자(`*`) 및 이메일 | **충족** (6인 전원 `¹`, ORCID 배지 쉼표 간격 보정, 이현서 `iamhslee@handong.ac.kr` 반영, `sshwang@handong.edu`) |
 | 참고문헌 스타일 | 대괄호 숫자 인용 `[1]`–`[24]`, IJCAS 스타일(vol/no/pp/year) | **충족** (`\begin{reference}` + `\doi{...}{...}` 24편) |
-| Author Biography & 사진 | 마지막 페이지 약력 + 인물 사진 (`25 mm × 30 mm`) | **충족** (6인 전원 약력 및 사진 반영, p.11–12) |
+| Author Biography & 사진 | 마지막 페이지 약력 + 인물 사진 (`25 mm × 30 mm`) | **충족** (6인 전원 약력 및 사진 p.12 일괄 배치) |
 | 정규 논문 페이지 제한 | 정규 논문 **6–10쪽 권장 (10쪽 초과 시 초과 사유/게재료 기준 대상)** | **확인 필요 (현재 12쪽)** — 그림 9개·표 9개·6인 약력 포함 분량으로, 제출 시 초과 페이지 안내/사유 제출 또는 추가 압축 여부 결정 필요 |
 
 ---
