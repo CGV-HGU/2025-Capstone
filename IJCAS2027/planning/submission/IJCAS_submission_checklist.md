@@ -1,9 +1,9 @@
 # IJCAS 투고 준비 점검표 · 2026-12-11 (`IJCAS2027/`)
 
-- **대상 브랜치**: `paper/ijcas-2026-12` (`JINT/` 원본 `1beb5e5` 무수정 보존)
+- **대상 브랜치**: `paper/ijcas-2026-12` (`JINT/` 최종 `2f7a3fd` 문구 동기화 완료)
 - **템플릿 버전**: IJCAS 공식 LaTeX 템플릿 (`IJCAS.cls`, `picins.sty`, `February 19, 2026` 배포판 — 기존 7월 저장소 커밋 `31344e8`에서 확보)
 - **생성 산출물**:
-  - 본문 PDF: [`IJCAS2027/V-lidar_IJCAS_초안_4.pdf`](../../V-lidar_IJCAS_초안_4.pdf) (**12쪽**, 2단 A4, `Overfull \hbox = 0`, `UNDEF = 0`)
+  - 본문 PDF: [`IJCAS2027/V-lidar_IJCAS_초안_5.pdf`](../../V-lidar_IJCAS_초안_5.pdf) (**12쪽**, 2단 A4, `Overfull \hbox = 0`, `UNDEF = 0`)
   - 편집 가능 소스 ZIP: [`IJCAS2027/manuscript/IJCAS_draft_source.zip`](../../manuscript/IJCAS_draft_source.zip) (21개 참조 파일만 선별 패키징; 주석 제외 Python 파서 적용)
   - 보충자료 1·2: [`ESM_1.pdf`](../../analysis/evidence/ESM_1.pdf) (11쪽, IJCAS 표지·Subject 메타데이터 동기화 및 1쪽 기존 JINT 헤더 텍스트 완전 제거) · [`ESM_2.zip`](../../analysis/evidence/ESM_2.zip) (`README.txt` 2행 저널명만 IJCAS로 동기화, 모든 CSV/NPZ/스크립트 바이트 동일)
   - 커버레터: [`cover_letter_draft.md`](cover_letter_draft.md) (**Ms. No. JCAS-D-26-00860** 연계 + Reviewer 1–2 대응 6항목 + 4→6인 저자 확대 사유)
@@ -28,8 +28,7 @@
 
 1. **신규 공저자 2인(Hyunmo Kang, Minseok Lee) 약력 보완**
    - 7월 IJCAS 투고본에는 기존 4인(`Hyunseo Lee`, `Gunmin Yoo`, `Hyunwoo Gu`, `Sung Soo Hwang`) 약력·사진만 있었고, 이번 원고는 6인 체제로 확장됨.
-   - 6인 전원 현 소속 학부명(`School of Artificial Intelligence, Computer and Electrical Engineering`) 통일 완료, `Minseok Lee` 출생 정보(`Incheon, South Korea, in 2000`) 반영 완료.
-   - `Hyunmo Kang` 약력의 **출생 연도/출생지(예: `was born in ..., in 20..`)**만 본인 확인 후 채우면 6인 형식 완전 통일.
+   - 6인 전원 현 소속 학부명(`School of Artificial Intelligence, Computer and Electrical Engineering`) 및 출생 정보 통일 완료(`Minseok Lee`: `Incheon, South Korea, in 2000`, `Hyunmo Kang`: `Daejeon, South Korea, in 2002`, 이메일 `hmkang012@gmail.com` 확인 완료).
 2. **DECLARATIONS — `Authors' Contributions` 구체화**
    - IJCAS 공식 템플릿(`February 19, 2026`)은 *"ensure that all authors' contributions are individually mentioned with their full names"*라고 안내함.
    - 현재 6인 성명을 모두 명시해 두었으나(`...contributed equally to this work.`), 최종 투고 전 6인별 역할 분담(CRediT 등)을 구체화할지 확정 필요.
