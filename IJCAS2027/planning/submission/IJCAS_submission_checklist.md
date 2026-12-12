@@ -3,7 +3,7 @@
 - **대상 브랜치**: `paper/ijcas-2026-12` (`JINT/` 최종 `2f7a3fd` 문구 동기화 완료)
 - **템플릿 버전**: IJCAS 공식 LaTeX 템플릿 (`IJCAS.cls`, `picins.sty`, `February 19, 2026` 배포판 — 기존 7월 저장소 커밋 `31344e8`에서 확보)
 - **생성 산출물**:
-  - 본문 PDF: [`IJCAS2027/V-lidar_IJCAS_초안_6.pdf`](../../V-lidar_IJCAS_초안_6.pdf) (**11쪽**, 2단 A4, `Overfull \hbox = 0`, `UNDEF = 0`)
+  - 본문 PDF: [`IJCAS2027/V-lidar_IJCAS_초안_7.pdf`](../../V-lidar_IJCAS_초안_7.pdf) (**11쪽**, 2단 A4, `Overfull \hbox = 0`, `UNDEF = 0`)
   - 편집 가능 소스 ZIP: [`IJCAS2027/manuscript/IJCAS_draft_source.zip`](../../manuscript/IJCAS_draft_source.zip) (21개 참조 파일만 선별 패키징; 주석 제외 Python 파서 적용)
   - 보충자료 1·2: [`ESM_1.pdf`](../../analysis/evidence/ESM_1.pdf) (11쪽, IJCAS 표지·Subject 메타데이터 동기화 및 1쪽 기존 JINT 헤더 텍스트 완전 제거) · [`ESM_2.zip`](../../analysis/evidence/ESM_2.zip) (`README.txt` 2행 저널명만 IJCAS로 동기화, 모든 CSV/NPZ/스크립트 바이트 동일)
   - 커버레터: [`cover_letter_draft.md`](cover_letter_draft.md) (**Ms. No. JCAS-D-26-00860** 연계 + Reviewer 1–2 대응 6항목 + 4→6인 저자 확대 사유)
@@ -29,9 +29,8 @@
 1. **신규 공저자 2인(Hyunmo Kang, Minseok Lee) 약력 보완**
    - 7월 IJCAS 투고본에는 기존 4인(`Hyunseo Lee`, `Gunmin Yoo`, `Hyunwoo Gu`, `Sung Soo Hwang`) 약력·사진만 있었고, 이번 원고는 6인 체제로 확장됨.
    - 6인 전원 현 소속 학부명(`School of Artificial Intelligence, Computer and Electrical Engineering`) 및 출생 정보 통일 완료(`Minseok Lee`: `Incheon, South Korea, in 2000`, `Hyunmo Kang`: `Daejeon, South Korea, in 2002`, 이메일 `hmkang012@gmail.com` 확인 완료).
-2. **DECLARATIONS — `Authors' Contributions` 구체화**
-   - IJCAS 공식 템플릿(`February 19, 2026`)은 *"ensure that all authors' contributions are individually mentioned with their full names"*라고 안내함.
-   - 현재 6인 성명을 모두 명시해 두었으나(`...contributed equally to this work.`), 최종 투고 전 6인별 역할 분담(CRediT 등)을 구체화할지 확정 필요.
+2. **DECLARATIONS — `Authors' Contributions` 구체화 완료**
+   - IJCAS 공식 템플릿(`February 19, 2026`) 및 커버레터 6번(4→6인 확대 사유)에 맞춰 6인 개별 기여 역할을 반영 완료(`All student authors contributed to drafting and revising the manuscript.`). 최종 투고 전 공저자 전원 확인만 남음.
 3. **초과 페이지(현재 11쪽 vs IJCAS 기본 10쪽) 판단**
    - Editorial Manager 초기 투고 시 10쪽 초과(+1쪽) 정당화 사유서(justification) 입력이 필요한지 교수님·공저자 결정 필요.
 4. **공저자 최종 승인 (`pending coauthor review`) 및 JINT 기준 잔여 R3–R7 항목**
