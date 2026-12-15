@@ -1,9 +1,9 @@
-# IJCAS 투고 준비 점검표 · 2026-12-14 (`IJCAS2027/`)
+# IJCAS 투고 준비 점검표 · 2026-12-15 (`IJCAS2027/`)
 
-- **대상 브랜치**: `paper/ijcas-2026-12` (`JINT/` 최종 `2f7a3fd` 문구 동기화 완료 + `초안_10` 가독성·폰트·배치 마감)
+- **대상 브랜치**: `paper/ijcas-2026-12` (`JINT/` 최종 `2f7a3fd` 문구 동기화 완료 + `초안_10` 가독성·폰트·배치 마감 + `초안_11` 영문 표현 윤문)
 - **템플릿 버전**: IJCAS 공식 LaTeX 템플릿 (`IJCAS.cls`, `picins.sty`, `February 19, 2026` 배포판 — 기존 7월 저장소 커밋 `31344e8`에서 확보)
 - **생성 산출물**:
-  - 본문 PDF: [`IJCAS2027/V-lidar_IJCAS_초안_10.pdf`](../../V-lidar_IJCAS_초안_10.pdf) (**11쪽**, 2단 A4, 본문 그림 7 + 표 8 = 15개 `p. 3–8` 각 ≤ 3개 균등 분산, `Fig. 2–7` 재조립 ≥ 6.0 pt, `cm-super` 적용 `Type 3 = 0` · `unemb = 0`, 참고문헌 `[1]`–`[24]` `p. 9–10` 수납 및 `p. 10 R` 여유 확보, `p. 11` 3:3 약력·사진 전용, `Overfull \hbox = 0`, `UNDEF = 0`)
+  - 본문 PDF: [`IJCAS2027/V-lidar_IJCAS_초안_11.pdf`](../../V-lidar_IJCAS_초안_11.pdf) (**11쪽**, 2단 A4, 본문 그림 7 + 표 8 = 15개 `p. 3–8` 각 ≤ 3개 균등 분산, `Fig. 2–7` 재조립 ≥ 6.0 pt, `cm-super` 적용 `Type 3 = 0` · `unemb = 0`, 참고문헌 `[1]`–`[24]` `p. 9–10` 수납 및 `p. 10 R` 여유 확보, `p. 11` 3:3 약력·사진 전용, `Overfull \hbox = 0`, `UNDEF = 0`)
   - 편집 가능 소스 ZIP: [`IJCAS2027/manuscript/IJCAS_draft_source.zip`](../../manuscript/IJCAS_draft_source.zip) (18개 참조 파일만 선별 패키징; 미사용 그림 `archive_floor_reflection.pdf`, `class5_pilot_recovery.pdf` 제외, 주석 제외 Python 파서 적용)
   - 보충자료 1·2: [`ESM_1.pdf`](../../analysis/evidence/ESM_1.pdf) (**14쪽 (`S1–S13`, `Table S1`)**, 기존 `Fig. 6·9` → `Fig. S12·S13` 및 기존 본문 `Table 8` → `Table S1` 이관 반영, `subset_fonts()` 적용, `pdffonts stderr = 0`, `unemb = 0`) · [`ESM_2.zip`](../../analysis/evidence/ESM_2.zip) (`README.txt` 2행 저널명만 IJCAS로 동기화, 모든 CSV/NPZ/스크립트 바이트 동일)
   - 커버레터: [`cover_letter_draft.md`](cover_letter_draft.md) (**Ms. No. JCAS-D-26-00860** 연계 재투고 + `handling Editorial Board Member` 및 Reviewer 1–2 대응 6항목 + 4→6인 저자 확대·순서 변경 + `seven figures, eight tables` 및 `p. 11` 약력 전용 초과 사유 + 마크다운/이스케이프 제거 평문; `PENDING COAUTHOR APPROVAL` 문구만 승인 후 교체)
