@@ -76,7 +76,7 @@ We extend the ICCAS study in three ways.
 
 \medskip
 \noindent\textbf{Traversable regions and virtual scans.}
-Many mobile robot systems extract planar obstacle scans from monocular floor segmentation. Miyamoto et al.\ built orientation-aware virtual scans from semantic segmentation \cite{miyamoto2020virtual}, while Dang and Tan paired lightweight segmentation networks with hybrid global and DWA local planners \cite{dang2023irdc,dang2024hybrid}. Recent studies combined road masks with vanishing-point cues \cite{aulia2025navigation} or mapped known room boundaries into 2D scans \cite{dhushanthan2026monocular}. Rather than reporting completion counts alone, we trace virtual scans directly into Nav2 local costmaps, replay pre-filter gating on identical scan arrays, and distinguish recorded goal completion from observed obstacle passage.
+Separating traversable ground from obstacles is central to terrestrial robotics \cite{lim2024ground}, and many systems build planar scans from monocular floor segmentation. Miyamoto et al.\ built orientation-aware virtual scans from semantic segmentation \cite{miyamoto2020virtual}, while Dang and Tan paired lightweight segmentation networks with hybrid global and DWA local planners \cite{dang2023irdc,dang2024hybrid}. Recent studies combined road masks with vanishing-point cues \cite{aulia2025navigation} or mapped known room boundaries into 2D scans \cite{dhushanthan2026monocular}. Rather than reporting completion counts alone, we trace virtual scans directly into Nav2 local costmaps, replay pre-filter gating on identical scan arrays, and distinguish recorded goal completion from observed obstacle passage.
 
 \medskip
 \noindent\textbf{Monocular depth estimation for navigation.}
@@ -84,7 +84,7 @@ Dense MDE models such as MiDaS \cite{ranftl_2020_towards} and Depth Anything V2 
 
 \medskip
 \noindent\textbf{Costmap integration.}
-Choi et al.\ fused camera detections with 2D LiDAR in the Nav2 obstacle layer \cite{choi2026costmap}, and Lim et al.\ passed monocular depth gradients to a learned local planner \cite{lim2026monomorp}. Following inverse perspective mapping \cite{mallot1991ipm}, V-LiDAR publishes standard \texttt{LaserScan} messages directly into Nav2, allowing offline filter replay and cell-by-cell costmap inspection.
+Chae et al.\ introduced a time-aware ROS~2 costmap for smoother AMR navigation \cite{chae2025timeaware}, Choi et al.\ fused camera detections with 2D LiDAR in the Nav2 obstacle layer \cite{choi2026costmap}, and Lim et al.\ passed monocular depth gradients to a learned local planner \cite{lim2026monomorp}. Following inverse perspective mapping \cite{mallot1991ipm}, V-LiDAR publishes standard \texttt{LaserScan} messages directly into Nav2, allowing offline filter replay and cell-by-cell costmap inspection.
 
 \section{System and method}\label{sec:method}
 
@@ -151,7 +151,7 @@ Before publishing \texttt{/scan}, each angular bin passes a two-frame confirmati
 
 Nav2 plans paths using NavFn A* and a DWB local controller \cite{fox1997dynamic} over a $7\times7\m$ rolling costmap at $0.10\m$/cell (Online Resource~1, Fig.~S8). The obstacle layer marks returns out to $5.0\m$ and ray-clears free space between $2.18$ and $6.0\m$ with a nominal $0.75\m$ inflation radius ($0.65\m$ in an early bridge setup). Operating without online visual SLAM, the robot publishes an identity \texttt{map}-to-\texttt{odom} transform and relies on wheel odometry for local navigation.
 
-A $2.82\m$ forward sensing band spans the $2.18\m$ blind limit and the $5.00\m$ Nav2 marking bound, narrowing to $2.44\m$ at $\pm31.5^\circ$. Under configured DWB limits of $v_{\max}=0.30\m/\text{s}$ and $|a_{\text{decel}}|=0.20\m/\text{s}^2$, idealized braking takes $0.225\m$, and motion over the observed filter delays adds $0.030$--$0.140\m$ over $100$--$468\text{ ms}$, giving a total stopping distance of $0.255$--$0.365\m$. Because actual braking distance was not measured, these values reflect configured kinematic bounds for a stationary obstacle under immediate braking. Separately, the $2.18\m$ clearing minimum lets previously marked cells persist inside the blind zone, whereas an obstacle newly entering this zone may lack a visible floor boundary.
+A $2.82\m$ forward sensing band spans the $2.18\m$ blind limit and the $5.00\m$ Nav2 marking bound, narrowing to $2.44\m$ at $\pm31.5^\circ$. Under configured DWB limits of $v_{\max}=0.30\m/\text{s}$ and $|a_{\text{decel}}|=0.20\m/\text{s}^2$, idealized braking takes $0.225\m$, and motion over the observed filter delays adds $0.030$--$0.140\m$ over $100$--$468\text{ ms}$, giving a total stopping distance of $0.255$--$0.365\m$. Because actual braking distance was not measured, these values reflect configured kinematic bounds for a stationary obstacle under immediate braking. Separately, the $2.18\m$ clearing minimum lets marked cells persist inside the blind zone, whereas a newly entering obstacle may lack a visible floor boundary.
 
 \section{Experimental setup and evaluation metrics}\label{sec:evaluation}
 
@@ -420,7 +420,7 @@ Two deployment guidelines follow directly from our measurements. First, range ga
 
 \medskip
 \noindent\textbf{Limitations and future work.}
-Camera and scan origins use nominal CAD poses with fixed pitch, and stationary lectern tests remain repeatability checks without verified floor-tape contact (Section~\ref{sec:lectern}). Surveyed lens, range, and endpoint ground truth, along with raw wheel-joint telemetry, remain needed to separate absolute range error, physical arrival, and odometry stalls. A closed-loop comparison with physical LiDAR or calibrated depth scans also remains future work. In onboard benchmarks (Table~\ref{tab:timing}), DA-V2 Small ran at $474.24$--$478.08\text{ ms}$ by default and $444.57$--$454.43\text{ ms}$ on $3.87$ active cores under a 4-thread cap ($342.04$--$349.58\text{ s}$ CPU), precluding real-time co-execution with Nav2 at $6.72$--$8.50\text{ Hz}$. Meanwhile, MiDaS v2.1 Small ran at $25.51\text{ ms}$ ($22.16\text{ ms}$ 4-thread) but outputs uncalibrated disparity, used $2.7\times$ more 4-thread CPU time and $5.5\times$ larger IR storage, and showed approach-cue inversions (Fig.~\ref{fig:box-cues}).
+Camera and scan origins use nominal CAD poses with fixed pitch, and stationary lectern tests remain repeatability checks without verified floor-tape contact (Section~\ref{sec:lectern}). Surveyed lens, range, and endpoint ground truth and raw wheel-joint telemetry remain needed to separate absolute range error, physical arrival, and odometry stalls. A closed-loop comparison with physical LiDAR or calibrated depth scans also remains future work. In onboard benchmarks (Table~\ref{tab:timing}), DA-V2 Small ran at $474.24$--$478.08\text{ ms}$ by default and $444.57$--$454.43\text{ ms}$ on $3.87$ active cores under a 4-thread cap ($342.04$--$349.58\text{ s}$ CPU), precluding real-time co-execution with Nav2 at $6.72$--$8.50\text{ Hz}$. Meanwhile, MiDaS v2.1 Small ran at $25.51\text{ ms}$ ($22.16\text{ ms}$ 4-thread) but outputs uncalibrated disparity, used $2.7\times$ more 4-thread CPU time and $5.5\times$ larger IR storage, and showed approach-cue inversions (Fig.~\ref{fig:box-cues}).
 
 \section{Conclusion}\label{sec:conclusion}
 
@@ -464,6 +464,8 @@ Analysis scripts and verification checks were prepared with AI-assisted coding t
 
 \bibitem{lee2026iccas} H. Lee, G. Yoo, H. Gu, and S. S. Hwang, ``Vision-based 2D scan generation for obstacle avoidance using floor segmentation,'' Extended abstract, \textit{26th Int. Conf. Control, Autom. Syst. (ICCAS)}, technical program, session FrBT3.1, Sapporo, Japan, October 30, 2026. [Online]. Available: \url{https://ras.papercept.net/conferences/conferences/ICCAS2026/program/ICCAS2026_ContentListWeb_4.html#frbt3_01}.
 
+\bibitem{lim2024ground} \doi{H. Lim, M. Oh, S. Lee, S. Ahn, and H. Myung, ``Similar but different: A survey of ground segmentation and traversability estimation for terrestrial robots,'' \textit{Int. J. Control Autom. Syst.}, vol. 22, no. 2, pp. 347--359, 2024.}{10.1007/s12555-023-0826-4}
+
 \bibitem{ranftl_2020_towards} \doi{R. Ranftl, K. Lasinger, D. Hafner, K. Schindler, and V. Koltun, ``Towards robust monocular depth estimation: Mixing datasets for zero-shot cross-dataset transfer,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 44, no. 3, pp. 1623--1637, 2022.}{10.1109/TPAMI.2020.3019967}
 
 \bibitem{yang2024depthv2} \doi{L. Yang, B. Kang, Z. Huang, Z. Zhao, X. Xu, J. Feng, and H. Zhao, ``Depth Anything V2,'' in \textit{Advances in Neural Information Processing Systems}, vol. 37, pp. 21875--21911, 2024.}{10.52202/079017-0688}
@@ -475,6 +477,8 @@ Analysis scripts and verification checks were prepared with AI-assisted coding t
 \bibitem{lopes2025free} \doi{C. Lopes, R. Maffei, and M. Kolberg, ``Monocular depth estimation applied to global localization over 2D floor plans using free space density,'' \textit{J. Intell. Robot. Syst.}, vol. 111, p. 4, 2025.}{10.1007/s10846-024-02131-1}
 
 \bibitem{jalalnezhad2025avoidance} \doi{M. Jalalnezhad, B. T. Sayed, Y. Alotaibi, H. K. Al-Mohair, A. K. Kareem, A. Adel, R. H. Khaddour, M. K. Sharma, A. I. Alanssari, and K. A. L. Attabi, ``Real-time vision-based obstacle avoidance for mobile robots using lightweight monocular depth estimation and behavior-driven control,'' \textit{J. Braz. Soc. Mech. Sci. Eng.}, vol. 47, no. 12, p. 668, 2025.}{10.1007/s40430-025-06053-3}
+
+\bibitem{chae2025timeaware} \doi{J. Chae, H. Seo, S. Lee, and K.-J. Park, ``Time-aware costmap for smoother and less disruptive AMR navigation with ROS 2,'' \textit{Int. J. Control Autom. Syst.}, vol. 23, no. 12, pp. 3587--3598, 2025.}{10.1007/s12555-025-0558-8}
 
 \bibitem{choi2026costmap} \doi{W. Choi, J. H. Bong, and S. Jeong, ``Human-aware costmap generation using camera--LiDAR fusion for mobile robot navigation,'' \textit{Sensors}, vol. 26, no. 21, p. 7046, 2026.}{10.3390/s26217046}
 
